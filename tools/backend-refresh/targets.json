@@ -25,7 +25,7 @@
       "daemon_version": "3.4.2-331-g2baabd60",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "df4a3961925b6127c25113171444018505d304784495b4e2dd459c5d4228cc7e",
+      "compat_sha256": "31083de26c7aa4e389e7f345e75f1d5b441ddecbbaa55c3cacfa81f863142961",
       "branch": "dev",
       "version_offset": 30000,
       "uapi": 6

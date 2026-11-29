@@ -50,7 +50,7 @@
   "rebased_patch": {
     "path": "samsung-compat-33686.patch",
     "size": 76794,
-    "sha256": "df4a3961925b6127c25113171444018505d304784495b4e2dd459c5d4228cc7e"
+    "sha256": "31083de26c7aa4e389e7f345e75f1d5b441ddecbbaa55c3cacfa81f863142961"
   },
   "validation": {
     "kernel_build": "passed (pinned DDK)",

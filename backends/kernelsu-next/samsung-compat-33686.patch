@@ -1099,7 +1099,7 @@ index cf21fed88a7ae2704d2950b00295472f31b28674..9c50b3a9bf3851363a49ebfc42cf47a9
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -22,6 +23,304 @@
+@@ -22,6 +23,338 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
