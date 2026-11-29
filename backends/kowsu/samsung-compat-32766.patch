@@ -1088,7 +1088,7 @@ index cf21fed88a7ae2704d2950b00295472f31b28674..7cb8674b250eb31f18138a95379c0fa4
 +    long ret;
 +
 +    syscall_regs->syscallno = SAMSUNG_SUCOMPAT_BYPASS_NR;
-+    ret = ksu_hook_execve(__NR_execveat, regs);
++    ret = ksu_hook_execveat(__NR_execveat, regs);
 +    syscall_regs->syscallno = syscall_nr;
 +    return ret;
 +}
