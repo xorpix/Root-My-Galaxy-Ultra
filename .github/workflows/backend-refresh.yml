@@ -50,7 +50,7 @@ jobs:
         id: schedule
         env:
           EVENT_NAME: ${{ github.event_name }}
-        run: python3 tools/backend-refresh/schedule.py --event "$EVENT_NAME" --skip-date 2026-11-23
+        run: python3 tools/backend-refresh/schedule.py --event "$EVENT_NAME" --skip-date 2026-11-30
 
   probe:
     needs: schedule_gate
