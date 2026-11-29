@@ -11,7 +11,7 @@ index b637cd8e28d7097db5c8533d46e62153166b9d4b..31bf9c529e8feead2f91167f6efa27c2
  kernelsu-objs += infra/su_mount_ns.o
  kernelsu-objs += infra/seccomp_cache.o
  kernelsu-objs += infra/file_wrapper.o
-@@ -52,6 +54,22 @@ ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
+@@ -52,9 +54,25 @@ ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
  ccflags-y += -I$(srctree)/$(src) -I$(srctree)/$(src)/include
  ccflags-y += -I$(src) -I$(src)/include
  
@@ -38,7 +38,7 @@ diff --git a/kernel/Kconfig b/kernel/Kconfig
 index da8787d1a56f5ea3d160da5637596476e709ee1f..fba1399251673d5718e30e4eaee33018bd50da73 100644
 --- a/kernel/Kconfig
 +++ b/kernel/Kconfig
-@@ -157,6 +157,45 @@ config KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
+@@ -157,10 +157,49 @@ config KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
  
  endmenu
  
@@ -89,7 +89,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e03f9e2c3c
 --- /dev/null
 +++ b/kernel/compat/samsung_defex.c
-@@ -0,0 +1,124 @@
+@@ -0,4 +1,128 @@
 +#include <linux/cred.h>
 +#include <linux/errno.h>
 +#include <linux/kprobes.h>
@@ -219,7 +219,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..f635af6581d3f89fe58dc8a951e1664407d0a1ed
 --- /dev/null
 +++ b/kernel/compat/samsung_defex.h
-@@ -0,0 +1,8 @@
+@@ -0,4 +1,12 @@
 +#ifndef __KSU_SAMSUNG_DEFEX_H
 +#define __KSU_SAMSUNG_DEFEX_H
 +
@@ -233,7 +233,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dcf02df7ab
 --- /dev/null
 +++ b/kernel/compat/samsung_kdp.c
-@@ -0,0 +1,210 @@
+@@ -0,3 +1,213 @@
 +#include <linux/completion.h>
 +#include <linux/cred.h>
 +#include <linux/errno.h>
@@ -502,7 +502,7 @@ index 22265f6d3b5a56b76533ea39fcdf541cf4920fa8..d23d7bafd03a963ace3be05b714b7176
  #ifdef CONFIG_ARM64
      ksu_start_apatch_conflict_check();
  #endif
-@@ -343,7 +366,10 @@ void __exit kernelsu_exit(void)
+@@ -343,10 +366,13 @@ void __exit kernelsu_exit(void)
      ksu_feature_exit();
      ksu_module_blacklist_exit();
  
@@ -525,7 +525,7 @@ index aa90197157c3f4fb391a7d29e01474f1b7daa8f7..b824ed9c23a1d3709d94f502f9a386d8
      if (enable) {
          if (!ksu_selinux_hide_running) {
              ret = ksu_selinux_hide_enable();
-@@ -130,6 +129,7 @@ static int selinux_hide_feature_set(u64 value)
+@@ -130,9 +129,10 @@ static int selinux_hide_feature_set(u64 value)
              ksu_selinux_hide_running = false;
          }
      }
@@ -911,7 +911,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
  #elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) || defined(KSU_COMPAT_HAS_LIST_OF_LSM_HOOKS)
      if (ksu_orig_setprocattr) {
          ret = ksu_patch_text((void *)selinux_setprocattr_hook_ptr, &ksu_orig_setprocattr, sizeof(ksu_orig_setprocattr),
-@@ -826,34 +1128,33 @@ static int ksu_selinux_hide_hook(void)
+@@ -826,37 +1128,36 @@ static int ksu_selinux_hide_hook(void)
  
      context_write = &selinux_write_op[SEL_CONTEXT];
      pr_info("selinux_hide: context_write: 0x%lx [%pSb]\n", (unsigned long)*context_write, *context_write);
@@ -976,7 +976,7 @@ index 1ab6befecaad2fa0e7e3e2b0ecb249c26fe5d6f2..33a8787b766ea77884b5670e81891358
      struct patch_text_info info = {
          .dst = dst,
          .src = src,
-@@ -372,6 +383,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+@@ -372,9 +383,10 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  #else
      return stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
  #endif
@@ -1049,7 +1049,7 @@ index c7ef5b3f392e70cdbb9e80f41215a9b0e213f855..89c7717d3cfe05096fb5245e8a3ba4e5
  }
  
  #ifdef CONFIG_COMPAT
-@@ -446,7 +461,17 @@ void __init ksu_syscall_hook_init(void)
+@@ -446,10 +461,20 @@ void __init ksu_syscall_hook_init(void)
      }
  
      ksu_dispatcher_nr = ni_slot;
@@ -1072,7 +1072,7 @@ diff --git a/kernel/hook/syscall_hook.h b/kernel/hook/syscall_hook.h
 index 47df6b9136f668607310cdf8afe005466a43d398..cfa270897abdc3592b0fc308ebd3d051eeb279b7 100644
 --- a/kernel/hook/syscall_hook.h
 +++ b/kernel/hook/syscall_hook.h
-@@ -49,7 +49,10 @@ bool ksu_has_syscall_hook(int nr);
+@@ -49,10 +49,13 @@ bool ksu_has_syscall_hook(int nr);
  // Saves the original handler to *@old (if non-NULL) and records the entry
  // for restoration at module exit. Use this for boot-time hooks that replace
  // a real syscall entry (e.g. ksud hooking __NR_execve/__NR_read/__NR_fstat).
@@ -1096,7 +1096,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..81d9776b0c8e6e18442bbb8fbd265a6a
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -27,6 +28,327 @@
+@@ -27,6 +28,361 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
@@ -1490,7 +1490,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..81d9776b0c8e6e18442bbb8fbd265a6a
  #ifdef CONFIG_KRETPROBES
      syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
      syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -200,6 +547,23 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -200,9 +547,26 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");
@@ -1526,7 +1526,7 @@ index c78bbbdd930a452f359aca054f945e51b43c4a79..9ad4a2ec47f3338db0e183cee3fa2004
  #include "klog.h" // IWYU pragma: keep
  #include "selinux/selinux.h"
  
-@@ -100,7 +101,9 @@ void ksu_mark_running_process_locked(void)
+@@ -100,11 +101,13 @@ void ksu_mark_running_process_locked(void)
              ksu_clear_task_tracepoint_flag(t);
              pr_info("tp_marker: unmark process: pid:%d, uid: %d, comm:%s\n", t->pid, uid, t->comm);
          }
@@ -1542,7 +1542,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c70514246a
 --- /dev/null
 +++ b/kernel/include/ksu_samsung_kdp.h
-@@ -0,0 +1,24 @@
+@@ -0,3 +1,27 @@
 +#ifndef __KSU_SAMSUNG_KDP_H
 +#define __KSU_SAMSUNG_KDP_H
 +
@@ -1598,7 +1598,7 @@ index 540b721a1732571b5956f74090a34a8306d78e38..8ea2ef9a2072fc779b1045e3ca1634b7
  
      disable_seccomp();
  
-@@ -279,6 +290,7 @@ void escape_to_root_for_init(void)
+@@ -279,9 +290,10 @@ void escape_to_root_for_init(void)
  
      setup_selinux(KERNEL_SU_CONTEXT, cred);
      commit_creds(cred);
@@ -1618,7 +1618,7 @@ index b219c9cf42f2602c2475bfeda6ebb31a968d74f6..a5c3af9b9cc5248c5c2514421bcdf4a4
  #include "compat/kernel_compat.h"
  
  /*
-@@ -333,4 +334,7 @@ void escape_to_root_for_adb_root(void)
+@@ -333,7 +334,10 @@ void escape_to_root_for_adb_root(void)
          return;
      }
      commit_creds(cred);
@@ -1630,7 +1630,7 @@ diff --git a/userspace/ksud/build.rs b/userspace/ksud/build.rs
 index 76a5ea70d2a5355956b02480b9209cb3dd193395..3ab21a547224e35efc322d1cada64ba47407bf5f 100644
 --- a/userspace/ksud/build.rs
 +++ b/userspace/ksud/build.rs
-@@ -367,7 +367,7 @@ fn main() {
+@@ -367,10 +367,10 @@ fn main() {
      let out_dir = env::var("OUT_DIR").expect("Failed to get $OUT_DIR");
      let out_dir = Path::new(&out_dir);
      if env::var("KSU_PACKAGE_NAME").is_err() {
@@ -1643,7 +1643,7 @@ diff --git a/userspace/ksud/src/android/cli.rs b/userspace/ksud/src/android/cli.
 index 545cbed59f76deb3df7eaa7049d40ab34c73cb08..aac89cb75c631be2175eb7be1f1f4e3815cbb3ef 100755
 --- a/userspace/ksud/src/android/cli.rs
 +++ b/userspace/ksud/src/android/cli.rs
-@@ -113,7 +113,7 @@ enum Commands {
+@@ -113,10 +113,10 @@ enum Commands {
  
      /// Uninstall KernelSU modules and itself(LKM Only)
      Uninstall {
@@ -1675,7 +1675,7 @@ index bf685fec0cfb1c72e0b76aa8f66a467a48b0bfa4..2ae84f8c9d3c887f7f0e484b6f2cff6e
      // 1. Check if KernelSU is already loaded
      if ksuinit::has_kernelsu() {
          info!("KernelSU already loaded, skip loading ko");
-@@ -88,7 +95,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
+@@ -88,10 +95,10 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
          warn!("clear temp configs failed: {e}");
      }
  
@@ -1706,7 +1706,7 @@ index c44a966f6477393bb6b7aff231792c96dd0253f5..177dd237ec4f26398d6dc5f699739b8b
      info!("start");
      let status = Command::new("start").status().context("start failed")?;
      if !status.success() {
-@@ -222,3 +233,278 @@ pub fn soft_reboot() -> Result<()> {
+@@ -222,6 +233,281 @@ pub fn soft_reboot() -> Result<()> {
          _exit(0);
      }
  }
@@ -2084,7 +2084,7 @@ index 39a6d91b12eb2cf2c71ee0eb84df26456eba9bb1..9305f1d046fc054bc73b00ac0e5075dc
  pub fn uninstall(package_name: &str) -> Result<()> {
      if Path::new(defs::MODULE_DIR).exists() {
          println!("- Uninstall modules..");
-@@ -322,6 +369,8 @@ pub fn daemonize_with<F: FnOnce() -> Result<()>>(use_init_pgrp: bool, configure:
+@@ -322,9 +369,11 @@ pub fn daemonize_with<F: FnOnce() -> Result<()>>(use_init_pgrp: bool, configure:
      Ok(())
  }
  
