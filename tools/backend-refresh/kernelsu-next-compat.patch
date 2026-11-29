@@ -34,7 +34,7 @@ index eef9f70a3d32d24c826eab3492f678a23b212233..5cdc086ccfcd290f09952d551e5cfc6c
  ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
  
  ifneq ($(KBUILD_EXTMOD),)
-@@ -90,10 +106,10 @@ else
+@@ -90,7 +106,7 @@ else
  KSU_KERNEL_DIR := $(src)
  endif
  
@@ -47,7 +47,7 @@ diff --git a/kernel/Kconfig b/kernel/Kconfig
 index 88e228117f102e86708efbab11629f552671557c..6a65714b188d292e100f50f1a1764d3d2eb7be25 100644
 --- a/kernel/Kconfig
 +++ b/kernel/Kconfig
-@@ -43,8 +43,38 @@ config KSU_X86_PATCH_SYSCALL_DISPATCHER
+@@ -43,4 +43,34 @@ config KSU_X86_PATCH_SYSCALL_DISPATCHER
  	  Dynamically patch x64's hardened syscall dispatcher to support syscall hooks. This is a
  	  replacement for a kernel source code patch, and is useful for x86_64 LKM mode.
  
@@ -87,7 +87,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e03f9e2c3c
 --- /dev/null
 +++ b/kernel/compat/samsung_defex.c
-@@ -0,4 +1,128 @@
+@@ -0,0 +1,124 @@
 +#include <linux/cred.h>
 +#include <linux/errno.h>
 +#include <linux/kprobes.h>
@@ -217,7 +217,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..f635af6581d3f89fe58dc8a951e1664407d0a1ed
 --- /dev/null
 +++ b/kernel/compat/samsung_defex.h
-@@ -0,4 +1,12 @@
+@@ -0,0 +1,8 @@
 +#ifndef __KSU_SAMSUNG_DEFEX_H
 +#define __KSU_SAMSUNG_DEFEX_H
 +
@@ -231,7 +231,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dcf02df7ab
 --- /dev/null
 +++ b/kernel/compat/samsung_kdp.c
-@@ -0,3 +1,213 @@
+@@ -0,0 +1,210 @@
 +#include <linux/completion.h>
 +#include <linux/cred.h>
 +#include <linux/errno.h>
@@ -517,7 +517,7 @@ index a14faa545164c1eb6aa8875e440730f20a9137f8..987e93b9105c13914fcbbfe529f54935
  		track_throne(false);
  
  		ksu_feature_apply_forced();
-@@ -250,10 +280,12 @@ void __exit kernelsu_exit(void)
+@@ -250,7 +280,9 @@ void __exit kernelsu_exit(void)
  	ksu_feature_exit();
  	ksu_module_blacklist_exit();
  
@@ -937,7 +937,7 @@ index 1e4ee63d431db7ae13446ec32c5763b86f7f0d96..b1a32e7924606c433ba488e53bbd0b5b
      mutex_unlock(&selinux_hide_mutex);
      return ret;
  }
-@@ -687,14 +975,18 @@ static void hook_selinux_status_open()
+@@ -687,11 +975,15 @@ static void hook_selinux_status_open()
          }
          sel_open_handle_status_slot = &ops->open;
      }
@@ -960,7 +960,7 @@ diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
 index 6274c47dadf9d94081170a77f5fd70544dbcb16b..d579a676d12d4adcbd1bad30a158cefd972d4996 100644
 --- a/kernel/feature/sucompat.c
 +++ b/kernel/feature/sucompat.c
-@@ -269,10 +269,10 @@ void __init ksu_sucompat_init()
+@@ -269,7 +269,7 @@ void __init ksu_sucompat_init()
  	}
  }
  
@@ -986,7 +986,7 @@ index 016d16f7515db4d59cece805064ca53614928d29..05e35b56e2d7ab66f9fbbf19bac4c896
      struct patch_text_info info = {
          .dst = dst,
          .src = src,
-@@ -184,13 +188,11 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+@@ -184,10 +188,8 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
          .flags = flags,
      };
  
@@ -1060,7 +1060,7 @@ index 7bd6df06d6379420195e426feb6cd72a6692d05f..aa7d4c9d252c0ba9adfd7cf76d5ff093
  }
  
  // Restore syscall_table[nr] to its original value and remove from tracking list.
-@@ -219,11 +226,14 @@ void __init ksu_syscall_hook_init(void)
+@@ -219,8 +226,11 @@ void __init ksu_syscall_hook_init(void)
      }
  
      ksu_dispatcher_nr = ni_slot;
@@ -1078,7 +1078,7 @@ diff --git a/kernel/hook/syscall_hook.h b/kernel/hook/syscall_hook.h
 index d4921bf9b988aa9e8dbc1cc5423a21603824ed96..5bb036ee9b809e1c815188de7c5c92cd6aeebe92 100644
 --- a/kernel/hook/syscall_hook.h
 +++ b/kernel/hook/syscall_hook.h
-@@ -39,10 +39,10 @@ bool ksu_has_syscall_hook(int nr);
+@@ -39,7 +39,7 @@ bool ksu_has_syscall_hook(int nr);
  // Saves the original handler to *@old (if non-NULL) and records the entry
  // for restoration at module exit. Use this for boot-time hooks that replace
  // a real syscall entry (e.g. ksud hooking __NR_execve/__NR_read/__NR_fstat).
@@ -1462,7 +1462,7 @@ index cf21fed88a7ae2704d2950b00295472f31b28674..4f57b6fb3b5d9dfa0ce6545d79646435
  #ifdef CONFIG_KRETPROBES
      syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
      syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -162,9 +478,20 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -162,6 +478,17 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");
@@ -1493,7 +1493,7 @@ index 85f388b5bab940668a91836fed25d417808bf9a6..2cd58cc16e2d054d36f7335807c9db13
  #include "selinux/selinux.h"
  
  // Tracepoint registration count management
-@@ -96,11 +98,11 @@ void ksu_mark_running_process_locked(void)
+@@ -96,7 +98,7 @@ void ksu_mark_running_process_locked(void)
          } else {
              ksu_clear_task_tracepoint_flag(t);
          }
@@ -1507,7 +1507,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c70514246a
 --- /dev/null
 +++ b/kernel/include/ksu_samsung_kdp.h
-@@ -0,3 +1,27 @@
+@@ -0,0 +1,24 @@
 +#ifndef __KSU_SAMSUNG_KDP_H
 +#define __KSU_SAMSUNG_KDP_H
 +
@@ -1559,7 +1559,7 @@ index 6336a2227f9b7ac3c05b07a41853af9f7f675254..8ecb073095fedc701f3855311ed30f10
  
      disable_seccomp();
  
-@@ -236,9 +243,10 @@ void escape_to_root_for_init(void)
+@@ -236,6 +243,7 @@ void escape_to_root_for_init(void)
  
      setup_selinux(KERNEL_SU_CONTEXT, cred);
      commit_creds(cred);
@@ -1579,7 +1579,7 @@ index 1a76dbd784767c5a819bde5e8dc46d83152f4272..7f8ed68a8d3b00dfcb8093fe295a2521
  #include "infra/symbol_resolver.h"
  
  #ifdef CONFIG_ANDROID
-@@ -310,7 +311,10 @@ void escape_to_root_for_adb_root(void)
+@@ -310,4 +311,7 @@ void escape_to_root_for_adb_root(void)
          return;
      }
      commit_creds(cred);
@@ -1626,7 +1626,7 @@ index c086df0939dde1ce345d9282262871ee13fb93b1..031a85d9ccb4a4d4bdf9fdc82bfec900
  
      crate::hot_install::clean_trash();
  
-@@ -135,19 +138,8 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
+@@ -135,16 +138,5 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
      // 13. Execute boot-completed stage scripts (non-blocking)
      init_event::run_stage("boot-completed", ScriptWait::NoWait);
  
@@ -1665,7 +1665,7 @@ index d9eb492bf637ae36456fbd77577aa85c8a7ff122..1fb6ed45c923daba7660b812993f0464
      info!("start");
      let status = Command::new("start").status().context("start failed")?;
      if !status.success() {
-@@ -220,6 +231,281 @@ pub fn soft_reboot() -> Result<()> {
+@@ -220,3 +231,278 @@ pub fn soft_reboot() -> Result<()> {
          _exit(0);
      }
  }
@@ -1991,7 +1991,7 @@ index 6ecd033d5ff3e4375ce5bc692f3aad00b6c6cd11..38ba81ce2c92c221cbce8f1453dac034
      anyhow::ensure!(
          cfg!(target_arch = "aarch64"),
          "SUSFS guard LKM is only available for arm64"
-@@ -197,9 +208,10 @@ pub fn load(kmi: Option<&str>) -> Result<()> {
+@@ -197,6 +208,7 @@ pub fn load(kmi: Option<&str>) -> Result<()> {
  }
  
  pub fn unload() -> Result<()> {
@@ -2081,7 +2081,7 @@ index 129d4262f270752fdaa7a993032f339443cf3685..55addae360abd84c2e48827baf9b4522
  pub fn uninstall(package_name: &str) -> Result<()> {
      if Path::new(defs::MODULE_DIR).exists() {
          println!("- Uninstall modules..");
-@@ -296,13 +335,9 @@ pub fn daemonize_with<F: FnOnce() -> Result<()>>(use_init_pgrp: bool, configure:
+@@ -296,10 +335,6 @@ pub fn daemonize_with<F: FnOnce() -> Result<()>>(use_init_pgrp: bool, configure:
      Ok(())
  }
  
