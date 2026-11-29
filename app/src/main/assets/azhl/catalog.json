@@ -74,8 +74,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/kernelsu-next/ksud",
-        "size": 4386888,
-        "sha256": "3abae4f74bc518cf391bb3ed3b8860aa1b8bcca4b5f9ee8f8c075a2afae94e5c",
+        "size": 4399688,
+        "sha256": "34e623348901e89d7e7aae828fbcd45394abe1efd3c9158a469adf8144d63ca6",
         "version": "3.4.2"
       }
     },

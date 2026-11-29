@@ -76,6 +76,7 @@ jobs:
           python3 tools/backend-refresh/test_refresh.py
           python3 tools/backend-refresh/test_samsung_composer.py
           python3 tools/backend-refresh/test_patching.py
+          python3 tools/backend-refresh/test_samsung_sucompat.py
           python3 tools/backend-refresh/test_notify.py
           python3 tools/backend-refresh/test_managers.py
           python3 tools/backend-refresh/test_schedule.py
