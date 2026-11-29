@@ -68,6 +68,15 @@ REVIEWED_HISTORY_BRIDGES = {
     # and UAPI are identical; the Samsung patch is rebased and rebuilt below.
     ('kowsu', '6ecdd69224fe6769e6c8715a4ef2b91602b23362'):
         '21787ce135c988bae4244a44cfcb5a542aa3347f',
+    # KowSU rebased its fork commits onto newer KernelSU (shared base 2a60b289,
+    # the logd get-root-attributes fix). Reviewed both endpoint trees: selinux_hide
+    # moves cap_capable/audit_log_n_untrustedstring/security_validate_transition to
+    # guarded runtime symbol lookups (portability hardening, same hooks), and ksud
+    # late-load switches to init's mount namespace before clearing module configs.
+    # UAPI stays 6, version rises 32766 -> 32771, and the Samsung patch applies
+    # directly. Exact base/anchor only; another rewrite still requires review.
+    ('kowsu', '44758e199257bb973aa6ca5b3a393c1b21694408'):
+        '9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a',
 }
 
 
