@@ -9,7 +9,7 @@ import tempfile
 import textwrap
 import unittest
 
-from check_repository_docs import check_documents
+from check_repository_docs import check_documents, check_readme_placement
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +59,37 @@ class DocumentationTests(unittest.TestCase):
         checked, errors = self.inspect('[outside](../../outside.md)\n')
         self.assertEqual(1, checked)
         self.assertIn("outside the repository", errors[0])
+
+
+class ReadmePlacementTests(unittest.TestCase):
+    def test_hidden_readme_variants_cannot_replace_project_readme(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "README.md").write_text("# Project overview\n")
+            (root / ".github").mkdir()
+            for name in ("README.md", "readme.rst", "README"):
+                with self.subTest(name=name):
+                    hidden = root / ".github" / name
+                    hidden.write_text("Workflow guide\n")
+                    errors = check_readme_placement(root)
+                    self.assertEqual(1, len(errors))
+                    self.assertIn(str(Path(".github") / name), errors[0])
+                    hidden.unlink()
+
+    def test_descriptive_workflow_filename_preserves_project_readme(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "README.md").write_text("# Project overview\n")
+            (root / ".github").mkdir()
+            (root / ".github/WORKFLOWS.md").write_text("# Repository workflows\n")
+            self.assertEqual([], check_readme_placement(root))
+
+    def test_main_readme_must_exist_and_have_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertTrue(check_readme_placement(root))
+            (root / "README.md").write_text(" \n")
+            self.assertTrue(check_readme_placement(root))
 
 
 FAKE_GH = '''\

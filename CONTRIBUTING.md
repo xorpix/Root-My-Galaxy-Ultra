@@ -30,11 +30,13 @@ git diff --check
 
 The documentation check validates local file and directory destinations in
 Markdown links and HTML image/link attributes. External URLs and heading
-fragments are outside its scope. The tests exercise link handling and render
-back-merge descriptions using an isolated fake GitHub CLI.
+fragments are outside its scope. It also prevents a README under `.github/`
+from replacing the main project README on the repository homepage. The tests
+exercise those checks and render back-merge descriptions using an isolated
+fake GitHub CLI.
 
 Run the existing checks appropriate to any application, native, translation or
-backend changes as well. The [workflow guide](.github/README.md) identifies each
+backend changes as well. The [workflow guide](.github/WORKFLOWS.md) identifies each
 workflow's role. Documentation checks do not establish application correctness.
 
 ## Files and records

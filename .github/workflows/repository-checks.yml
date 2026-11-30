@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check local documentation links
+      - name: Check documentation links and main README placement
         run: python3 tools/check_repository_docs.py
       - name: Check repository tooling and back-merge descriptions
         run: python3 tools/test_repository_checks.py

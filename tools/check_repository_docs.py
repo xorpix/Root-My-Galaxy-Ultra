@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check local Markdown/HTML link targets without network or build dependencies.
 
-Checks inline links, reference definitions and HTML src/href attributes. URL
-availability and heading fragments are intentionally outside this file check.
+Checks inline links, reference definitions, HTML src/href attributes and the
+root README's placement. URL availability and heading fragments are outside
+this file check.
 """
 from html import unescape
 from html.parser import HTMLParser
@@ -84,6 +85,21 @@ def check_documents(root, documents):
     return checked, errors
 
 
+def check_readme_placement(root):
+    """A .github README takes precedence over the main project README on GitHub."""
+    errors = []
+    readme = root / "README.md"
+    if not readme.is_file() or not readme.read_text(encoding="utf-8").strip():
+        errors.append("README.md: main project README is missing or empty")
+    github = root / ".github"
+    if github.is_dir():
+        for path in sorted(github.iterdir()):
+            if path.is_file() and path.name.split(".", 1)[0].casefold() == "readme":
+                errors.append(f"{path.relative_to(root)}: overrides the main project README on GitHub; "
+                              "use a descriptive guide filename")
+    return errors
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     result = subprocess.run(
@@ -93,6 +109,7 @@ def main():
     documents = sorted({root / name.decode("utf-8") for name in result.stdout.split(b"\0")
                         if name and (root / name.decode("utf-8")).is_file()})
     checked, errors = check_documents(root, documents)
+    errors.extend(check_readme_placement(root))
     for error in errors:
         print(error, file=sys.stderr)
     print(f"Checked {checked} local links in {len(documents)} Markdown files; {len(errors)} errors.")

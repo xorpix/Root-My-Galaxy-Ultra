@@ -14,7 +14,7 @@ to different revisions.
 | Download Mode helper | [D2 helper guide](d2-fix.md) |
 | Translations | [Localization](localization.md) |
 | Contributions and offline checks | [Contributing](../CONTRIBUTING.md) |
-| Automation responsibilities | [Workflow guide](../.github/README.md) |
+| Automation responsibilities | [Workflow guide](../.github/WORKFLOWS.md) |
 | Current bundled-component records | [Backend index](../backends/README.md) |
 | Backend automation reference | [Backend workflow documentation](../tools/backend-refresh/README.md) |
 | Checked-in release notes | [Release notes directory](release-notes/) |

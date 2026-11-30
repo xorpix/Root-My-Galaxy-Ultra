@@ -1,6 +1,6 @@
 # Repository workflows
 
-This index describes the active workflows. The linked YAML files define the
+This guide describes the active workflows. The linked YAML files define the
 exact event filters, permissions and job conditions.
 
 ## Maintenance and releases
