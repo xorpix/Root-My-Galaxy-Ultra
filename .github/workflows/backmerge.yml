@@ -78,7 +78,7 @@ jobs:
                 --comment "main and dev are level again, so there is nothing left to bring across."
               echo "Closed back-merge pull request #${PR}, which had nothing left in it." >> "$GITHUB_STEP_SUMMARY"
             else
-            echo "dev is level with \`main\`; nothing to bring across." >> "$GITHUB_STEP_SUMMARY"
+              echo "dev is level with \`main\`; nothing to bring across." >> "$GITHUB_STEP_SUMMARY"
             fi
             exit 0
           fi
@@ -120,7 +120,8 @@ jobs:
             echo "automatically."
             echo
             echo "### Commits this brings into dev"
-            echo              gh api "repos/${GITHUB_REPOSITORY}/compare/dev...${MAIN_SHA}" \
+            echo
+            gh api "repos/${GITHUB_REPOSITORY}/compare/dev...${MAIN_SHA}" \
               --jq '.commits[] | "- " + (.commit.message | split("\n")[0])'
             echo
             echo "### Only on dev"

@@ -1,0 +1,39 @@
+name: Repository checks
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - '**/*.md'
+      - '.github/workflows/*.yml'
+      - 'tools/check_repository_docs.py'
+      - 'tools/test_repository_checks.py'
+      - '.gitignore'
+  pull_request:
+    paths:
+      - '**/*.md'
+      - '.github/workflows/*.yml'
+      - 'tools/check_repository_docs.py'
+      - 'tools/test_repository_checks.py'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check local documentation links
+        run: python3 tools/check_repository_docs.py
+      - name: Check repository tooling and back-merge descriptions
+        run: python3 tools/test_repository_checks.py

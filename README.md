@@ -7,7 +7,8 @@ including [root before first unlock](docs/root-before-unlock.md) on supported Di
 
 [Download the latest release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
 
-[Samsung SusFS repairs and validation](docs/susfs-repairs-20261103/README.md)
+[Documentation](docs/README.md)
+· [Contributing](CONTRIBUTING.md)
 · [Release notes](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
 · [Report an issue](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues)
 

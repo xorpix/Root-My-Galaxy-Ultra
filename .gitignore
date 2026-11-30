@@ -7,8 +7,21 @@ local.properties
 captures/
 *.iml
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local desktop and environment files.
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
 
 # Release signing material: never commit.
 keystore/
 *.jks
 *.keystore
+*.p12
+*.pfx
