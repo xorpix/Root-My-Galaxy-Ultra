@@ -534,7 +534,7 @@ index aa90197157c3f4fb391a7d29e01474f1b7daa8f7..b824ed9c23a1d3709d94f502f9a386d8
      return ret;
  }
 diff --git a/kernel/feature/selinux_hide/selinux_hide_auto.c b/kernel/feature/selinux_hide/selinux_hide_auto.c
-index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4bbedd26a 100644
+index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c97646187b 100644
 --- a/kernel/feature/selinux_hide/selinux_hide_auto.c
 +++ b/kernel/feature/selinux_hide/selinux_hide_auto.c
 @@ -15,6 +15,8 @@
@@ -546,7 +546,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
  
  #include <ss/context.h>
  #include <ss/mls.h>
-@@ -382,6 +384,10 @@ static u32 ptrace_parent_sid(void)
+@@ -347,6 +349,10 @@ static u32 ptrace_parent_sid(void)
      return sid;
  }
  
@@ -557,7 +557,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
  #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0) || defined(KSU_COMPAT_SETPROCATTR_USE_NEW_PROTOTYPE)
  int __nocfi ksu_handle_selinux_setprocattr(const char *name, void *value, size_t size)
  #else
-@@ -603,6 +609,12 @@ static int selinux_hide_init_setxattr()
+@@ -568,6 +574,12 @@ static int selinux_hide_init_setxattr()
  {
      int ret;
  
@@ -570,7 +570,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
      ret = ksu_selinux_superblock_init();
      if (ret)
          return ret;
-@@ -645,6 +657,274 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
+@@ -610,6 +622,274 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
      return ret;
  }
  
@@ -845,7 +845,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
  static void hook_selinux_status_open()
  {
      if (orig_sel_open_handle_status)
-@@ -662,11 +942,15 @@ static void hook_selinux_status_open()
+@@ -627,11 +907,15 @@ static void hook_selinux_status_open()
          }
          sel_open_handle_status_slot = &ops->open;
      }
@@ -864,7 +864,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
          sel_open_handle_status_slot = NULL;
          orig_sel_open_handle_status = NULL;
      }
-@@ -680,7 +964,11 @@ extern void ksu_unregister_setxattr_lsm_hook();
+@@ -645,7 +929,11 @@ extern void ksu_unregister_setxattr_lsm_hook();
  static void ksu_selinux_hide_unhook()
  {
      int ret;
@@ -877,7 +877,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
          ret =
              ksu_patch_text(context_write, &orig_context_write, sizeof(orig_context_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
          orig_context_write = NULL;
-@@ -688,16 +976,30 @@ static void ksu_selinux_hide_unhook()
+@@ -653,16 +941,30 @@ static void ksu_selinux_hide_unhook()
              pr_err("selinux_hide: exit: patch_text context_write err: %d\n", ret);
          }
      }
@@ -911,7 +911,7 @@ index eb268b114e82be9d115f476851cba077c915b85e..5d954460fb52918d6c7359273eeb05a4
  #elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) || defined(KSU_COMPAT_HAS_LIST_OF_LSM_HOOKS)
      if (ksu_orig_setprocattr) {
          ret = ksu_patch_text((void *)selinux_setprocattr_hook_ptr, &ksu_orig_setprocattr, sizeof(ksu_orig_setprocattr),
-@@ -826,34 +1128,33 @@ static int ksu_selinux_hide_hook(void)
+@@ -791,34 +1093,33 @@ static int ksu_selinux_hide_hook(void)
  
      context_write = &selinux_write_op[SEL_CONTEXT];
      pr_info("selinux_hide: context_write: 0x%lx [%pSb]\n", (unsigned long)*context_write, *context_write);
@@ -1085,7 +1085,7 @@ index 47df6b9136f668607310cdf8afe005466a43d398..cfa270897abdc3592b0fc308ebd3d051
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index cb1aab896e13021fed83d5bb813aee4c93969390..81d9776b0c8e6e18442bbb8fbd265a6aeceeaf82 100644
+index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c55928352f 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -5,6 +5,7 @@
@@ -1458,7 +1458,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..81d9776b0c8e6e18442bbb8fbd265a6a
  
  #ifdef CONFIG_KRETPROBES
  
-@@ -161,6 +483,31 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -161,6 +517,31 @@ void __init ksu_syscall_hook_manager_init(void)
      int ret;
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
@@ -1490,7 +1490,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..81d9776b0c8e6e18442bbb8fbd265a6a
  #ifdef CONFIG_KRETPROBES
      syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
      syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -200,6 +547,23 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -200,6 +581,23 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");

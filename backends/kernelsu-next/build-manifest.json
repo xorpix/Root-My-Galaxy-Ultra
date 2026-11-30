@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "created_utc": "2026-11-27",
-  "app_version": "1.4.8",
-  "app_base_commit": "55beb54e287e9b8f030adb1adc1e614caa74c2ca",
+  "created_utc": "2026-11-29",
+  "app_version": "1.4.10",
+  "app_base_commit": "0d3020b784798ce07eed6e1b8a1e4e9b04a2473c",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
-  "upstream_commit": "2baabd6090291849f52790fc5c8d24221417d761",
-  "previous_upstream_commit": "3660779ea2e2fe1adb27616d8aad9ffaad717501",
-  "upstream_commit_count": 3686,
-  "driver_version": 33686,
+  "upstream_commit": "51b64237876f75905a448c64fdf7ee9079e08bf1",
+  "previous_upstream_commit": "2baabd6090291849f52790fc5c8d24221417d761",
+  "upstream_commit_count": 3749,
+  "driver_version": 33749,
   "uapi_version": 6,
-  "daemon_version": "3.4.2-331-g2baabd60",
+  "daemon_version": "3.4.2-394-g51b64237",
   "source_provenance": "Existing complete Samsung compatibility patch rebased onto the pinned UAPI 5 upstream; late-load Rust hunks carried forward with current ScriptWait API.",
   "companion_patch": {
     "repository": "https://github.com/rushiranpise/Root-My-Galaxy-Payloads",
@@ -35,22 +35,22 @@
   },
   "outputs": {
     "ksud": {
-      "size": 4386888,
-      "sha256": "3abae4f74bc518cf391bb3ed3b8860aa1b8bcca4b5f9ee8f8c075a2afae94e5c"
+      "size": 4387592,
+      "sha256": "a267b38bf148869393057799c0ae3df9407a8a374b391cc34eacc8d10d812cca"
     },
     "kernelsu.ko": {
-      "size": 567528,
-      "sha256": "8ee5136283a9f148626b357a62d6e6c92b084eddf7b8ba3f1740f8695d127206"
+      "size": 569272,
+      "sha256": "9fef74b9ac6b49dffbd92b82cc6b8beed61d022df6ee10a1a761865df26d46ef"
     },
     "helper": {
       "size": 24232,
-      "sha256": "ce61e2257ef5f9d01c0abd62487ab53d72e804499c1cafd85c83f2a1fca4ae5b"
+      "sha256": "b90a9745dca72fcd56f56ee4612e900c3f8a5620e1dae84a8f8ff00da7aeea19"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-33686.patch",
-    "size": 75646,
-    "sha256": "032afde5bcac80a7f0a3959360d404e063b45d3ce5225d3114f82911d2c538a5"
+    "path": "samsung-compat-33749.patch",
+    "size": 76795,
+    "sha256": "fbe5451f0c9d6655b8c04ead5b203d214e7680e8b8569cc54265686de02f9e89"
   },
   "validation": {
     "kernel_build": "passed",
@@ -68,17 +68,17 @@
     "kernel/compat/samsung_defex.h": "f50410ca28b421ba61f4bf10aca611f50b2ea150b8d0c508fbeb119194f0e387",
     "kernel/compat/samsung_kdp.c": "d1f3da9d0a1c5eb85ef5c57808d395e1a32711acd73f42918098f2f2bd94ecc3",
     "kernel/core/init.c": "75134809fa79b423ec6901ba5ecc33c185c082fbee395be7e0d9945f53af20fc",
-    "kernel/feature/selinux_hide.c": "ac8b7a3e25411f98cead241e3dac0789787d03c0f271d28c8b77f6f95380aeba",
+    "kernel/feature/selinux_hide.c": "55d1a21c93abc1da8d748fbc73c4c267768c332ac3699da41dc0daecda418b56",
     "kernel/feature/sucompat.c": "8e599c452683d5005fc0c7e3d15ea2211295def8fc96064e341abdc79d418a72",
     "kernel/hook/arm64/patch_memory.c": "24eb4d79feea999c42971cc92f4aec9adfeebf0635e6a7965201dce2c5475bbe",
     "kernel/hook/arm64/syscall_hook.c": "30b08c711e1dd79c92717b20579cd0c5a973d73fb2a86a88a5e2e9da0e8401c9",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
-    "kernel/hook/syscall_hook_manager.c": "75a9554ea4a7ea2113c024e9620b6bab0c367154f393433cab6a46eb634a9bb2",
+    "kernel/hook/syscall_hook_manager.c": "380b54c002a00b1508539b9a39c80b9245a3aeffd9c7a43708c9b5e86d75f92a",
     "kernel/hook/tp_marker.c": "295d260e31024a40a27eb81197b9e8e142a9aefba90a076206f4414107ccedd5",
     "kernel/include/ksu_samsung_kdp.h": "cbf754febc1afc5ba794f8d00ba9106bd6f292bee829e85ee058967a6a09177e",
     "kernel/policy/app_profile.c": "e7da56b2cd85327b3f7d06f02e06aaca4ff64bff6132ffefd346c9124febf784",
     "kernel/selinux/selinux.c": "fb3f82179ad364ac50ac148e0c014d4f822bc586251f3efa5ee4422687a2c036",
-    "userspace/ksud/src/late_load.rs": "a61ecea4726b8d982b4ce1ebe2e033e9d6a22f86273ae01f8cc5d9f5d7f07770",
+    "userspace/ksud/src/late_load.rs": "e94de18bd1ea2972b4e1d467272da0826b8ce3e53b8e1dd8fc0655812ae03478",
     "userspace/ksud/src/soft_reboot.rs": "f76c3603e9699758c340f983c150ebc20475697f847fff4c3a9758c0eb77fe32",
     "userspace/ksud/src/susfsd.rs": "3c944df9030528ea786f83fea0b37f5148e7c90aa991708f495a2f57ff995e9e",
     "userspace/ksud/src/utils.rs": "19c1e30907bd278399aad343cab48bf3731051ec9397754be52aacdcc412ce00",

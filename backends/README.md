@@ -2,10 +2,10 @@
 
 | Backend | Driver / UAPI | Source | Daemon |
 |---|---|---|---|
-| KernelSU | 32737 / 6 | [eeb3bbf8](https://github.com/tiann/KernelSU/commit/eeb3bbf8359434f5596b8a7875b54ac4e5fc5495) | 3.3.1-57-geeb3bbf8 |
-| KernelSU-Next | 33686 / 6 | [2baabd60](https://github.com/KernelSU-Next/KernelSU-Next/commit/2baabd6090291849f52790fc5c8d24221417d761) | 3.4.2-331-g2baabd60 |
-| BakaSU | 35286 / 6 | [cac1e793](https://github.com/Baka-SU/BakaSU/commit/cac1e79355ef451539f5c5ba9dc2bda1c64069de) | 4.2.0-rc3-115-gcac1e793 |
-| KowSU | 32766 / 6 | [44758e19](https://github.com/KOWX712/KernelSU/commit/44758e199257bb973aa6ca5b3a393c1b21694408) | 3.3.0-165-g44758e19 |
+| KernelSU | 32743 / 6 | [b318656a](https://github.com/tiann/KernelSU/commit/b318656a8f1b7b8e7b3640054b03fa9ab4461a42) | 3.3.1-63-gb318656a |
+| KernelSU-Next | 33749 / 6 | [51b64237](https://github.com/KernelSU-Next/KernelSU-Next/commit/51b64237876f75905a448c64fdf7ee9079e08bf1) | 3.4.2-394-g51b64237 |
+| BakaSU | 35292 / 6 | [6a9851e0](https://github.com/Baka-SU/BakaSU/commit/6a9851e06ef5173af3f9b4c22231817bec5bb828) | 4.2.0-rc3-121-g6a9851e0 |
+| KowSU | 32771 / 6 | [9c3618db](https://github.com/KOWX712/KernelSU/commit/9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a) | 3.3.0-170-g9c3618db |
 
 Each folder contains the exact driver/daemon hashes and the complete Samsung
 compatibility patch for that revision. Keep these records in git: they are used
