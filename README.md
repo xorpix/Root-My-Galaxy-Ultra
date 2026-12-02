@@ -48,6 +48,11 @@ reports working DirtyFrag/KernelSU on SM-S948B / `S948BXXU6ZZKN`, retaining an
 eligibility and boot-policy renewal have automated beta coverage. The report
 does not establish phone testing of every regional variant or RMGU backend.
 
+A [community report for One UI 9.5 Beta 2](https://xdaforums.com/t/i-released-a-temporary-kernelsu-root-launcher-for-the-korean-galaxy-s26-ultra-sm-s948n-azg3-firmware.4798629/page-45#post-90841907)
+shows `S948BXXU6ZZKU` (SM-S948B), Android 17 and an `android16` /
+Linux `6.12.69` kernel with KernelSU active. The report does not identify
+the RMGU APK version or establish SusFS and other-backend results.
+
 **Recognition is not a hardware-test result.** Patched firmware can block
 DirtyFrag, and a compatible kernel family does not by itself verify Samsung
 backend loading. Other kernel families and 16 KB pages need matching native

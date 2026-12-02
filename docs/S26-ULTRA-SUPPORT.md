@@ -85,6 +85,27 @@ every regional device or this release's backend revisions on a phone.
 After updating firmware, perform a fresh manual root run before relying on
 automatic root restoration.
 
+### One UI 9.5 Beta 2
+
+[XDA post #885](https://xdaforums.com/t/i-released-a-temporary-kernelsu-root-launcher-for-the-korean-galaxy-s26-ultra-sm-s948n-azg3-firmware.4798629/page-45#post-90841907) by Aiaail, posted on 2 December 2026,
+reports that root still works on Beta 2, described as the 5 December update.
+The [attached KernelSU screenshot](https://xdaforums.com/attachments/1000023387-jpg.6417684/)
+shows these details:
+
+| Field | Screenshot observation |
+|---|---|
+| Device | Samsung Galaxy S26 Ultra / `m3q` |
+| Firmware | `S948BXXU6ZZKU` (SM-S948B family) |
+| Android build | `CP4A.261205.008.S948BXXU6ZZKU`; Android 17 in the fingerprint |
+| Kernel label | `android16` / Linux `6.12.69`, with a `-4k` suffix |
+| Manager | `samsung-v2.2 (32687-5)` |
+| Backend status | KernelSU working, LKM, jailbreak mode |
+
+This records a community result for the displayed identity. The report does not
+identify the RMGU APK version or provide an RMGU run log or SusFS result; it does
+not validate the other bundled backend revisions or regional variants.
+Firmware recognition remains automatic under the existing family rule.
+
 ### November firmware
 
 The 1.4.0 November coverage includes the official Korean SM-S948N /
