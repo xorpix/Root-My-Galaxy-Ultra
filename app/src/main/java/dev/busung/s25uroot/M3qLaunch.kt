@@ -22,9 +22,9 @@ internal object M3qLaunch {
     }
 
     fun backend(id: String): Backend = when (id) {
-        "kernelsu" -> Backend(id, 32743, 6, "a4aed8c6f2d3ca7f47a3c340dae98e7970ad9493ec6f984324cc426756385208")
-        "kernelsu-next" -> Backend(id, 33749, 6, "b90a9745dca72fcd56f56ee4612e900c3f8a5620e1dae84a8f8ff00da7aeea19")
-        "resukisu" -> Backend(id, 35292, 6, "e8ca50c481ffee3e285b216b0be65a422147185b088fc572de31bcc24ae1cdfd")
+        "kernelsu" -> Backend(id, 32746, 6, "b2e74216736c70e9adc1d4b2be26ed5435b3b0c76a64509545f9c5121430605d")
+        "kernelsu-next" -> Backend(id, 33756, 6, "1cd0d92f2b43fb18b70ac97cb4f289fdaa4a3e0d1df7e149492beddc75c703df")
+        "resukisu" -> Backend(id, 35294, 6, "54531e3d47a8e74e95abd6206577bc2b75122c6b5751e947e40da1eda3e17d45")
         "kowsu" -> Backend(id, 32771, 6, "5d3a10b4b4de570e6d62bc626957a5f885da30aead98a9f716d556055f4ed97e")
         else -> error("Unknown M3Q backend: $id")
     }

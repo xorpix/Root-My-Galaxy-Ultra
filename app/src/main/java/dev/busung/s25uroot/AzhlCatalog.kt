@@ -108,9 +108,9 @@ internal fun azhlReleaseVersion(flavor: KernelSuFlavor): String = when (flavor) 
 }
 
 internal fun azhlDriverVersion(flavor: KernelSuFlavor): Int = when (flavor) {
-    KernelSuFlavor.KernelSu -> 32743
-    KernelSuFlavor.KernelSuNext -> 33749
-    KernelSuFlavor.ReSukiSU -> 35292
+    KernelSuFlavor.KernelSu -> 32746
+    KernelSuFlavor.KernelSuNext -> 33756
+    KernelSuFlavor.ReSukiSU -> 35294
     KernelSuFlavor.KowSu -> 32771
 }
 

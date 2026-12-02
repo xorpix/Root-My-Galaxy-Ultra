@@ -22,8 +22,8 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-11-29",
-  "app_base_commit": "0d3020b784798ce07eed6e1b8a1e4e9b04a2473c",
+  "created_utc": "2026-12-02",
+  "app_base_commit": "c9c04d21851ba100df1ee0845268155c4327985a",
   "upstream_repository": "https://github.com/KOWX712/KernelSU",
   "upstream_commit": "9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a",
   "upstream_commit_count": 2771,
@@ -43,7 +43,7 @@
   "outputs": {
     "ksud": {
       "size": 5315304,
-      "sha256": "f7e0ba565f725830868b5e9e22e845b286cea485b0228c08972a081f1fc248eb"
+      "sha256": "2317d3f1c4056abb71a38a314ebf50d823a6d075254bc2af6c1c2dd509732f5c"
     },
     "kernelsu.ko": {
       "size": 557368,
@@ -80,7 +80,7 @@
     "userspace/ksud/src/soft_reboot.rs": "3b4de8e7112f43240969ad16c0e4e6938713c814d77f832e7932d75e547af407",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.4.10",
-  "previous_upstream_commit": "44758e199257bb973aa6ca5b3a393c1b21694408",
+  "app_version": "1.4.11",
+  "previous_upstream_commit": "9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

@@ -415,7 +415,7 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +#endif
 +}
 diff --git a/kernel/core/init.c b/kernel/core/init.c
-index 81f3b6584c278b6baa9a4cf1e5d6131a5f8e4d2e..5b739ba2144e09990fe54fe71f0e1387c9103d6c 100644
+index a9bf073eaaeac2f528e3bc8ae9e99beb44f91959..40a49b702837b30de0dce10cea441e976bec08f8 100644
 --- a/kernel/core/init.c
 +++ b/kernel/core/init.c
 @@ -8,6 +8,7 @@
