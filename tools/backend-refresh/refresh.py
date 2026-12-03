@@ -77,6 +77,16 @@ REVIEWED_HISTORY_BRIDGES = {
     # directly. Exact base/anchor only; another rewrite still requires review.
     ('kowsu', '44758e199257bb973aa6ca5b3a393c1b21694408'):
         '9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a',
+    # KowSU added manager features (AnyKernel3 flashing, AVC spoof toggle, webui
+    # shortcuts, translation squash) and kernel extras (avc log spoofing, supercalls
+    # exposing ksuver/ksuflags/manager appid to userspace, tiny su log ringbuffer,
+    # allowlist kthread escape, armeabi-v7a ksud support). The only kernel/core
+    # change is adding MODULE_IMPORT_NS for the Android 6.13+ GKI VFS namespace
+    # alongside the existing one. Userspace bumps the prop-rs-android Cargo pin.
+    # UAPI stays 6, version rises 32771 -> 32806, Samsung patch applies directly.
+    # Exact base/anchor only; another rewrite still requires review.
+    ('kowsu', '9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a'):
+        'ec2b6713e6d1fe005736aa0e018f1ac3cc1e19e4',
 }
 
 
