@@ -13,6 +13,8 @@ on:
     branches: [main, dev]
     paths:
       - 'app/src/main/res/**'
+      - 'app/src/main/java/dev/busung/s25uroot/MainActivity.kt'
+      - 'app/src/main/java/dev/busung/s25uroot/InstallActivity.kt'
       - 'tools/check_translations.py'
       - 'tools/test_translations.py'
       - '.github/workflows/translations.yml'
