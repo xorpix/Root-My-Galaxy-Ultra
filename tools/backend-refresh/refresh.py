@@ -81,18 +81,13 @@ REVIEWED_HISTORY_BRIDGES = {
     # shortcuts, translation squash) and kernel extras (avc log spoofing, supercalls
     # exposing ksuver/ksuflags/manager appid to userspace, tiny su log ringbuffer,
     # allowlist kthread escape, armeabi-v7a ksud support). The only kernel/core
-    # change is adding MODULE_IMPORT_NS for the Android 6.13+ GKI VFS namespace
-    # alongside the existing one. Userspace bumps the prop-rs-android Cargo pin.
-    # UAPI stays 6, version rises 32771 -> 32806, Samsung patch applies directly.
-    # Exact base/anchor only; another rewrite still requires review.
+    # changes are: MODULE_IMPORT_NS for Android 6.13+ GKI VFS namespace and
+    # ksu_stop_ksud_execve_hook() call in kernelsu_init(). Userspace bumps the
+    # prop-rs-android Cargo pin. UAPI stays 6, Samsung patch applies directly.
+    # ec2b6713 was an intermediate head that KowSU later force-erased; 17e851f1
+    # carries the same reviewed delta. Exact base/anchor only.
     ('kowsu', '9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a'):
-        'ec2b6713e6d1fe005736aa0e018f1ac3cc1e19e4',
-    # KowSU rebased again (force-push; ec2b6713 no longer in history). Diff from
-    # 9c3618db is identical to the previous transition: adds MODULE_IMPORT_NS for
-    # Android 6.13+ GKI VFS namespace and ksu_stop_ksud_execve_hook() call in
-    # kernelsu_init(), bumps prop-rs-android Cargo pin. All 36 delta commits are
-    # manager UI / kernel extras with no changes to the Samsung-compat path.
-    # UAPI stays 6, Samsung patch applies cleanly. Exact base/anchor only.
+        '17e851f110297141fba4813b47ee5f129d5c199f',
     ('kowsu', 'ec2b6713e6d1fe005736aa0e018f1ac3cc1e19e4'):
         '17e851f110297141fba4813b47ee5f129d5c199f',
 }
