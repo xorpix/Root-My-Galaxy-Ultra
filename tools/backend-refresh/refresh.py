@@ -87,6 +87,14 @@ REVIEWED_HISTORY_BRIDGES = {
     # Exact base/anchor only; another rewrite still requires review.
     ('kowsu', '9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a'):
         'ec2b6713e6d1fe005736aa0e018f1ac3cc1e19e4',
+    # KowSU rebased again (force-push; ec2b6713 no longer in history). Diff from
+    # 9c3618db is identical to the previous transition: adds MODULE_IMPORT_NS for
+    # Android 6.13+ GKI VFS namespace and ksu_stop_ksud_execve_hook() call in
+    # kernelsu_init(), bumps prop-rs-android Cargo pin. All 36 delta commits are
+    # manager UI / kernel extras with no changes to the Samsung-compat path.
+    # UAPI stays 6, Samsung patch applies cleanly. Exact base/anchor only.
+    ('kowsu', 'ec2b6713e6d1fe005736aa0e018f1ac3cc1e19e4'):
+        '17e851f110297141fba4813b47ee5f129d5c199f',
 }
 
 
