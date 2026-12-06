@@ -12,7 +12,7 @@ from pathlib import Path
 import struct
 
 ORIGINAL_SHA256 = '39b018c3648c26fc7e801f6ec7a25018b3ef8544033afadbad4b36dd714d9d59'
-VERSIONS = {'kernelsu': 32746, 'kernelsu-next': 33756, 'resukisu': 35294, 'kowsu': 32771}
+VERSIONS = {'kernelsu': 32750, 'kernelsu-next': 33760, 'resukisu': 35304, 'kowsu': 32777}
 UAPI_VERSIONS = {'kernelsu': 6, 'kernelsu-next': 6, 'resukisu': 6, 'kowsu': 6}
 LIBRARIES = {key: 'libm3qroot_' + key.replace('-', '_') + '.so' for key in VERSIONS}
 

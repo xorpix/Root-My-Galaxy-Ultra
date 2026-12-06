@@ -22,15 +22,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-02",
-  "app_base_commit": "c9c04d21851ba100df1ee0845268155c4327985a",
+  "created_utc": "2026-12-06",
+  "app_base_commit": "cd61378867ebe553f31a55143796c7fef3e2895f",
   "upstream_repository": "https://github.com/KOWX712/KernelSU",
-  "upstream_commit": "9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a",
-  "upstream_commit_count": 2771,
-  "driver_version": 32771,
+  "upstream_commit": "17e851f110297141fba4813b47ee5f129d5c199f",
+  "upstream_commit_count": 2777,
+  "driver_version": 32777,
   "uapi_version": 6,
   "manager_required_uapi": 6,
-  "daemon_version": "3.3.0-170-g9c3618db",
+  "daemon_version": "3.3.0-176-g17e851f1",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -42,29 +42,29 @@
   "source_provenance": "RMGU KernelSU Samsung compatibility changes adapted to KowSU 6366f25b; upstream UAPI, version formula and manager signer retained.",
   "outputs": {
     "ksud": {
-      "size": 5315304,
-      "sha256": "2317d3f1c4056abb71a38a314ebf50d823a6d075254bc2af6c1c2dd509732f5c"
+      "size": 5315048,
+      "sha256": "5f211efc3e5e45a7d2cf4b637081fc3c7f9aa3761546c4baaf0a792ac15a0869"
     },
     "kernelsu.ko": {
-      "size": 557368,
-      "sha256": "876cefabb0a35847c5c392556f1731511d7764058315fcf2d1f5426a81152619"
+      "size": 557392,
+      "sha256": "54cbf818120e8c2a249b414bd3c3ccbf315b84d208ef1e35a563d973fe5d9c93"
     },
     "helper": {
       "size": 24232,
-      "sha256": "5d3a10b4b4de570e6d62bc626957a5f885da30aead98a9f716d556055f4ed97e"
+      "sha256": "202b9dedea80338eb628b15dc81a0dca0a3434cc3ec81b8b249ddf6fd213e27a"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32771.patch",
+    "path": "samsung-compat-32777.patch",
     "size": 72142,
-    "sha256": "1d868f0166e24765abd5006f28b366101efc69968b510f17cc244878dcd1d7dd"
+    "sha256": "4221c9dedc2923e626f075ba80b2c114b9ae7ecf45437e54e305b4c38355bc31"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "129019ebe84822fe2a67320a34c1d317e42193d48e7fd23eab772815105fa99a",
     "kernel/compat/samsung_defex.c": "d7615f3db9af2d5ba3d5e4580db6732a71a72ee9d29081da62dfdf73f860a148",
     "kernel/compat/samsung_defex.h": "f50410ca28b421ba61f4bf10aca611f50b2ea150b8d0c508fbeb119194f0e387",
     "kernel/compat/samsung_kdp.c": "d1f3da9d0a1c5eb85ef5c57808d395e1a32711acd73f42918098f2f2bd94ecc3",
-    "kernel/core/init.c": "bc7880210a41da036770c4ca667563fd9f4cd7ff0d37348b0c13da0ceb3b7404",
+    "kernel/core/init.c": "bd9e6ce10bec7ab8f234892c07a52cdc64157a095ca3dfc5506a68778858f0d9",
     "kernel/feature/selinux_hide.c": "55d1a21c93abc1da8d748fbc73c4c267768c332ac3699da41dc0daecda418b56",
     "kernel/feature/sucompat.c": "8396821725b9792d009e0fa3e441cc08c035cf5e95c249762675f3aa92b18974",
     "kernel/hook/arm64/patch_memory.c": "8f0bf34a6c3889628bb71f2879824806546c0aed42f02c69936651d069ca5647",
@@ -80,7 +80,7 @@
     "userspace/ksud/src/soft_reboot.rs": "3b4de8e7112f43240969ad16c0e4e6938713c814d77f832e7932d75e547af407",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.4.11",
+  "app_version": "1.4.12",
   "previous_upstream_commit": "9c3618dbf10ffb533b9d6dc6b3f1daf8bce1141a",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

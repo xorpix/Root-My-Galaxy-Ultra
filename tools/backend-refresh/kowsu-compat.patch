@@ -406,7 +406,7 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +#endif
 +}
 diff --git a/kernel/core/init.c b/kernel/core/init.c
-index 81f3b6584c278b6baa9a4cf1e5d6131a5f8e4d2e..8498f511bdacec41bcfb6bd5f83cd571f31ddfb4 100644
+index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..35c5114f5f61fdcb10bf0bba67302340fee348c8 100644
 --- a/kernel/core/init.c
 +++ b/kernel/core/init.c
 @@ -8,6 +8,7 @@
@@ -417,7 +417,7 @@ index 81f3b6584c278b6baa9a4cf1e5d6131a5f8e4d2e..8498f511bdacec41bcfb6bd5f83cd571
  #include "policy/app_profile.h"
  #include "policy/feature.h"
  #include "klog.h" // IWYU pragma: keep
-@@ -29,6 +30,7 @@
+@@ -30,6 +31,7 @@
  #include "feature/shell_su_adb_only.h"
  #include "infra/symbol_resolver.h"
  #include "preinit/preinit.h"
@@ -425,7 +425,7 @@ index 81f3b6584c278b6baa9a4cf1e5d6131a5f8e4d2e..8498f511bdacec41bcfb6bd5f83cd571
  
  #if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
  #include <asm/cpufeature.h>
-@@ -131,19 +133,33 @@ int __init kernelsu_init(void)
+@@ -132,19 +134,33 @@ int __init kernelsu_init(void)
          pr_alert("shell is allowed at init!");
      }
  
@@ -463,7 +463,7 @@ index 81f3b6584c278b6baa9a4cf1e5d6131a5f8e4d2e..8498f511bdacec41bcfb6bd5f83cd571
          return ret;
      }
  
-@@ -245,7 +261,9 @@ void __exit kernelsu_exit(void)
+@@ -247,7 +263,9 @@ void __exit kernelsu_exit(void)
      ksu_feature_exit();
      ksu_module_blacklist_exit();
  
