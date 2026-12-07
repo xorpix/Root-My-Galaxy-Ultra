@@ -36,7 +36,7 @@
       "kernelsu": {
         "url": "asset://azhl/kernelsu/ksud",
         "size": 5552184,
-        "sha256": "6acfdf897403b7723e0bfd1c1aa7388b8ec94c14f193af37b93f7481e6124fe2",
+        "sha256": "92820d1684fbafa70ad45d2790198f36c7c544e4bcce913cc4e00af9c5e0c018",
         "version": "3.3.1"
       }
     },
@@ -113,8 +113,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/resukisu/ksud",
-        "size": 4516368,
-        "sha256": "99da991f5e291b34dd378c4be7642fac4aa5b3113cb4b752687512054c79c95b",
+        "size": 4516816,
+        "sha256": "70192e9d96d486e05349576c26e7e264d5c5b29e3e27b1fa0b9f5075a4cdebf5",
         "version": "4.2.0-rc3"
       }
     },

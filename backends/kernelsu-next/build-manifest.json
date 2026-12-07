@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "created_utc": "2026-12-06",
-  "app_version": "1.4.12",
+  "app_version": "1.4.13",
   "app_base_commit": "cd61378867ebe553f31a55143796c7fef3e2895f",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
   "upstream_commit": "b810f4c6e78bbde8fba7a5f5d2d9c609634092ab",

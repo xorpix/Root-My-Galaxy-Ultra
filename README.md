@@ -98,9 +98,9 @@ The current source bundles these driver/daemon pairs:
 
 | Backend | Driver / UAPI | Verified compatible manager downloads |
 |---|---|---|
-| KernelSU | `32750 / 6` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/47653742391/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/47653742391) |
+| KernelSU | `32751 / 6` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/47653742391/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/47653742391) |
 | KernelSU-Next | `33760 / 6` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/47655699097/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/47655699097) |
-| BakaSU | `35304 / 6` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/47363854843/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/47363854843) |
+| BakaSU | `35306 / 6` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/47750312555/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/47750312555) |
 | KowSU | `32777 / 6` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/47329034161/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/47329034161) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,

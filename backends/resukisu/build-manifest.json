@@ -23,15 +23,15 @@
     "path": "kernelsu/patches/ReSukiSU-v4.2.0-rc3-samsung-kdp-rkp-defex.patch",
     "sha256": "6f4be33d5f558865f02e6d0010f40320f540c78f80c999ad6bf0b8f22275b4f4"
   },
-  "created_utc": "2026-12-06",
-  "app_base_commit": "cd61378867ebe553f31a55143796c7fef3e2895f",
+  "created_utc": "2026-12-07",
+  "app_base_commit": "8d55a7f0f9cc851b57077748cbcfa7a43a990e6b",
   "upstream_repository": "https://github.com/Baka-SU/BakaSU",
-  "upstream_commit": "8b98ae9133db451b18069e162fd888742f7d2dd3",
-  "upstream_commit_count": 4604,
-  "driver_version": 35304,
+  "upstream_commit": "ed3c98302882e9e47b03e71586962d9dd4d151ec",
+  "upstream_commit_count": 4606,
+  "driver_version": 35306,
   "uapi_version": 6,
   "manager_required_uapi": 6,
-  "daemon_version": "4.2.0-rc3-133-g8b98ae91",
+  "daemon_version": "4.2.0-rc3-135-ged3c9830",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -43,20 +43,20 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 4516368,
-      "sha256": "99da991f5e291b34dd378c4be7642fac4aa5b3113cb4b752687512054c79c95b"
+      "size": 4516816,
+      "sha256": "70192e9d96d486e05349576c26e7e264d5c5b29e3e27b1fa0b9f5075a4cdebf5"
     },
     "kernelsu.ko": {
       "size": 524272,
-      "sha256": "415353b68aef2d89e3ad44390bf9c2fcc4607dae0d2d34699e5c13bf124f0700"
+      "sha256": "499953e7409471459b2618695cea8ee6ea9e4417e6c8c367c59a77ea8da69c45"
     },
     "helper": {
       "size": 24232,
-      "sha256": "b7aae44d427463b0c37396c20aaa04a23d56d9438a2319b5a654c186569f1b6a"
+      "sha256": "babfb0834f25a197a9bee3ff0279757dc99db19e5c5d058df065125ef04e0a3c"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-35304.patch",
+    "path": "samsung-compat-35306.patch",
     "size": 81402,
     "sha256": "efbb09b5b85a1f141d056d97a593b6683c24c42db1968c65b7e04542b908856a"
   },
@@ -84,7 +84,7 @@
     "userspace/ksud/src/android/utils.rs": "0199b78828aaf9fab2474c60d07b8c273b093e6911b7b1875c5078a3ba605e8a",
     "userspace/ksuinit/src/lib.rs": "44d21ff0c74a7fca0b043c3a1780a853d8c942a9eb2139ec59436b8aba9cdf5f"
   },
-  "app_version": "1.4.12",
-  "previous_upstream_commit": "8f80c0678b562177ebd96ac7a5b5310e6a21cb72",
+  "app_version": "1.4.13",
+  "previous_upstream_commit": "8b98ae9133db451b18069e162fd888742f7d2dd3",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }
