@@ -19,4 +19,4 @@ The maintainer accepted test4 phone validation with HMA reporting no failures.
 Production removes temporary phone probes, initialization diagnostics and device
 fault injection while retaining the tested priority hooks/fallback and automatic
 selection. Production host/sanitizer, ARM64 build and real-header ABI checks pass.
-See [app integration notes](../../docs/susfs-priority-filter-20261030.md).
+See [app integration notes](../../docs/archive/susfs-priority-filter-20261030.md).

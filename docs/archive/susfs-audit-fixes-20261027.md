@@ -13,7 +13,7 @@ If restoration permanently fails or another hook still chains into SusFS, teardo
 - Stripped module: **548,680 bytes**.
 - SHA-256: `df033a463d5457acdc5f16d543979b49f23f0885a41f6c31910cad373f846dd1`.
 - Both BZIG and BZID profiles pin that digest and source commit.
-- [Complete source archive](../backends/susfs/source.tar.gz), [patch from the previous source](../backends/susfs/audit-fixes.patch), and [build provenance](../backends/susfs/build-manifest.json) are committed with the module.
+- [Complete source archive](../../backends/susfs/source.tar.gz), [patch from the previous source](../../backends/susfs/audit-fixes.patch), and [build provenance](../../backends/susfs/build-manifest.json) are committed with the module.
 - The userspace loader, status helper and control ABI retain their existing interfaces.
 
 ## Validation
