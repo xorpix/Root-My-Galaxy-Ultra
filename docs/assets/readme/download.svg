@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="36" viewBox="0 0 214 36" role="img" aria-labelledby="title">
+  <title id="title">Download latest release</title>
+  <rect x=".5" y=".5" width="213" height="35" rx="9" fill="#c9dfc2" stroke="#78966f"/>
+  <g transform="translate(14 10)" fill="none" stroke="#233d2a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 1.8v8m-3.2-3L8 10l3.2-3.2M2 10.5v2A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5v-2"/>
+  </g>
+  <text x="38" y="23" fill="#233d2a" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">Download latest release</text>
+</svg>
