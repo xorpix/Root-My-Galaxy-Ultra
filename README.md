@@ -1,19 +1,18 @@
 <div align="center">
 
-# 🔓 Root My Galaxy Ultra
+<img src="docs/assets/app-icon.png" width="104" alt="Root My Galaxy Ultra app icon" />
+
+# Root My Galaxy Ultra
 
 **Temporary root for the Samsung Galaxy S26 Ultra (m3q) — your choice of
 KernelSU, KernelSU-Next, BakaSU or KowSU.**
 
-[![Latest release](https://img.shields.io/github/v/release/xorpix/Root-My-Galaxy-Ultra?label=release&color=3DDC84&logo=github)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/xorpix/Root-My-Galaxy-Ultra/total?color=blue&logo=github)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
-[![CI Build](https://img.shields.io/github/actions/workflow/status/xorpix/Root-My-Galaxy-Ultra/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/ci.yml)
-[![Weekly backend](https://img.shields.io/github/actions/workflow/status/xorpix/Root-My-Galaxy-Ultra/backend-refresh.yml?label=backend%20refresh&logo=githubactions&logoColor=white)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/backend-refresh.yml)
+[![Release](https://img.shields.io/github/v/release/xorpix/Root-My-Galaxy-Ultra?label=release&color=3DDC84&logo=github&logoColor=white)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
 [![License](https://img.shields.io/github/license/xorpix/Root-My-Galaxy-Ultra?color=blue)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/xorpix/Root-My-Galaxy-Ultra/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/ci.yml)
 
-![Platform](https://img.shields.io/badge/platform-Android%2016%2B-3DDC84?logo=android&logoColor=white)
-![Device](https://img.shields.io/badge/device-Galaxy%20S26%20Ultra%20%28m3q%29-1428A0?logo=samsung&logoColor=white)
-![ABI](https://img.shields.io/badge/ABI-arm64--v8a%20%7C%204%20KB%20pages-555)
+![Platform](https://img.shields.io/badge/Android-16%2B-3DDC84?logo=android&logoColor=white)
+![Device](https://img.shields.io/badge/Galaxy%20S26%20Ultra-m3q-1428A0)
 
 **[⬇️ Download](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)** ·
 [📚 Documentation](docs/README.md) ·
