@@ -1,22 +1,63 @@
-# Root My Galaxy Ultra
+<div align="center">
 
-Temporary root for **Samsung Galaxy S26 Ultra (m3q) regional and carrier variants**, with a choice
-of **KernelSU**, **KernelSU-Next**, **BakaSU (former ReSukiSU)** or **KowSU**. Root is lost after a full
-reboot; activate it again through the app or enable optional automatic restoration,
-including [root before first unlock](docs/root-before-unlock.md) on supported DirtyFrag setups.
+# 🔓 Root My Galaxy Ultra
 
-[Download the latest release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
+**Temporary root for the Samsung Galaxy S26 Ultra (m3q) — your choice of
+KernelSU, KernelSU-Next, BakaSU or KowSU.**
 
-[Documentation](docs/README.md)
-· [Contributing](CONTRIBUTING.md)
-· [Release notes](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
-· [Report an issue](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues)
+[![Latest release](https://img.shields.io/github/v/release/xorpix/Root-My-Galaxy-Ultra?label=release&color=3DDC84&logo=github)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/xorpix/Root-My-Galaxy-Ultra/total?color=blue&logo=github)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
+[![CI Build](https://img.shields.io/github/actions/workflow/status/xorpix/Root-My-Galaxy-Ultra/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/ci.yml)
+[![Weekly backend](https://img.shields.io/github/actions/workflow/status/xorpix/Root-My-Galaxy-Ultra/backend-refresh.yml?label=backend%20refresh&logo=githubactions&logoColor=white)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/backend-refresh.yml)
+[![License](https://img.shields.io/github/license/xorpix/Root-My-Galaxy-Ultra?color=blue)](LICENSE)
 
-> A root attempt can freeze or reboot the phone.
-> Begin from a full reboot and reboot again after a failed or uncertain attempt.
-> Keep a backup of important data.
+![Platform](https://img.shields.io/badge/platform-Android%2016%2B-3DDC84?logo=android&logoColor=white)
+![Device](https://img.shields.io/badge/device-Galaxy%20S26%20Ultra%20%28m3q%29-1428A0?logo=samsung&logoColor=white)
+![ABI](https://img.shields.io/badge/ABI-arm64--v8a%20%7C%204%20KB%20pages-555)
 
-## Device and kernel support
+**[⬇️ Download](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)** ·
+[📚 Documentation](docs/README.md) ·
+[📝 Release notes](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) ·
+[🐞 Report an issue](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues) ·
+[🤝 Contributing](CONTRIBUTING.md)
+
+</div>
+
+> [!WARNING]
+> A root attempt can freeze or reboot the phone. Begin from a full reboot and
+> reboot again after a failed or uncertain attempt. Keep a backup of important data.
+
+Root is lost after a full reboot; activate it again through the app or enable
+optional automatic restoration, including
+[root before first unlock](docs/root-before-unlock.md) on supported DirtyFrag setups.
+
+## ✨ Highlights
+
+|  |  |
+|---|---|
+| ⚡ **Temporary root, on demand** | Re-activate after any reboot from the app — or automate it. |
+| 🔀 **Four backends** | KernelSU · KernelSU-Next · BakaSU · KowSU, one per boot. |
+| 🛡️ **SusFS integration** | One shared module covers the whole S26 Ultra family. |
+| 📦 **Fully offline payloads** | Every root payload ships inside the APK. |
+| 🔁 **Boot automation** | Optional root-on-boot and root-before-first-unlock. |
+| 🤖 **Self-updating** | Weekly CI rebuilds drivers from upstream and publishes releases. |
+
+## 📑 Contents
+
+- [📱 Device and kernel support](#device-support)
+- [🚀 Getting started](#getting-started)
+- [🔌 Backends and manager apps](#backends)
+- [🛡️ SusFS and automatic app protection](#susfs)
+- [⚙️ Payloads, settings and recovery](#settings)
+- [🧯 Troubleshooting](#troubleshooting)
+- [🔄 Automatic backend updates](#updates)
+- [🔨 Build from source](#build)
+- [🖼️ Screenshots](#screenshots)
+- [🙏 Credits and source notes](#credits)
+
+<a id="device-support"></a>
+
+## 📱 Device and kernel support
 
 The app recognizes regional `SM-S948` models, including dual-SIM names, and the
 Japanese carrier models `SC-53G` and `SCG37`. All routes require **m3q**,
@@ -53,16 +94,20 @@ shows `S948BXXU6ZZKU` (SM-S948B), Android 17 and an `android16` /
 Linux `6.12.69` kernel with KernelSU active. The report does not identify
 the RMGU APK version or establish SusFS and other-backend results.
 
-**Recognition is not a hardware-test result.** Patched firmware can block
-DirtyFrag, and a compatible kernel family does not by itself verify Samsung
-backend loading. Other kernel families and 16 KB pages need matching native
-payloads before they can be enabled. See the
-[S26 Ultra support rules and validation](docs/S26-ULTRA-SUPPORT.md).
+> [!IMPORTANT]
+> **Recognition is not a hardware-test result.** Patched firmware can block
+> DirtyFrag, and a compatible kernel family does not by itself verify Samsung
+> backend loading. Other kernel families and 16 KB pages need matching native
+> payloads before they can be enabled.
+
+See the [S26 Ultra support rules and validation](docs/S26-ULTRA-SUPPORT.md).
 Recorded identities and artifact checksums are in the
 [AZHL catalog](app/src/main/assets/azhl/catalog.json) and
 [DirtyFrag catalog](app/src/main/assets/df/catalog.json).
 
-## Getting started
+<a id="getting-started"></a>
+
+## 🚀 Getting started
 
 1. Install the APK from this repository's releases and open it.
 2. Check the model and kernel shown on Home against the support requirements above.
@@ -92,7 +137,9 @@ the AZHL three-minute settle requirement does not apply.
 Wait for the result, then confirm the backend is working in its manager.
 A failure or timeout needs a full reboot before another attempt.
 
-## Backends and manager apps
+<a id="backends"></a>
+
+## 🔌 Backends and manager apps
 
 The current source bundles these driver/daemon pairs:
 
@@ -124,11 +171,12 @@ release through **Manager version control**. Complete the download and Android
 installation prompts yourself. Manager APKs are separate from the bundled root
 payloads.
 
-**Use a manager matching the UAPI shown for its backend.** A release tag such as
-`v4.2.0-rc3` or `v3.4.0` alone does not establish compatibility; check the UAPI
-number shown by the manager. The existing release picker may still offer a
-manager with an older UAPI. Use the verified compatible manager downloads in the
-table above for these development snapshots.
+> [!IMPORTANT]
+> **Use a manager matching the UAPI shown for its backend.** A release tag such as
+> `v4.2.0-rc3` or `v3.4.0` alone does not establish compatibility; check the UAPI
+> number shown by the manager. The existing release picker may still offer a
+> manager with an older UAPI. Use the verified compatible manager downloads in the
+> table above for these development snapshots.
 
 - **Use one backend per boot.** Fully reboot before activating a different one.
   Switching backends may disable existing modules; re-enable compatible modules
@@ -139,7 +187,9 @@ table above for these development snapshots.
   fully reboot, then activate root again. Matching UAPI numbers alone do not
   guarantee every manager or module feature works.
 
-## SusFS and automatic app protection
+<a id="susfs"></a>
+
+## 🛡️ SusFS and automatic app protection
 
 After activating root, grant Root My Galaxy Ultra superuser access in your manager,
 then enable SusFS in the app. One shared module serves the S26 Ultra family,
@@ -158,7 +208,7 @@ visible so NoMount's installer can distinguish its driver from built-in support.
 See the [NoMount compatibility notes](docs/susfs-nomount-hiding-20261108/README.md)
 for the exact scope and validation status.
 
-[Automatic app protection](docs/susfs-priority-filter-20261030.md) manages its app
+[Automatic app protection](docs/archive/susfs-priority-filter-20261030.md) manages its app
 selection from the root manager's grants. See the
 [1.3.4 repair report](docs/susfs-repairs-20261103/README.md) for the tested safety
 and lifecycle fixes, validation and remaining limits. The complete native
@@ -166,7 +216,9 @@ and lifecycle fixes, validation and remaining limits. The complete native
 [Git commit record](backends/susfs/source.commit) and
 [build manifest](backends/susfs/build-manifest.json) are kept together.
 
-## Payloads, settings and recovery
+<a id="settings"></a>
+
+## ⚙️ Payloads, settings and recovery
 
 The supported root payloads and backend daemons are **included in the APK**.
 Rooting does not download them from a remote feed. “Included” or “Offline” refers
@@ -190,7 +242,9 @@ support authenticated start requests. It must be the actual token from that
 Shizuku build. Leave it unset for ordinary manual startup or when you do not use
 that feature.
 
-## Troubleshooting
+<a id="troubleshooting"></a>
+
+## 🧯 Troubleshooting
 
 | Symptom | What to check |
 |---|---|
@@ -205,9 +259,13 @@ that feature.
 For a bug report, export the affected run from **History** and include the app
 version/build code, firmware, selected backend, last successful stage and whether
 the phone froze or rebooted. **Logs** contains the app's general diagnostic log.
-Review exported logs for personal information before posting them publicly.
 
-## Automatic backend updates
+> [!TIP]
+> Review exported logs for personal information before posting them publicly.
+
+<a id="updates"></a>
+
+## 🔄 Automatic backend updates
 
 The [weekly build workflow](tools/backend-refresh/README.md) checks official KernelSU,
 KernelSU-Next, BakaSU and KowSU commits every Monday at 03:17 UTC. When sources change,
@@ -216,13 +274,15 @@ release key and publishes the next patch release. Unchanged weeks are skipped.
 Keep the build kit and `backends/` provenance records in git; the linked guide
 covers signing secrets, manual runs and failure recovery.
 
-## Build from source
+<a id="build"></a>
+
+## 🔨 Build from source
 
 Use the repository root — the directory containing `gradlew.bat` and
 `settings.gradle.kts`. Bundled backend binaries are already present; an ordinary
 APK build does not require rebuilding the drivers.
 
-Requirements:
+**Requirements**
 
 - JDK 21 or 25 to launch Gradle. The checked-in
   [daemon configuration](gradle/gradle-daemon-jvm.properties) selects **JDK 25**
@@ -269,7 +329,8 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 The build configuration is in [app/build.gradle.kts](app/build.gradle.kts).
 Do not commit `local.properties` or signing secrets.
 
-### Release signing
+<details>
+<summary><b>Release signing</b></summary>
 
 Release builds require a signing key. Set `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`,
 `KEY_ALIAS` and `KEY_PASSWORD` in the environment, or create the ignored file
@@ -287,14 +348,23 @@ Build with `:app:assembleRelease` instead of `:app:assembleDebug`.
 Debug builds use the configured release key when present, otherwise the local
 Android debug key. Installing over an existing APK requires the same signing key.
 
-## Screenshots
+</details>
+
+<a id="screenshots"></a>
+
+## 🖼️ Screenshots
 
 AZHL screenshots from an earlier build; labels may differ in current releases.
 
-<img width="220" alt="Home showing an active BakaSU backend" src="docs/screenshots/home.jpg" />
-<img width="220" alt="Settings showing bundled payloads" src="docs/screenshots/settings.jpg" />
+<div align="center">
+<img width="240" alt="Home showing an active BakaSU backend" src="docs/screenshots/home.jpg" />
+&nbsp;&nbsp;
+<img width="240" alt="Settings showing bundled payloads" src="docs/screenshots/settings.jpg" />
+</div>
 
-## Credits and source notes
+<a id="credits"></a>
+
+## 🙏 Credits and source notes
 
 - [BuSung-dev / Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy)
   — original application.
@@ -310,6 +380,8 @@ AZHL screenshots from an earlier build; labels may differ in current releases.
 - **SusFS contributors** — native module integration; [Samsung source and validation](docs/susfs-repairs-20261103/README.md) and [module licensing notices](app/src/main/assets/susfs/NOTICE.txt).
 - **KernelSU, KernelSU-Next, BakaSU and KowSU contributors** — root backends;
   [source revisions and Samsung patches](backends/README.md).
+
+---
 
 The application repository carries the [Apache 2.0 license](LICENSE).
 Third-party components retain their own terms; consult the linked provenance and

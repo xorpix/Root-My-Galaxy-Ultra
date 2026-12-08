@@ -152,7 +152,7 @@ backend/old-pin pair can advance to the anchor or a Git-proven descendant of it;
 this allows normal updates arriving before the next build. A different old pin,
 another backend, missing anchor or another unrelated rewrite still stops. The
 old pin must remain retrievable, and all UAPI/version, patch and native-build
-checks still run. See [the source review](../../docs/kowsu-history-review-20261031.md).
+checks still run. See [the source review](../../docs/archive/kowsu-history-review-20261031.md).
 
 KowSU's 2026-11-21 rebase from `d4873310` to `44758e19` has also been
 reviewed. The endpoint runtime changes select the first exact symbol match

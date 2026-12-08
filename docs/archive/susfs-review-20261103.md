@@ -3,7 +3,7 @@
 > **Historical comparison.** This review examined the pre-1.3.4 Samsung bundle
 > at the revisions listed below. The subsequent audit repairs shipped in
 > [1.3.4](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/tag/1.3.4);
-> see the [current repair report](susfs-repairs-20261103/README.md).
+> see the [current repair report](../susfs-repairs-20261103/README.md).
 
 The pinned Samsung implementation already covered the specific upstream lifetime
 and mount-identity changes assessed here. The included patch for upstream issue
@@ -46,7 +46,7 @@ and #167). Closed reports #141, #164 and #168 were also checked.
 
 ## Upstream patch and reproduction
 
-[susfs-167-mount-identity.patch](upstream-patches/susfs-167-mount-identity.patch)
+[susfs-167-mount-identity.patch](../upstream-patches/susfs-167-mount-identity.patch)
 applies to upstream `6c4ab84` and includes its own host tests.
 
 The matcher uses the coherent `(s_dev, mount-root inode)` key for recorded

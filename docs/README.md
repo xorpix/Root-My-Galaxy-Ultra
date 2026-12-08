@@ -31,12 +31,12 @@ beside a report are part of its evidence.
 
 | Area | Records |
 |---|---|
-| Backend reviews | [31 October history review](kowsu-history-review-20261031.md), [10 November](backend-refresh-review-20261110.md), [12 November](backend-refresh-review-20261112.md), [15 November](backend-refresh-review-20261115.md) |
+| Backend reviews | [31 October history review](archive/kowsu-history-review-20261031.md), [10 November](archive/backend-refresh-review-20261110.md), [12 November](archive/backend-refresh-review-20261112.md), [15 November](archive/backend-refresh-review-20261115.md) |
 | Native maintenance | [3 November](susfs-repairs-20261103/), [22 November](susfs-maintenance-20261122/), [27 November](susfs-maintenance-20261127/) |
 | Earlier native validation | [8 November module view](susfs-modules-show-20261108/), [8 November NoMount compatibility](susfs-nomount-hiding-20261108/), [9 November lock repair](susfs-lock-fix-20261109/), [10 November BTI report](susfs-bti-fix-20261110/), [10 November redirect report](susfs-redirect-fix-20261110/) |
-| Boot and recovery reports | [1.2.14 wait behavior](boot-root-speed-test.md), [13 November recovery](boot-root-recovery-20261113.md), [14 November report](fast-boot-20261114.md) |
+| Boot and recovery reports | [1.2.14 wait behavior](archive/boot-root-speed-test.md), [13 November recovery](archive/boot-root-recovery-20261113.md), [14 November report](archive/fast-boot-20261114.md) |
 | Recorded device candidates | [Device candidate directory](device-candidates/) |
-| Repository maintenance | [Maintenance records](maintenance/) |
+| Repository maintenance | [Maintenance records](archive/maintenance/) |
 
 Build success and device validation are recorded separately. A report for one
 backend or phone does not establish testing of every backend or regional model.

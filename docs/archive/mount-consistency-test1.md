@@ -45,4 +45,4 @@ The tested SusFS payload is included in RMGU 1.2.6.
 Install the production APK, fully reboot and activate root and SusFS normally.
 A soft reboot keeps the previous kernel module loaded.
 
-The release notes are in [1.2.6.md](release-notes/1.2.6.md).
+The release notes are in [1.2.6.md](../release-notes/1.2.6.md).

@@ -1,0 +1,40 @@
+# EditorConfig — https://editorconfig.org
+# Mirrors this repo's .gitattributes: LF text, UTF-8, and byte-exact
+# patch/provenance files left untouched.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Markdown uses two trailing spaces for hard line breaks.
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.json]
+indent_size = 2
+
+# Windows batch files are CRLF by convention.
+[*.bat]
+end_of_line = crlf
+
+# Byte-exact artifacts: compat/native patches are hashed by the backend
+# pipeline and *.commit files pin verbatim revisions. Editors must not
+# rewrite their whitespace, final newline, or line endings.
+[*.{patch,commit}]
+charset = unset
+end_of_line = unset
+insert_final_newline = false
+trim_trailing_whitespace = false
+
+# Vendored DirtyFrag LKM sources are hashed byte-for-byte in provenance.json.
+[app/src/main/cpp/dirtyfrag/lkm/**]
+insert_final_newline = false
+trim_trailing_whitespace = false
