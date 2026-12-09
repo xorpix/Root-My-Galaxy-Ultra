@@ -1,0 +1,12 @@
+tree 6546693fb9e29cbd78f27029aab9ab051a66a40d
+parent 5aa17dbd8a5c6377d3ad1462ae5d79672b0603ff
+author RMGU <rmgu@localhost> 1796859900 +0100
+committer RMGU <rmgu@localhost> 1796859900 +0100
+
+Hide recreated paths, refresh priority uids, and accept app su contexts
+
+A same-path rule now drops the previous inode, so a recreated file does not
+stay visible. The last priority package list is re-resolved every 15 seconds.
+SELinux setxattr, post_setxattr and setprocattr accept u:r:su, ksu, magisk and
+zygisk from app uids when KernelSU's hide flag or selinux_hide_force is set.
+The shipped module binary is unchanged until the Android 16 DDK rebuild.

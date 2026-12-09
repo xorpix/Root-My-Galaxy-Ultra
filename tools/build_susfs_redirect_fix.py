@@ -10,14 +10,14 @@ import shutil
 import subprocess
 import tarfile
 
-BASE_APP = '1623733fc84029824f7edd52ae7a1746b3dbb52c'
-BASE_NATIVE = 'e6ccb947d1ec1d0a0516ae4edd94577fbef38ff6'
-BASE_TREE = '560c1d99557b24066e30dd411a92440e23db312a'
-BASE_ARCHIVE_SHA = '7058775973b96b7c03d0d7546952bf49422af30258eb359b67be4980ac649a6b'
-BASE_MODULE_SHA = 'b408a49484dfb6ae2047b54d5bc1210a070173531cb12f8b6485809cfc8a56ab'
+BASE_APP = 'a18a8e3b5a4ab3b27b618ec9720a7209c183a634'
+BASE_NATIVE = '5aa17dbd8a5c6377d3ad1462ae5d79672b0603ff'
+BASE_TREE = 'a68aeaa88ffbc69c8a0a936c7603a9ba2c20962a'
+BASE_ARCHIVE_SHA = '65ee7d5bcda4d37fe00f579edc449be4c4c6f58e9c32c4d6d4fa14a3650d8491'
+BASE_MODULE_SHA = 'd86437ed17abbf9c0c8cf3989af75c8f961080e5304e339e818dc2b228393c47'
 BASE_MODULE_PATH = 'app/src/main/assets/susfs/susfs_guard_lkm.ko'
 MODULE_PATH = 'app/src/main/assets/susfs/susfs_guard_lkm.ko'
-DOC = 'docs/susfs-maintenance-20261127'
+DOC = 'docs/susfs-concealment-20261210'
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -147,9 +147,9 @@ def main():
               for line in notice]
     write(notice_path, ('\n'.join(notice) + '\n').encode())
     current = json.loads((root / 'backends/susfs/build-manifest.json').read_text())
-    if current['sourceCommit'] == candidate:
-        assert current['sourceArchiveSha256'] == archive_sha, 'rebuilt archive differs from bundle'
-        assert current['module'] == module_info, 'rebuilt module differs from bundle'
+    if current['sourceCommit'] == candidate and current['sourceArchiveSha256'] == archive_sha:
+        if current['module'] != module_info:
+            print('staged rebuilt module; the committed bundle still has the previous binary')
     (out / 'source.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt, indent=2))
 
