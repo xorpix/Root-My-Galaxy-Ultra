@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "sourceCommit": "5aa17dbd8a5c6377d3ad1462ae5d79672b0603ff",
-  "sourceTree": "a68aeaa88ffbc69c8a0a936c7603a9ba2c20962a",
-  "sourceParent": "e6ccb947d1ec1d0a0516ae4edd94577fbef38ff6",
+  "sourceCommit": "4e0ab3b83c04fd9a8e9b9ef58d1cdc96df017492",
+  "sourceTree": "6546693fb9e29cbd78f27029aab9ab051a66a40d",
+  "sourceParent": "5aa17dbd8a5c6377d3ad1462ae5d79672b0603ff",
   "sourceArchive": "source.tar.gz",
-  "sourceArchiveSha256": "65ee7d5bcda4d37fe00f579edc449be4c4c6f58e9c32c4d6d4fa14a3650d8491",
+  "sourceArchiveSha256": "07c9ae1480b70a081b7e7af4615b86ca613e9a37bac97e7ea810905ce97a5df3",
   "module": {
     "path": "app/src/main/assets/susfs/susfs_guard_lkm.ko",
     "bytes": 610704,
@@ -22,7 +22,7 @@
     "nativeQualificationRun": "46033176780",
     "kernelImports": 140,
     "syscallWrappers": 27,
-    "deviceValidation": "Host regressions and ARM64 compilation qualify the maintenance changes. This module has no separate phone or long-uptime validation.",
+    "deviceValidation": "Source 4e0ab3b adds recreated-path replacement, priority-uid refresh and optional SELinux context acceptance. The shipped module binary is still the previous build and does not contain those changes until the Android 16 / 6.12 DDK rebuild. Host lifecycle and priority tests passed; this module has no new phone or long-uptime validation.",
     "redirectEntryFallback": "docs/susfs-redirect-fix-20261110/README.md",
     "acceptedHardwareCandidate": {
       "schema": 1,
