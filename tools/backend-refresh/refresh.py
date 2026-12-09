@@ -90,6 +90,15 @@ REVIEWED_HISTORY_BRIDGES = {
         '17e851f110297141fba4813b47ee5f129d5c199f',
     ('kowsu', 'ec2b6713e6d1fe005736aa0e018f1ac3cc1e19e4'):
         '17e851f110297141fba4813b47ee5f129d5c199f',
+    # KowSU force-pushed master after 17e851f1. cc15fe01 is not a descendant.
+    # Reviewed both endpoint trees. Kernel/uapi/userspace delta is the volume-up
+    # fastbootd rescue (KSU_IOCTL_CHECK_FASTBOOTD, root-only; GET_INFO layout and
+    # UAPI 6 unchanged), refusing module install in safe mode, and the ksud zip
+    # crate bump from 8 to 9. The Samsung patch applies directly. Driver version
+    # rises from 32777 to 32783. Exact base/anchor only; another rewrite still
+    # requires review.
+    ('kowsu', '17e851f110297141fba4813b47ee5f129d5c199f'):
+        'cc15fe01543d6aedca1b381ed4e0f0fd07941bba',
 }
 
 
