@@ -491,3 +491,18 @@ index 918a065..5404b45 100644
  #include PRODUCTION
  
  static void as_root(void) {caller_uid=effective_uid=0;root_namespace=ksu_umount=true;}
+diff --git a/tools/check_priority_artifact.py b/tools/check_priority_artifact.py
+index e3e9855..344681d 100644
+--- a/tools/check_priority_artifact.py
++++ b/tools/check_priority_artifact.py
+@@ -51,8 +51,8 @@ checks={
+  'priority_probe_callbacks_match_real_headers':all(probe_words[n]==expected['types']['expected_post' if n.endswith('_post') else 'expected_pre'] for n in probe_names),
+  'cmdline_return_callbacks_match_real_headers':expected['types'].get('expected_ret') is not None and all(kret_words[n]==expected['types']['expected_ret'] for n in kret_names),
+  'baseline_imports_preserved':set(removed)==({'mas_find'} if a.baseline_is_audit else set()),
+- 'imports_match_expected_baseline':set(added)==({'deactivate_super'} if a.baseline_is_audit else (set() if a.baseline_is_priority else {'_ctype','strim','strsep','preempt_schedule'})),
+- 'module_metadata_matches_production_parameters':sorted(candidate['modinfo'])==sorted([v for v in before['modinfo'] if v != 'parmtype=fail_layer:int']+([] if a.baseline_is_priority or a.baseline_is_audit else ['parmtype=priority_auto_root:bool','parmtype=priority_appid:int'])),
++ 'imports_match_expected_baseline':set(added)==({'deactivate_super'} if a.baseline_is_audit else ({'init_timer_key','kstrdup'} if a.baseline_is_priority else {'_ctype','strim','strsep','preempt_schedule'})),
++ 'module_metadata_matches_production_parameters':sorted(candidate['modinfo'])==sorted([v for v in before['modinfo'] if v != 'parmtype=fail_layer:int']+([] if a.baseline_is_audit else (['parmtype=selinux_hide_force:bool'] if a.baseline_is_priority else ['parmtype=priority_auto_root:bool','parmtype=priority_appid:int']))),
+  'version_table_shape_unchanged':candidate['version_section_sizes']==before['version_section_sizes'],
+  'baseline_callback_types_preserved':all(candidate['types'].get(n)==v for n,v in before['types'].items() if n in candidate['types']),
+ }
