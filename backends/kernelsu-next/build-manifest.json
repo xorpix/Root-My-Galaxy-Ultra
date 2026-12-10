@@ -1,11 +1,11 @@
 {
   "schema": 2,
-  "created_utc": "2026-12-06",
-  "app_version": "1.4.13",
-  "app_base_commit": "cd61378867ebe553f31a55143796c7fef3e2895f",
+  "created_utc": "2026-12-10",
+  "app_version": "1.4.14",
+  "app_base_commit": "782a09ab42dd8eaec36a926248f201857502431e",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
   "upstream_commit": "b810f4c6e78bbde8fba7a5f5d2d9c609634092ab",
-  "previous_upstream_commit": "c0f28980a3179a3b87f444c64058de733d8af705",
+  "previous_upstream_commit": "b810f4c6e78bbde8fba7a5f5d2d9c609634092ab",
   "upstream_commit_count": 3760,
   "driver_version": 33760,
   "uapi_version": 6,
@@ -35,12 +35,12 @@
   },
   "outputs": {
     "ksud": {
-      "size": 4387952,
-      "sha256": "d4b1d082782c59b85fb36cb5f33efd289a010d6531bad5dc09ac87afa7d74519"
+      "size": 4388208,
+      "sha256": "b6fa063c71869f70001c42aa04cf370a76ec31b2af50153b3dae879a924858b5"
     },
     "kernelsu.ko": {
-      "size": 570936,
-      "sha256": "8a8496fe1881e1a0d989cfbe3072959204ad0777c79419809c35f1570868aa3c"
+      "size": 571720,
+      "sha256": "1b29bbf5e88aaf15cacd0d8eb9cae5a295363890049e3a7617b2bb50aeb4e575"
     },
     "helper": {
       "size": 24232,
@@ -49,8 +49,8 @@
   },
   "rebased_patch": {
     "path": "samsung-compat-33760.patch",
-    "size": 76795,
-    "sha256": "abfef1805f1c445c8e3fa2c9db2b4366af74d38cb13e810b331a3279f886244a"
+    "size": 77739,
+    "sha256": "9f04b19d38911e07207611f023e3f1e24926abdf30226110e37eaa1e89529ba9"
   },
   "validation": {
     "kernel_build": "passed",
@@ -73,7 +73,7 @@
     "kernel/hook/arm64/patch_memory.c": "24eb4d79feea999c42971cc92f4aec9adfeebf0635e6a7965201dce2c5475bbe",
     "kernel/hook/arm64/syscall_hook.c": "30b08c711e1dd79c92717b20579cd0c5a973d73fb2a86a88a5e2e9da0e8401c9",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
-    "kernel/hook/syscall_hook_manager.c": "380b54c002a00b1508539b9a39c80b9245a3aeffd9c7a43708c9b5e86d75f92a",
+    "kernel/hook/syscall_hook_manager.c": "4fb9abd3bd19ebc52bd96b93fbf2e29dd67dceae890fad64e1467ebd7eab1f1f",
     "kernel/hook/tp_marker.c": "295d260e31024a40a27eb81197b9e8e142a9aefba90a076206f4414107ccedd5",
     "kernel/include/ksu_samsung_kdp.h": "cbf754febc1afc5ba794f8d00ba9106bd6f292bee829e85ee058967a6a09177e",
     "kernel/policy/app_profile.c": "e7da56b2cd85327b3f7d06f02e06aaca4ff64bff6132ffefd346c9124febf784",

@@ -1085,7 +1085,7 @@ index 47df6b9136f668607310cdf8afe005466a43d398..cfa270897abdc3592b0fc308ebd3d051
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c55928352f 100644
+index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde17d057a2 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -5,6 +5,7 @@
@@ -1096,7 +1096,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -27,6 +28,361 @@
+@@ -27,6 +28,385 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
@@ -1264,6 +1264,16 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
 +    return 1;
 +}
 +
++static bool samsung_sucompat_fchownat_registered;
++
++static int samsung_sucompat_fchownat_pre_handler(struct kprobe *probe, struct pt_regs *regs)
++{
++    /* faccessat pays for this kprobe even when sucompat does not redirect.
++     * fchownat takes the same check so the two stay the same speed. */
++    samsung_sucompat_should_redirect(__NR_fchownat);
++    return 0;
++}
++
 +static struct kprobe samsung_sucompat_execve_kprobe = {
 +    .pre_handler = samsung_sucompat_execve_pre_handler,
 +};
@@ -1288,6 +1298,10 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
 +    .pre_handler = samsung_sucompat_faccessat2_pre_handler,
 +};
 +
++static struct kprobe samsung_sucompat_fchownat_kprobe = {
++    .pre_handler = samsung_sucompat_fchownat_pre_handler,
++};
++
 +static int samsung_sucompat_hook_init(void)
 +{
 +    int ret;
@@ -1307,6 +1321,8 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
 +        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_statx]);
 +    samsung_sucompat_faccessat2_kprobe.addr =
 +        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_faccessat2]);
++    samsung_sucompat_fchownat_kprobe.addr =
++        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_fchownat]);
 +
 +    ksu_sucompat_init();
 +
@@ -1336,6 +1352,12 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
 +    if (ret)
 +        goto unregister_statx;
 +
++    ret = register_kprobe(&samsung_sucompat_fchownat_kprobe);
++    if (ret)
++        pr_warn("hook_manager: fchownat timing probe failed: %d\n", ret);
++    else
++        samsung_sucompat_fchownat_registered = true;
++
 +    samsung_sucompat_kprobes_registered = true;
 +    pr_info("hook_manager: Samsung sucompat kprobes registered\n");
 +    return 0;
@@ -1364,6 +1386,8 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
 +    if (!samsung_sucompat_kprobes_registered)
 +        return;
 +
++    if (samsung_sucompat_fchownat_registered)
++        unregister_kprobe(&samsung_sucompat_fchownat_kprobe);
 +    unregister_kprobe(&samsung_sucompat_faccessat2_kprobe);
 +    unregister_kprobe(&samsung_sucompat_statx_kprobe);
 +    unregister_kprobe(&samsung_sucompat_faccessat_kprobe);
@@ -1458,7 +1482,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
  
  #ifdef CONFIG_KRETPROBES
  
-@@ -161,6 +517,31 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -161,6 +541,31 @@ void __init ksu_syscall_hook_manager_init(void)
      int ret;
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
@@ -1490,7 +1514,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
  #ifdef CONFIG_KRETPROBES
      syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
      syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -200,6 +581,23 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -200,6 +605,23 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");

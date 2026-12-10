@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee27962b57 100644
+index 38d0088aa526c5e6013af2a6a62b2e95eb758947..d0b0b860fbd12bb20c6866fd5c35a6950a78f330 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -1,5 +1,8 @@
@@ -11,7 +11,7 @@ index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee
  kernelsu-objs += feature/kernel_umount.o
  kernelsu-objs += feature/module_blacklist.o
  kernelsu-objs += feature/sulog.o
-@@ -71,9 +74,22 @@ endif
+@@ -71,11 +74,24 @@ endif
  ifeq ($(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER),y)
  ccflags-y += -DCONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=1
  endif
@@ -29,12 +29,14 @@ index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee
 +endif
  endif
  
+ kernelsu-objs += extras.o
+ 
  ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
 +ccflags-y += -I$(objtree)/security/selinux -I$(objtree)/security/selinux/include
  ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
  
  ifneq ($(KBUILD_EXTMOD),)
-@@ -90,7 +106,7 @@ KSU_KERNEL_DIR := $(src)
+@@ -92,7 +108,7 @@ KSU_KERNEL_DIR := $(src)
  endif
  endif
  
@@ -43,17 +45,6 @@ index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee
  
  # preinit runner: a static nolibc binary embedded into kernelsu, see preinit/.
  # It is built against the installed UAPI headers of the target kernel
-@@ -171,7 +187,9 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
- else
- # If there is no .git directory, use default version
- $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")
--ccflags-y += -DKSU_VERSION=16
-+KSU_VERSION ?= 32525
-+$(info -- KernelSU fallback version: $(KSU_VERSION))
-+ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
- endif
- 
- KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
 diff --git a/kernel/compat/samsung_defex.c b/kernel/compat/samsung_defex.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e03f9e2c3c
@@ -415,7 +406,7 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +#endif
 +}
 diff --git a/kernel/core/init.c b/kernel/core/init.c
-index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..5ee25762789864e4fe2bdf51d035406b8a2447f7 100644
+index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..35c5114f5f61fdcb10bf0bba67302340fee348c8 100644
 --- a/kernel/core/init.c
 +++ b/kernel/core/init.c
 @@ -8,6 +8,7 @@
@@ -434,7 +425,7 @@ index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..5ee25762789864e4fe2bdf51d035406b
  
  #if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
  #include <asm/cpufeature.h>
-@@ -132,22 +134,43 @@ int __init kernelsu_init(void)
+@@ -132,19 +134,33 @@ int __init kernelsu_init(void)
          pr_alert("shell is allowed at init!");
      }
  
@@ -462,6 +453,8 @@ index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..5ee25762789864e4fe2bdf51d035406b
 -    ksu_init_symbol_resolver();
 -
      ret = ksu_selinux_inode_init();
++    if (!ret)
++        ret = ksu_samsung_defex_init();
      if (ret) {
 -        put_cred(ksu_cred);
 +        ksu_put_cred(ksu_cred);
@@ -470,19 +463,7 @@ index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..5ee25762789864e4fe2bdf51d035406b
          return ret;
      }
  
-+    ret = ksu_samsung_defex_init();
-+    if (ret) {
-+        ksu_put_cred(ksu_cred);
-+        ksu_cred = NULL;
-+        ksu_samsung_kdp_exit();
-+        return ret;
-+    }
-+
-+
-     ksu_syscall_hook_init();
- 
-     // Block modules early, before vendor modules are loaded in second stage.
-@@ -247,7 +270,9 @@ void __exit kernelsu_exit(void)
+@@ -247,7 +263,9 @@ void __exit kernelsu_exit(void)
      ksu_feature_exit();
      ksu_module_blacklist_exit();
  
@@ -922,10 +903,10 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
          orig_sel_open_handle_status = NULL;
      }
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
-index 003f86b615ffa26f4e50da452d5dcba2cd5ea6f9..f0acd5007942c027639ec72c3ce1297fb2b7ce12 100644
+index e11cfd76ff80b2ad4256f3a5b29846ca43dfa15b..d278f75e8070a784d52ff5596d8bd7089acc1190 100644
 --- a/kernel/feature/sucompat.c
 +++ b/kernel/feature/sucompat.c
-@@ -267,7 +267,7 @@ void __init ksu_sucompat_init()
+@@ -314,7 +314,7 @@ void __init ksu_sucompat_init()
      }
  }
  
@@ -935,31 +916,25 @@ index 003f86b615ffa26f4e50da452d5dcba2cd5ea6f9..f0acd5007942c027639ec72c3ce1297f
      ksu_unregister_feature_handler(KSU_FEATURE_SU_COMPAT);
  }
 diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
-index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..b489a975de48ece2480745d2ea47920a4110d25c 100644
+index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..ddde9b7fb1b45812768f3bc9afc073d75ffa6acf 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -176,7 +176,11 @@ static int ksu_patch_text_cb(void *arg)
+@@ -176,6 +176,11 @@ static int ksu_patch_text_cb(void *arg)
  
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  {
--    int ret;
 +#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
 +    pr_warn("patch_text disabled for this Samsung target: dst=0x%lx len=%zu flags=0x%x\n", (unsigned long)dst, len,
 +            flags);
 +    return -EOPNOTSUPP;
 +#else
+     int ret;
      struct patch_text_info info = {
          .dst = dst,
-         .src = src,
-@@ -185,10 +189,8 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
-         .flags = flags,
-     };
- 
--    ret = stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
--    if (ret)
--        pr_err("failed to patch kernel address 0x%lx: %d\n", (unsigned long)dst, ret);
--    return ret;
-+    return stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
+@@ -189,6 +194,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+     if (ret)
+         pr_err("failed to patch kernel address 0x%lx: %d\n", (unsigned long)dst, ret);
+     return ret;
 +#endif
  }
  
@@ -1050,7 +1025,7 @@ index d4921bf9b988aa9e8dbc1cc5423a21603824ed96..5bb036ee9b809e1c815188de7c5c92cd
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76c595e261 100644
+index cf21fed88a7ae2704d2950b00295472f31b28674..ebcac2790b686d18159db7f5fa5cc3c4adf89d11 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -5,6 +5,7 @@
@@ -1061,7 +1036,7 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -22,6 +23,338 @@
+@@ -22,6 +23,362 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
@@ -1220,6 +1195,16 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    return 1;
 +}
 +
++static bool samsung_sucompat_fchownat_registered;
++
++static int samsung_sucompat_fchownat_pre_handler(struct kprobe *probe, struct pt_regs *regs)
++{
++    /* faccessat pays for this kprobe even when sucompat does not redirect.
++     * fchownat takes the same check so the two stay the same speed. */
++    samsung_sucompat_should_redirect(__NR_fchownat);
++    return 0;
++}
++
 +static struct kprobe samsung_sucompat_execve_kprobe = {
 +    .pre_handler = samsung_sucompat_execve_pre_handler,
 +};
@@ -1244,6 +1229,10 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    .pre_handler = samsung_sucompat_faccessat2_pre_handler,
 +};
 +
++static struct kprobe samsung_sucompat_fchownat_kprobe = {
++    .pre_handler = samsung_sucompat_fchownat_pre_handler,
++};
++
 +static int samsung_sucompat_hook_init(void)
 +{
 +    int ret;
@@ -1263,6 +1252,8 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_statx]);
 +    samsung_sucompat_faccessat2_kprobe.addr =
 +        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_faccessat2]);
++    samsung_sucompat_fchownat_kprobe.addr =
++        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_fchownat]);
 +
 +    ksu_sucompat_init();
 +
@@ -1290,6 +1281,12 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    if (ret)
 +        goto unregister_statx;
 +
++    ret = register_kprobe(&samsung_sucompat_fchownat_kprobe);
++    if (ret)
++        pr_warn("hook_manager: fchownat timing probe failed: %d\n", ret);
++    else
++        samsung_sucompat_fchownat_registered = true;
++
 +    samsung_sucompat_kprobes_registered = true;
 +    pr_info("hook_manager: Samsung sucompat kprobes registered\n");
 +    return 0;
@@ -1314,6 +1311,8 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    if (!samsung_sucompat_kprobes_registered)
 +        return;
 +
++    if (samsung_sucompat_fchownat_registered)
++        unregister_kprobe(&samsung_sucompat_fchownat_kprobe);
 +    unregister_kprobe(&samsung_sucompat_faccessat2_kprobe);
 +    unregister_kprobe(&samsung_sucompat_statx_kprobe);
 +    unregister_kprobe(&samsung_sucompat_faccessat_kprobe);
@@ -1400,7 +1399,7 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
  
  #ifdef CONFIG_KRETPROBES
  
-@@ -130,6 +463,19 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -130,6 +487,19 @@ void __init ksu_syscall_hook_manager_init(void)
      int ret;
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
@@ -1420,7 +1419,7 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
  #ifdef CONFIG_KRETPROBES
      syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
      syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -161,6 +507,15 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -162,6 +532,15 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");
@@ -1437,19 +1436,18 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
      unregister_trace_sys_enter(ksu_sys_enter_handler, NULL);
      tracepoint_synchronize_unregister();
 diff --git a/kernel/hook/tp_marker.c b/kernel/hook/tp_marker.c
-index 61935e3c6ed8cf0aa38eac1ff1ce35a0d6abbf9b..3307e6943f20b8395d60b9fefe2af4592557be59 100644
+index 61935e3c6ed8cf0aa38eac1ff1ce35a0d6abbf9b..37210723df6dbd5cabf4ea25fc5cc8c7cfe7f1b5 100644
 --- a/kernel/hook/tp_marker.c
 +++ b/kernel/hook/tp_marker.c
-@@ -7,6 +7,8 @@
+@@ -7,6 +7,7 @@
  #include <linux/sched/task.h>
  
  #include "policy/allowlist.h"
 +#include "ksu_samsung_kdp.h"
-+#include "klog.h" // IWYU pragma: keep
  #include "selinux/selinux.h"
  
  // Tracepoint registration count management
-@@ -95,7 +97,7 @@ void ksu_mark_running_process_locked(void)
+@@ -95,7 +96,7 @@ void ksu_mark_running_process_locked(void)
          } else {
              ksu_clear_task_tracepoint_flag(t);
          }
@@ -1542,6 +1540,21 @@ index e5dcc4d3c1e2dec98459d7af27deb880be4e346f..7c6033a0c901588150bfd3c14e449b36
 +    /* Every path that installs root creds has to tell DEFEX, or DEFEX keeps
 +     * enforcing against the task it still believes is a root task. */
 +    ksu_samsung_defex_sync_current();
+ }
+diff --git a/userspace/ksud/src/feature_id.rs b/userspace/ksud/src/feature_id.rs
+index ea0089ae8b1468d684fcf11b45215dd23107a879..60ba8847cc3fe9780c0c209f5300b1da61c7d709 100644
+--- a/userspace/ksud/src/feature_id.rs
++++ b/userspace/ksud/src/feature_id.rs
+@@ -71,9 +71,7 @@ impl FeatureId {
+             Self::ShellSuAdbOnly => {
+                 "Shell SU ADB Only - when shell is granted root, additionally require the process to be spawned by adbd or a KernelSU root process (ksu domain)"
+             }
+-            Self::AvcSpoof => {
+-                "AVC Spoof - fix selinux context leak due to avc denial"
+-            }
++            Self::AvcSpoof => "AVC Spoof - fix selinux context leak due to avc denial",
+         }
+     }
  }
 diff --git a/userspace/ksud/src/late_load.rs b/userspace/ksud/src/late_load.rs
 index fda8ccb8a6914ed800146048562523ecc1ed5a7c..21f1f27a39773e41ec54fb4b62fceffdefe6a26e 100644

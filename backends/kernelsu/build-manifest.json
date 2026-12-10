@@ -22,15 +22,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-07",
-  "app_base_commit": "8d55a7f0f9cc851b57077748cbcfa7a43a990e6b",
+  "created_utc": "2026-12-10",
+  "app_base_commit": "782a09ab42dd8eaec36a926248f201857502431e",
   "upstream_repository": "https://github.com/tiann/KernelSU",
-  "upstream_commit": "8153c3466c35f899f26f2b7f2551cb1255c08784",
-  "upstream_commit_count": 2751,
-  "driver_version": 32751,
+  "upstream_commit": "d83cdacdd203b3aaf4d0930ffa689b1ca53ceb3f",
+  "upstream_commit_count": 2762,
+  "driver_version": 32762,
   "uapi_version": 6,
   "manager_required_uapi": 6,
-  "daemon_version": "3.3.1-71-g8153c346",
+  "daemon_version": "3.3.1-82-gd83cdacd",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -42,22 +42,22 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 5552184,
-      "sha256": "92820d1684fbafa70ad45d2790198f36c7c544e4bcce913cc4e00af9c5e0c018"
+      "size": 5552392,
+      "sha256": "fcb67a3b683ad5c0a368236778a00d45c8d35d3524eb286dccccb3ba984cea0f"
     },
     "kernelsu.ko": {
-      "size": 459160,
-      "sha256": "667b5cc544349ca861a77932d639f0f155a1ec7150a59f8135c91a77bff15cc7"
+      "size": 459928,
+      "sha256": "c01c749fd9e58176ea4c3f2eda284ad331abfde5931375cb51654bad0d786cc4"
     },
     "helper": {
       "size": 24232,
-      "sha256": "e7920a8ee4e96b71d670c54c3f92812efb0ed26e8b805d8a5e925e8adca01731"
+      "sha256": "a6e87680bd53344f0c6a029a3a36a467cec55b87f2cfe4752e7810cf953167d3"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32751.patch",
-    "size": 72332,
-    "sha256": "32a29829302b53c240d98bed52fd868e5db4261061deb1c3d48f230d7db523b7"
+    "path": "samsung-compat-32762.patch",
+    "size": 73276,
+    "sha256": "d5a6cf1c3cbae51ec2445115a480d18ac994bbb78e17dddb471b92aa4aaa52c2"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "54d7812a0acea6746e149869acf169094fdba28c22980a7aff5e161a0657e7b6",
@@ -70,7 +70,7 @@
     "kernel/hook/arm64/patch_memory.c": "f21056d5c780c52f6e42cb7eb8c976555b9c4ff6da7368bc03094cac23dca4eb",
     "kernel/hook/arm64/syscall_hook.c": "74d41d8bee979df90343954bd423babfc4fee2bd4aa435e80c3f51da42a2ba07",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
-    "kernel/hook/syscall_hook_manager.c": "760732420a0aeec21505058d90fc6d234a83b328137eb631e14dc270147f2e3e",
+    "kernel/hook/syscall_hook_manager.c": "3718648291509922180f66237beebc9bbcbe7ddd5e39ccc32689f321d76b22dd",
     "kernel/hook/tp_marker.c": "7db7450a53c82e4d454460cbe25c1ce1fe714dbf3555104aea5cd6683d4d9b5a",
     "kernel/include/ksu_samsung_kdp.h": "cbf754febc1afc5ba794f8d00ba9106bd6f292bee829e85ee058967a6a09177e",
     "kernel/policy/app_profile.c": "ed726a7c12eb431389277efa02f4c65e1bda8d54c21742af40d990afb7834d49",
@@ -79,7 +79,7 @@
     "userspace/ksud/src/soft_reboot.rs": "3b4de8e7112f43240969ad16c0e4e6938713c814d77f832e7932d75e547af407",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.4.13",
-  "previous_upstream_commit": "de71f67fd018ab68cbefa73426ad986e4fcf2d75",
+  "app_version": "1.4.14",
+  "previous_upstream_commit": "8153c3466c35f899f26f2b7f2551cb1255c08784",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }
