@@ -23,7 +23,7 @@
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
   "created_utc": "2026-12-10",
-  "app_base_commit": "782a09ab42dd8eaec36a926248f201857502431e",
+  "app_base_commit": "8245745f6f269fcdd2c7e4da9edf6b7a2f184b31",
   "upstream_repository": "https://github.com/KOWX712/KernelSU",
   "upstream_commit": "cc15fe01543d6aedca1b381ed4e0f0fd07941bba",
   "upstream_commit_count": 2783,
@@ -42,8 +42,8 @@
   "source_provenance": "RMGU KernelSU Samsung compatibility changes adapted to KowSU 6366f25b; upstream UAPI, version formula and manager signer retained.",
   "outputs": {
     "ksud": {
-      "size": 5559784,
-      "sha256": "33211be8b2794bb471402fe5a1326f098d2bff337a6eb26a59fe7527c6b5be83"
+      "size": 5559816,
+      "sha256": "5efaf398f36364e01e0ddf309085e4d15be3f52bc6788f0b092cad375d45c393"
     },
     "kernelsu.ko": {
       "size": 559816,
@@ -81,6 +81,6 @@
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
   "app_version": "1.4.14",
-  "previous_upstream_commit": "17e851f110297141fba4813b47ee5f129d5c199f",
+  "previous_upstream_commit": "cc15fe01543d6aedca1b381ed4e0f0fd07941bba",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

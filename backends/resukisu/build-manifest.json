@@ -24,7 +24,7 @@
     "sha256": "6f4be33d5f558865f02e6d0010f40320f540c78f80c999ad6bf0b8f22275b4f4"
   },
   "created_utc": "2026-12-10",
-  "app_base_commit": "782a09ab42dd8eaec36a926248f201857502431e",
+  "app_base_commit": "8245745f6f269fcdd2c7e4da9edf6b7a2f184b31",
   "upstream_repository": "https://github.com/Baka-SU/BakaSU",
   "upstream_commit": "dca70aefe5dc9e3abc09f2998ac643ffc83fd60f",
   "upstream_commit_count": 4607,
@@ -43,8 +43,8 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 4518480,
-      "sha256": "5eadd0999921e0f6dc0f8c052bc91435fd56e157bb1174096dea429b12a3c00b"
+      "size": 4518512,
+      "sha256": "a8e55fb613b659d6b95097410dc7b6a68ffd7ce2052a8996df57a4d7a2e50bac"
     },
     "kernelsu.ko": {
       "size": 525120,
@@ -85,6 +85,6 @@
     "userspace/ksuinit/src/lib.rs": "44d21ff0c74a7fca0b043c3a1780a853d8c942a9eb2139ec59436b8aba9cdf5f"
   },
   "app_version": "1.4.14",
-  "previous_upstream_commit": "ed3c98302882e9e47b03e71586962d9dd4d151ec",
+  "previous_upstream_commit": "dca70aefe5dc9e3abc09f2998ac643ffc83fd60f",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }
