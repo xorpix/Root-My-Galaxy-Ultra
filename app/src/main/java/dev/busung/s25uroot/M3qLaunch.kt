@@ -26,7 +26,7 @@ internal object M3qLaunch {
         "kernelsu-next" -> Backend(id, 33760, 6, "67bfd0e64bb06f18187aa67e45b2e5f94ca5eafeb34019becd6a2f751925100e")
         "resukisu" -> Backend(id, 35307, 6, "4d5ee4ad4a07a90ee85780a494d6cab7c358ddfb4c766dcb441e2018162075dd")
         "kowsu" -> Backend(id, 32783, 6, "f5fb418c64010fb7b01b8ce27c2218a7e361e321eef2b9450b071ab25e5282f4")
-        "sukisu" -> Backend(id, 35004, 6, "3dcd23a6177caff57d0dd19e701ef74c31fc85de3bb97bef210554ba98966251")
+        "sukisu" -> Backend(id, 35157, 6, "5801eb050955d77ecab2fd65c9ebb412496c1e8147d3a8156e703d3316e93cc1")
         else -> error("Unknown M3Q backend: $id")
     }
 

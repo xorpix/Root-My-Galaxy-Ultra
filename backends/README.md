@@ -6,7 +6,7 @@
 | KernelSU-Next | 33760 / 6 | [b810f4c6](https://github.com/KernelSU-Next/KernelSU-Next/commit/b810f4c6e78bbde8fba7a5f5d2d9c609634092ab) | 3.4.2-405-gb810f4c6 |
 | BakaSU | 35307 / 6 | [dca70aef](https://github.com/Baka-SU/BakaSU/commit/dca70aefe5dc9e3abc09f2998ac643ffc83fd60f) | 4.2.0-rc3-136-gdca70aef |
 | KowSU | 32783 / 6 | [cc15fe01](https://github.com/KOWX712/KernelSU/commit/cc15fe01543d6aedca1b381ed4e0f0fd07941bba) | 3.3.0-182-gcc15fe01 |
-| SukiSU Nova | 35004 / 6 | [1439545f](https://github.com/SukiSU-Nova/SukiSU-Nova/commit/1439545f12bffe0263690ba862139b70ee5f20cf) | manager-ci-7-g1439545f |
+| SukiSU Nova | 35157 / 6 | [e85c7863](https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/commit/e85c7863c22bdbb3f55b31995706c1c328f53e23) | manager-ci |
 
 Each folder contains the exact driver/daemon hashes and the complete Samsung
 compatibility patch for that revision. Keep these records in git: they are used

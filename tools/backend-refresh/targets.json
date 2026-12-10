@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "app_base": "ba64003b6a2552c4b552ed49eb351cd26e9831bc",
+  "app_base": "708fb6c08dd00e7ef4d1866c1e6f3c4ceb12bb4d",
   "checked_date": "2026-12-10",
   "build_status": "built",
   "backends": {
@@ -60,15 +60,15 @@
       "repository": "shirkneko/SukiSU",
       "source_git": "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU.git",
       "branch": "main",
-      "commit": "1439545f12bffe0263690ba862139b70ee5f20cf",
-      "commit_count": 4008,
-      "version": 35004,
+      "commit": "e85c7863c22bdbb3f55b31995706c1c328f53e23",
+      "commit_count": 4161,
+      "version": 35157,
       "version_offset": 30996,
-      "daemon_version": "manager-ci-7-g1439545f",
+      "daemon_version": "manager-ci",
       "rust": "1.98.1",
       "uapi": 6,
       "rebuild": false,
-      "compat_sha256": "02324dc0e9ae57a40937908587530640323d46c83b2887b5cd13845e0d92b335"
+      "compat_sha256": "53b9b3e58aa101791eb36b1aabd523060ee730118d0424d9f8c8c3c9c4c65a49"
     }
   },
   "local_app_base": "df7c69670851a031ab81b95ee7557254d078440a"

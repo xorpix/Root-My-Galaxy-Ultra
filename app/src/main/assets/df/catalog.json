@@ -347,8 +347,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/sukisu/ksud",
-        "size": 6382096,
-        "sha256": "125a2437c4014d2f012a6a04e4a60b4c3d8ec81772deaeb8e79d61a073038f8c",
+        "size": 6628808,
+        "sha256": "c919ae8789b1e9e56ca9d906f8e558642af5eeb560cf90399dba2d16338599e8",
         "version": "manager-ci"
       }
     },
@@ -386,8 +386,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/sukisu/ksud",
-        "size": 6382096,
-        "sha256": "125a2437c4014d2f012a6a04e4a60b4c3d8ec81772deaeb8e79d61a073038f8c",
+        "size": 6628808,
+        "sha256": "c919ae8789b1e9e56ca9d906f8e558642af5eeb560cf90399dba2d16338599e8",
         "version": "manager-ci"
       }
     }

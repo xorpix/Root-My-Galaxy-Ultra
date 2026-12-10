@@ -8,7 +8,7 @@ static const struct azhl_backend azhl_backends[] = {
   {"kernelsu-next", "33760", "com.rifsxd.ksunext", 33760},
   {"resukisu", "35307", "org.bakasu.bakasu", 35307},
   {"kowsu", "32783", "com.kowx712.supermanager", 32783},
-  {"sukisu", "35004", "com.sukisu.nova", 35004},
+  {"sukisu", "35157", "com.sukisu.nova", 35157},
 };
 static inline const struct azhl_backend *azhl_backend_find(const char *id, const char *version) {
   if (!id || !version) return NULL;

@@ -153,22 +153,22 @@
     },
     "sukisu": {
       "library": "libm3qroot_sukisu.so",
-      "driverVersion": 35004,
+      "driverVersion": 35157,
       "uapiVersion": 6,
       "size": 24232,
-      "sha256": "3dcd23a6177caff57d0dd19e701ef74c31fc85de3bb97bef210554ba98966251",
+      "sha256": "5801eb050955d77ecab2fd65c9ebb412496c1e8147d3a8156e703d3316e93cc1",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52911789"
+          "after": "52912aa9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52911782"
+          "after": "52912aa2"
         },
         {
           "virtual_address": "0x6ca0",
