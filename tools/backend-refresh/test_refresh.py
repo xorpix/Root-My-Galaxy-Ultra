@@ -283,7 +283,7 @@ class RefreshTests(unittest.TestCase):
             target['compat_sha256'] = manifests[name]['rebased_patch']['sha256']
             if name in changed_patches:
                 target['compat_sha256'] = 'f' * 64
-        replies = {'https://github.com/' + t['repository'] + '.git':
+        replies = {common.git_url(t):
                    ('a' * 40 if name in changed_heads else t['commit'])
                    for name, t in config['backends'].items()}
         # Isolate rebuild policy; the independent provenance tests validate the
@@ -448,7 +448,7 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
         manifests = common.baseline(PROJECT)
         for name, target in config['backends'].items():
             target['compat_sha256'] = manifests[name]['rebased_patch']['sha256']
-        replies = {'https://github.com/' + t['repository'] + '.git': t['commit']
+        replies = {common.git_url(t): t['commit']
                    for t in config['backends'].values()}
         with patch.object(probe, 'load_config', return_value=config), \
                 patch.object(probe, 'baseline', return_value=manifests):

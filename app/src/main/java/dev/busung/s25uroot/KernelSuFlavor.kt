@@ -44,6 +44,13 @@ enum class KernelSuFlavor(
     /** The file name that version was published under, for when the store cannot be asked. */
     val defaultManagerAsset: String,
     /**
+     * Where a manager build is published when it is not a GitHub Actions artifact.
+     *
+     * Empty keeps the GitHub Actions page derived from [repository]. SukiSU Nova's
+     * current builds are the Codeberg release mirror of its own git host.
+     */
+    val buildsUrl: String = "",
+    /**
      * Whether this flavour's kernel can be told, at runtime, which APK is its manager.
      *
      * This is a property of the module rather than of the app's preference, so it is stated on the
@@ -104,10 +111,11 @@ enum class KernelSuFlavor(
         id = "sukisu",
         label = "SukiSU Nova",
         managerPackage = "com.sukisu.nova",
-        repository = "SukiSU-Nova/SukiSU-Nova",
-        // The bundled driver is UAPI 6. Use SukiSU Nova's own manager, not KernelSU's.
+        repository = "zako_nya/SukiSU",
+        // The bundled driver is UAPI 6. The APK is published on the Codeberg mirror.
         defaultManagerVersion = "manager-ci",
         defaultManagerAsset = "",
+        buildsUrl = "https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci",
         summaryRes = R.string.flavor_sukisu_summary,
     ),
     ;
@@ -122,8 +130,11 @@ enum class KernelSuFlavor(
         get() = ManagerRelease(
             flavor = this,
             version = defaultManagerVersion,
-            url = if (defaultManagerAsset.isEmpty()) "https://github.com/$repository/actions"
-                else releaseAssetUrl(defaultManagerVersion, defaultManagerAsset),
+            url = when {
+                defaultManagerAsset.isNotEmpty() -> releaseAssetUrl(defaultManagerVersion, defaultManagerAsset)
+                buildsUrl.isNotEmpty() -> buildsUrl
+                else -> "https://github.com/$repository/actions"
+            },
         )
 
     companion object {
@@ -186,8 +197,8 @@ internal fun managerApkInRelease(body: String): String? {
             add(name to url)
         }
     }
-    return (apks.firstOrNull { !it.first.contains("spoofed", ignoreCase = true) }
-        ?: apks.firstOrNull())?.second
+    val plain = apks.filter { !it.first.contains("spoofed", ignoreCase = true) }.ifEmpty { apks }
+    return (plain.firstOrNull { "arm64-v8a" in it.first } ?: plain.firstOrNull())?.second
 }
 
 /**

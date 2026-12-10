@@ -24,6 +24,10 @@ MANAGERS = {
     'kowsu': ('KowSU', 'build-manager.yml', 'manager', 'me_weishu_kernelsu'),
     'sukisu': ('SukiSU Nova', 'manager.yml', 'manager-gradle', 'com_sukisu_nova'),
 }
+# Nova's manager is a Forgejo release, not a GitHub Actions artifact.
+MANAGER_PAGES = {
+    'sukisu': 'https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci',
+}
 MAX_ARCHIVE = 128 * 1024 * 1024
 MAX_APK = 96 * 1024 * 1024
 
@@ -179,6 +183,9 @@ def download(client, name, target, run, uapi, now, exact, retained=False):
 
 
 def resolve(client, name, target, old_cell, uapi, now):
+    if name in MANAGER_PAGES:
+        return {'status': 'unavailable', 'expected_commit': target['commit']}, [
+            'Official manager is published outside GitHub Actions']
     repo, branch, _ = REPOSITORIES[name]
     if (target['repository'], target['branch']) != (repo, branch):
         raise ValueError('Unreviewed manager repository or branch')
@@ -254,7 +261,7 @@ def update(project, receipt, client=None, now=None):
             row = f'| {label} | `{target["version"]} / {target["uapi"]}` | {cell} |'
             text = text[:match.start()] + row + text[match.end():]
         elif result['status'] == 'unavailable':
-            builds = f'https://github.com/{target["repository"]}/actions/workflows/{MANAGERS[name][1]}'
+            builds = MANAGER_PAGES.get(name) or f'https://github.com/{target["repository"]}/actions/workflows/{MANAGERS[name][1]}'
             cell = f'Verified download unavailable · [Official builds]({builds})'
             row = f'| {label} | `{target["version"]} / {target["uapi"]}` | {cell} |'
             text = text[:match.start()] + row + text[match.end():]

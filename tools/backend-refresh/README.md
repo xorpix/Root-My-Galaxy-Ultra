@@ -9,7 +9,7 @@ five official source branches every **Monday at 03:17 UTC**:
 | KernelSU-Next | `KernelSU-Next/KernelSU-Next`, `dev` | `kernelsu-next` |
 | BakaSU | `Baka-SU/BakaSU`, `main` | `resukisu` |
 | KowSU | `KOWX712/KernelSU`, `master` | `kowsu` |
-| SukiSU Nova | `SukiSU-Nova/SukiSU-Nova`, `main` | `sukisu` |
+| SukiSU Nova | `shirkneko/SukiSU` on its own git host, `main` | `sukisu` |
 
 A manual replacement release can skip one scheduled run. The workflow's
 `schedule_gate` records that UTC date with `--skip-date`; check that value for
@@ -26,11 +26,13 @@ Updating a compatibility patch rebuilds its driver/daemon pair even when the
 upstream revision and native version stay the same.
 
 Each updated backend build also refreshes the README's manager download links.
-It searches the official manager workflow on each configured source branch for
-successful builds of the bundled commit. It downloads the release artifact,
-checks its SHA-256 against GitHub's artifact record, checks the manager build
-number, and reads the ARM64 library's UAPI getter without executing the APK.
-BakaSU selects the ARM64 release APK rather than a debug or spoofed manager.
+KernelSU, KernelSU-Next, BakaSU and KowSU are taken from the official manager
+workflow on the configured source branch. SukiSU Nova's manager is not a GitHub
+Actions artifact; the README points at its Codeberg release instead. The refresh
+downloads a GitHub release artifact, checks its SHA-256 against GitHub's artifact
+record, checks the manager build number, and reads the ARM64 library's UAPI getter
+without executing the APK. BakaSU selects the ARM64 release APK rather than a debug
+or spoofed manager.
 
 If the exact manager build is not ready or has been removed, it checks the latest
 successful official manager builds on that source branch for a compatible UAPI.

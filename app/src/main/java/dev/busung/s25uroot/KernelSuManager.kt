@@ -477,14 +477,26 @@ internal object KernelSuManager {
     }
 
     /** The release's own page, which is where a human looks when the API cannot answer. */
-    private fun releasePageUrl(flavor: KernelSuFlavor, version: String): String =
-        "https://github.com/${flavor.repository}/releases/tag/v$version"
+    private fun releasePageUrl(flavor: KernelSuFlavor, version: String): String {
+        if (flavor.buildsUrl.startsWith("https://codeberg.org/")) {
+            return "https://codeberg.org/${flavor.repository}/releases/tag/$version"
+        }
+        return "https://github.com/${flavor.repository}/releases/tag/v$version"
+    }
 
-    private fun managerReleaseApiUrl(flavor: KernelSuFlavor, version: String): String =
-        "https://api.github.com/repos/${flavor.repository}/releases/tags/v$version"
+    private fun managerReleaseApiUrl(flavor: KernelSuFlavor, version: String): String {
+        if (flavor.buildsUrl.startsWith("https://codeberg.org/")) {
+            return "https://codeberg.org/api/v1/repos/${flavor.repository}/releases/tags/$version"
+        }
+        return "https://api.github.com/repos/${flavor.repository}/releases/tags/v$version"
+    }
 
-    private fun releasesApiUrl(flavor: KernelSuFlavor): String =
-        "https://api.github.com/repos/${flavor.repository}/releases?per_page=$VERSION_LIST_LIMIT"
+    private fun releasesApiUrl(flavor: KernelSuFlavor): String {
+        if (flavor.buildsUrl.startsWith("https://codeberg.org/")) {
+            return "https://codeberg.org/api/v1/repos/${flavor.repository}/releases?per_page=$VERSION_LIST_LIMIT"
+        }
+        return "https://api.github.com/repos/${flavor.repository}/releases?per_page=$VERSION_LIST_LIMIT"
+    }
 
     /**
      * How many releases one listing asks for.

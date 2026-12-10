@@ -1,17 +1,24 @@
 # SukiSU Nova backend
 
-SukiSU Nova is a fifth independent backend, using `SukiSU-Nova/SukiSU-Nova`
-on `main`. The pin is `1439545f12bffe0263690ba862139b70ee5f20cf`: driver
-35004, UAPI 6, daemon `manager-ci-7-g1439545f`. The driver version is
-`30000 + commit count + 996`, which is Nova's own Kbuild formula. Its
-manager package is `com.sukisu.nova`. KernelSU's manager is not Nova's
-manager.
+SukiSU Nova is a fifth independent backend. The GitHub repository
+`SukiSU-Nova/SukiSU-Nova` stopped on 17 November 2026 at
+`1439545f12bffe0263690ba862139b70ee5f20cf`. Development continues on
+[shirkneko/SukiSU](https://git.zako.shirkneko.top:20004/shirkneko/SukiSU)
+`main`. That commit is an ancestor of the current tip: the tip used for the
+next matched build is 153 commits later. The driver version remains
+`30000 + commit count + 996`. The manager package is `com.sukisu.nova`.
+KernelSU's manager is not Nova's manager. Current manager APKs are published
+to the [Codeberg release mirror](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci),
+not GitHub Actions.
 
-The driver and daemon are built together with RMGU's pinned Android 16 / 6.12
-DDK and Rust 1.98.1. The Samsung compatibility changes are adapted from RMGU's
-KernelSU patch onto Nova's current tree: the RKP kprobe sucompat path,
+The 1.4.15 pair is still the one in this tree until the weekly build replaces
+it: driver 35004, UAPI 6, daemon `manager-ci-7-g1439545f`. The driver and
+daemon are built together with RMGU's pinned Android 16 / 6.12 DDK and Rust
+1.98.1. The Samsung compatibility changes are the RKP kprobe sucompat path,
 including the faccessat/fchownat timing balance, plus the KDP and DEFEX
-pieces. Nova's UAPI headers and version formula stay unchanged.
+pieces. They were rebased onto the current tip; the driver version is taken
+from `git rev-list --count HEAD` so a detached build matches the daemon.
+Nova's UAPI headers stay unchanged.
 `backends/sukisu/build-manifest.json` records the exact built source,
 compatibility patch and output hashes. The bundled daemon is
 `app/src/main/assets/azhl/sukisu/ksud` (6382096 bytes,
@@ -32,11 +39,11 @@ daemon then keeps its compiled `com.sukisu.nova` default. `exp.c` selects
 this bridge for `sukisu`. The edit is recorded in
 `backends/sukisu/dirtyfrag-bridge.json`.
 
-Weekly builds and daily compatibility checks include Nova's `main` branch.
-The manager downloader uses `manager.yml` and the `manager-gradle` artifact.
-A verified manager link is filled in when an official build matches UAPI 6.
-Until then the README points at the official workflow instead of a download
-that could not be checked.
+Weekly builds and daily compatibility checks clone Nova's git host, not the
+frozen GitHub repository. The manager downloader does not treat a GitHub
+Actions artifact as Nova's manager. The app opens the Codeberg release, which
+is where the official APKs are. A verified per-commit manager link is filled
+in only when that release can be checked against the bundled UAPI.
 
 The bundled SusFS implementation is unchanged. These checks do not establish
 on-device compatibility. From a full reboot, select SukiSU Nova, activate

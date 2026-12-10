@@ -13,8 +13,13 @@ REPOSITORIES = {
     'kernelsu-next': ('KernelSU-Next/KernelSU-Next', 'dev', 30000),
     'resukisu': ('Baka-SU/BakaSU', 'main', 30700),
     'kowsu': ('KOWX712/KernelSU', 'master', 30000),
-    # SukiSU Nova's Kbuild is 30000 + commit count + 996.
-    'sukisu': ('SukiSU-Nova/SukiSU-Nova', 'main', 30996),
+    # SukiSU Nova's Kbuild is 30000 + commit count + 996. Development continued
+    # on the project's own git host after the GitHub repository stopped.
+    'sukisu': ('shirkneko/SukiSU', 'main', 30996),
+}
+# Clone URL when the official branch is not github.com/<repository>.
+SOURCE_GIT = {
+    'sukisu': 'https://git.zako.shirkneko.top:20004/shirkneko/SukiSU.git',
 }
 # KernelSU 6 adds symbol lookup and a preinit flag. Its GET_INFO layout,
 # install-fd magic and existing flag meanings are unchanged. Next also supports
@@ -45,6 +50,25 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n')
 
 
+def git_url(target):
+    """The official git remote. GitHub stays the default; Nova's host is reviewed separately."""
+    override = target.get('source_git') or ''
+    if override:
+        return override
+    return 'https://github.com/' + target['repository'] + '.git'
+
+
+def web_url(target):
+    override = target.get('source_git') or ''
+    if override.endswith('.git'):
+        return override[:-4]
+    return 'https://github.com/' + target['repository']
+
+
+def commit_url(target, sha):
+    return web_url(target) + '/commit/' + sha
+
+
 def load_config(path=HERE / 'targets.json'):
     config = json.loads(path.read_text())
     if config.get('schema') != 3 or 'uapi' in config:
@@ -57,6 +81,8 @@ def load_config(path=HERE / 'targets.json'):
         expected = REPOSITORIES[name]
         if (target['repository'], target['branch'], target['version_offset']) != expected:
             raise ValueError(f'Unreviewed source/version rules: {name}')
+        if target.get('source_git', '') != SOURCE_GIT.get(name, ''):
+            raise ValueError(f'Unreviewed source URL: {name}')
         if not re.fullmatch(r'[0-9a-f]{40}', target['commit']):
             raise ValueError(f'Expected full upstream commit: {name}')
         if not 0 < target['version'] <= 65535:

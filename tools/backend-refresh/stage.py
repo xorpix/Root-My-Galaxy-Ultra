@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-from common import BACKEND_LABELS, baseline, driver_versions_edit, load_config, reviewed_uapi, sync_release_labels
+from common import BACKEND_LABELS, baseline, commit_url, driver_versions_edit, load_config, reviewed_uapi, sync_release_labels, web_url
 CONFIG = load_config()
 JAVA = Path('app/src/main/java/dev/busung/s25uroot')
 ASSETS = Path('app/src/main/assets')
@@ -77,7 +77,7 @@ def backend_readme(config):
     rows = ['# Bundled backends', '', '| Backend | Driver / UAPI | Source | Daemon |',
             '|---|---|---|---|']
     for name, t in config['backends'].items():
-        url = 'https://github.com/' + t['repository'] + '/commit/' + t['commit']
+        url = commit_url(t, t['commit'])
         rows.append(f'| {labels[name]} | {t["version"]} / {t["uapi"]} | '
                     f'[{t["commit"][:8]}]({url}) | {t["daemon_version"]} |')
     rows += ['', 'Each folder contains the exact driver/daemon hashes and the complete Samsung',
@@ -190,7 +190,7 @@ def main(project, work, config=None):
         manifest = dict(previous[name])
         if target['rebuild']:
             manifest.update(created_utc=config['checked_date'], app_base_commit=base,
-                            upstream_repository='https://github.com/' + target['repository'],
+                            upstream_repository=web_url(target),
                             previous_upstream_commit=previous[name]['upstream_commit'],
                             upstream_commit=target['commit'], upstream_commit_count=target['commit_count'],
                             driver_version=target['version'], uapi_version=target['uapi'],

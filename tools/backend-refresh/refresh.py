@@ -12,7 +12,7 @@ import subprocess
 import sys
 import urllib.request
 
-from common import BACKEND_LABELS, HERE, PROJECT, app_version, baseline, capture, load_config, next_version, reviewed_uapi, write_json
+from common import BACKEND_LABELS, HERE, PROJECT, app_version, baseline, capture, commit_url, git_url, load_config, next_version, reviewed_uapi, write_json
 from probe import needs_rebuild, probe
 import patching
 
@@ -254,7 +254,7 @@ def discover(project, work, snapshot):
         repo = work / name
         if repo.exists():
             raise ValueError('Use a new work directory for source clones')
-        run(['git', 'clone', 'https://github.com/' + target['repository'] + '.git', repo],
+        run(['git', 'clone', git_url(target), repo],
             logs / f'{name}-clone.log')
         fetch_snapshot_commit(repo, sha, logs / f'{name}-snapshot-fetch.log')
         run(['git', 'checkout', '--detach', sha], logs / f'{name}-checkout.log', repo)
@@ -334,7 +334,7 @@ def render_curated_notes(template, config):
         label = BACKEND_LABELS[name]
         status = 'updated' if target['rebuild'] else 'unchanged'
         table.append(f'| {label} ({status}) | {target["version"]} / {target["uapi"]} | '
-                     f'[{target["commit"][:8]}](https://github.com/{target["repository"]}/commit/{target["commit"]}) | '
+                     f'[{target["commit"][:8]}]({commit_url(target, target["commit"])}) | '
                      f'{target["daemon_version"]} |')
     # Keep an explicit boundary after the first render: an untagged release
     # can be refreshed again without losing its curated notes or old table.
@@ -364,7 +364,7 @@ def prepare_release(source, work, config):
         label = BACKEND_LABELS[name]
         status = 'updated' if name in changed else 'unchanged'
         rows.append(f'| {label} ({status}) | {t["version"]} / {t["uapi"]} | '
-                    f'[{t["commit"][:8]}](https://github.com/{t["repository"]}/commit/{t["commit"]}) | '
+                    f'[{t["commit"][:8]}]({commit_url(t, t["commit"])}) | '
                     f'{t["daemon_version"]} |')
     rows += ['', '## Validation and current limits', '',
              '- Backend builds, Android unit tests, driver/daemon matching, APK bundle integrity and release-signature checks passed.',

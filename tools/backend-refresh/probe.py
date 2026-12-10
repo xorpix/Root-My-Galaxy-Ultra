@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 
-from common import PROJECT, baseline, capture, load_config, write_json
+from common import PROJECT, baseline, capture, git_url, load_config, write_json
 
 
 def probe(project, resolve=None, force_rebuild=False):
@@ -14,7 +14,7 @@ def probe(project, resolve=None, force_rebuild=False):
     manifests = baseline(project, config)
     heads = {}
     for name, target in config['backends'].items():
-        url = 'https://github.com/' + target['repository'] + '.git'
+        url = git_url(target)
         ref = 'refs/heads/' + target['branch']
         answer = resolve(url, ref) if resolve else capture(['git', 'ls-remote', '--exit-code', url, ref])
         fields = answer.split()

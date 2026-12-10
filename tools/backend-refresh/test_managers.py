@@ -113,11 +113,18 @@ class ManagerTests(unittest.TestCase):
         report = self.update()
         after = (self.project / 'README.md').read_text()
         for name, record in report['managers'].items():
+            if name == 'sukisu':
+                self.assertEqual('unavailable', record['status'])
+                self.assertNotIn('download_url', record)
+                continue
             self.assertEqual('matched', record['status'])
             self.assertEqual(self.config['backends'][name]['version'], record['manager_version'])
             self.assertEqual(self.config['backends'][name]['uapi'], record['uapi'])
             self.assertIn(record['download_url'], after)
-        self.assertEqual([], report['warnings'])
+        self.assertEqual(
+            ['SukiSU Nova: Official manager is published outside GitHub Actions'],
+            report['warnings'],
+        )
         self.assertEqual(self.readme.split('## Backends and manager apps')[0],
                          after.split('## Backends and manager apps')[0])
         self.assertEqual(self.readme.split('These are pinned upstream development revisions')[1],
@@ -168,8 +175,11 @@ class ManagerTests(unittest.TestCase):
         self.client = FakeGitHub(self.config, self.readme)
         report = self.update()
         self.assertEqual({'kernelsu': 6, 'kernelsu-next': 5, 'resukisu': 5, 'kowsu': 6, 'sukisu': 6}, report['required_uapi'])
-        self.assertTrue(all(r['status'] == 'matched' for r in report['managers'].values()))
         for name, record in report['managers'].items():
+            if name == 'sukisu':
+                self.assertEqual('unavailable', record['status'])
+                continue
+            self.assertEqual('matched', record['status'])
             self.assertEqual(self.config['backends'][name]['uapi'], record['uapi'])
         with self.assertRaisesRegex(ValueError, 'UAPI 5'):
             managers.verify_archive(bundle('kernelsu', 123, uapi=5), 'kernelsu', 6)

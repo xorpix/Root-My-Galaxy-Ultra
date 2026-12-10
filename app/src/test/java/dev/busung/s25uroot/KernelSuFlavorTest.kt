@@ -101,8 +101,11 @@ class KernelSuFlavorTest {
         assertEquals("https://github.com/KOWX712/KernelSU/actions", KernelSuFlavor.KowSu.defaultManagerRelease.url)
         assertTrue(!KernelSuFlavor.KowSu.supportsDynamicManager)
         assertEquals("com.sukisu.nova", KernelSuFlavor.SukiSu.managerPackage)
-        assertEquals("SukiSU-Nova/SukiSU-Nova", KernelSuFlavor.SukiSu.repository)
-        assertEquals("https://github.com/SukiSU-Nova/SukiSU-Nova/actions", KernelSuFlavor.SukiSu.defaultManagerRelease.url)
+        assertEquals("zako_nya/SukiSU", KernelSuFlavor.SukiSu.repository)
+        assertEquals(
+            "https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci",
+            KernelSuFlavor.SukiSu.defaultManagerRelease.url,
+        )
         assertTrue(!KernelSuFlavor.SukiSu.supportsDynamicManager)
     }
 
@@ -114,7 +117,10 @@ class KernelSuFlavorTest {
         // under, and the file inside it.
         for (flavor in KernelSuFlavor.entries) {
             if (flavor.defaultManagerAsset.isEmpty()) {
-                assertEquals("https://github.com/${flavor.repository}/actions", flavor.defaultManagerRelease.url)
+                val expected = flavor.buildsUrl.ifEmpty {
+                    "https://github.com/${flavor.repository}/actions"
+                }
+                assertEquals(expected, flavor.defaultManagerRelease.url)
                 continue
             }
             assertTrue(
@@ -141,6 +147,21 @@ class KernelSuFlavorTest {
         """.trimIndent()
 
         assertEquals("https://example.invalid/plain.apk", managerApkInRelease(body))
+    }
+
+    @Test
+    fun `an arm64 manager is chosen ahead of the other plain APKs`() {
+        val body = """
+            {
+              "assets": [
+                { "name": "SukiSU_Nova_v3.0.0-r1_35157-armeabi-v7a-release.apk", "browser_download_url": "https://example.invalid/v7a.apk" },
+                { "name": "SukiSU_Nova_v3.0.0-r1_35157-arm64-v8a-release.apk", "browser_download_url": "https://example.invalid/arm64.apk" },
+                { "name": "SukiSU_Nova_v3.0.0-r1_35157-arm64-v8a-spoofed-release.apk", "browser_download_url": "https://example.invalid/spoofed.apk" }
+              ]
+            }
+        """.trimIndent()
+
+        assertEquals("https://example.invalid/arm64.apk", managerApkInRelease(body))
     }
 
     @Test

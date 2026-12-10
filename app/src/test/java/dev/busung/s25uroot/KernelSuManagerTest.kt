@@ -196,13 +196,13 @@ class KernelSuManagerTest {
     }
 
     @Test
-    fun `bundled development drivers offer official CI managers by default`() {
+    fun `bundled development drivers offer their official manager page by default`() {
         for (flavor in KernelSuFlavor.entries) {
             assertEquals("", flavor.defaultManagerAsset)
-            assertEquals(
-                "https://github.com/${flavor.repository}/actions",
-                flavor.defaultManagerRelease.url,
-            )
+            val expected = flavor.buildsUrl.ifEmpty {
+                "https://github.com/${flavor.repository}/actions"
+            }
+            assertEquals(expected, flavor.defaultManagerRelease.url)
         }
         assertEquals("3.4.2", KernelSuFlavor.KernelSuNext.defaultManagerVersion)
     }
