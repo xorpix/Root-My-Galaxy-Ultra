@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "app_base": "8245745f6f269fcdd2c7e4da9edf6b7a2f184b31",
+  "app_base": "b0b2c9f363b1ceb2e1fd1238055567c87744dddd",
   "checked_date": "2026-12-10",
   "build_status": "built",
   "backends": {
@@ -66,8 +66,7 @@
       "daemon_version": "manager-ci-7-g1439545f",
       "rust": "1.98.1",
       "uapi": 6,
-      "rebuild": true,
-      "awaiting_build": true,
+      "rebuild": false,
       "compat_sha256": "1ff4e5eb1cdd9f36e3b2e2f86a0ae421398162beb083983d025b4d7159d26f82"
     }
   },

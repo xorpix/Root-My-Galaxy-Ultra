@@ -32,7 +32,7 @@ WiFi needed.
 - `ko/dirtyfrag-android{12-5.10,13-5.10,13-5.15,14-5.15,14-6.1,15-6.6,17-6.18}.ko`
   (12048/10920/11168/11168/7176/7624/8176 bytes), unchanged e47ea6e blobs.
 - `ko/dirtyfrag-android16-6.12.ko` and
-  `ko/dirtyfrag-android16-6.12-{kernelsu,kernelsu-next,resukisu,kowsu}.ko`
+  `ko/dirtyfrag-android16-6.12-{kernelsu,kernelsu-next,resukisu,kowsu,sukisu}.ko`
   (12824 bytes each, stripped), rebuilt from the 7a6513a module by
   `tools/build_df_lkm.py`. `select_ko_image()` in `exp.c:362` picks the
   per-flavor image when `uname` reports android16/6.12 and the flavor is
@@ -247,6 +247,6 @@ the staged daemon keeps its compiled `com.sukisu.nova` default. The Samsung
 late-load path copies that daemon from `/data/local/tmp/.ksud-stage` and does
 not redirect on the package argument. `exp.c` selects this bridge for
 `sukisu`. The edit is recorded in `backends/sukisu/dirtyfrag-bridge.json`.
-The first driver and daemon are produced by the weekly native build; until
-that artifact is committed, the catalog entry stays empty and is not a
-loadable module.
+The matched driver and daemon are the files recorded in
+`backends/sukisu/build-manifest.json`. They are bundled; they have not been
+phone-validated.

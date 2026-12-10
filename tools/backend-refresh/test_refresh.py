@@ -310,8 +310,10 @@ class RefreshTests(unittest.TestCase):
     def test_unbuilt_backend_rebuilds_without_an_upstream_move(self):
         config = common.load_config()
         manifests = common.baseline(PROJECT)
-        target = config['backends']['sukisu']
-        self.assertTrue(target.get('awaiting_build'))
+        target = dict(config['backends']['sukisu'])
+        self.assertNotIn('awaiting_build', target)
+        self.assertFalse(probe.needs_rebuild(target, target['commit'], manifests['sukisu']))
+        target['awaiting_build'] = True
         self.assertTrue(probe.needs_rebuild(target, target['commit'], manifests['sukisu']))
 
     def test_one_changed_backend_is_detected(self):

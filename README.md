@@ -171,6 +171,8 @@ changes. [Backend documentation](backends/README.md) contains the exact source
 revisions, checksums, build instructions and validation limits.
 See [KowSU integration](docs/kowsu-backend.md) and
 [SukiSU Nova integration](docs/sukisu-backend.md) for their manager and bridge details.
+SukiSU Nova's matched driver and daemon are in this source tree. They are not
+in the published 1.4.14 APK, and they have not been confirmed on a phone.
 
 The app's manager controls open official GitHub downloads, including a selected
 release through **Manager version control**. Complete the download and Android

@@ -191,8 +191,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/sukisu/ksud",
-        "size": 0,
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "size": 6382096,
+        "sha256": "790001a7e50713f07aac2356210d3ac1bdfad4c727ac15bfab44dd01ba09ec5d",
         "version": "manager-ci"
       }
     }
