@@ -100,6 +100,10 @@ class KernelSuFlavorTest {
         assertEquals("KOWX712/KernelSU", KernelSuFlavor.KowSu.repository)
         assertEquals("https://github.com/KOWX712/KernelSU/actions", KernelSuFlavor.KowSu.defaultManagerRelease.url)
         assertTrue(!KernelSuFlavor.KowSu.supportsDynamicManager)
+        assertEquals("com.sukisu.nova", KernelSuFlavor.SukiSu.managerPackage)
+        assertEquals("SukiSU-Nova/SukiSU-Nova", KernelSuFlavor.SukiSu.repository)
+        assertEquals("https://github.com/SukiSU-Nova/SukiSU-Nova/actions", KernelSuFlavor.SukiSu.defaultManagerRelease.url)
+        assertTrue(!KernelSuFlavor.SukiSu.supportsDynamicManager)
     }
 
     @Test
