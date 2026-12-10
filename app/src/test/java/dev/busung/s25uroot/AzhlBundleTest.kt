@@ -19,6 +19,11 @@ class AzhlBundleTest {
             assertEquals(1, profile.routePolicy.attempts)
             assertFalse(profile.routePolicy.p0OffsetCache)
             listOf(profile.exploit, profile.kernelSu).forEach { artifact ->
+                if (artifact.size == 0L) {
+                    assertEquals("0".repeat(64), artifact.sha256)
+                    assertFalse(File(assets, artifact.url.removePrefix("asset://")).exists())
+                    return@forEach
+                }
                 val bytes = File(assets, artifact.url.removePrefix("asset://")).readBytes()
                 assertEquals(artifact.size, bytes.size.toLong())
                 assertEquals(artifact.sha256, MessageDigest.getInstance("SHA-256").digest(bytes).toHex())
@@ -133,9 +138,13 @@ class AzhlBundleTest {
         val native = File("src/main/jniLibs/arm64-v8a")
         AzhlCatalog.parse(catalog()).forEach { profile ->
             val backend = M3qLaunch.backend(profile.flavor.id)
-            val daemon = File(native, backend.daemonLibrary).readBytes()
-            assertEquals(profile.kernelSu.size, daemon.size.toLong())
-            assertEquals(profile.kernelSu.sha256, MessageDigest.getInstance("SHA-256").digest(daemon).toHex())
+            if (profile.kernelSu.size == 0L) {
+                assertFalse(File(native, backend.daemonLibrary).exists())
+            } else {
+                val daemon = File(native, backend.daemonLibrary).readBytes()
+                assertEquals(profile.kernelSu.size, daemon.size.toLong())
+                assertEquals(profile.kernelSu.sha256, MessageDigest.getInstance("SHA-256").digest(daemon).toHex())
+            }
             val helper = File(native, backend.helperLibrary).readBytes()
             assertEquals(backend.helperHash, MessageDigest.getInstance("SHA-256").digest(helper).toHex())
         }

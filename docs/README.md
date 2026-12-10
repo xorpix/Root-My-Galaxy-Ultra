@@ -16,6 +16,8 @@ to different revisions.
 | Contributions and offline checks | [Contributing](../CONTRIBUTING.md) |
 | Automation responsibilities | [Workflow guide](../.github/WORKFLOWS.md) |
 | Current bundled-component records | [Backend index](../backends/README.md) |
+| SukiSU Nova | [Integration record](sukisu-backend.md) |
+| KowSU | [Integration record](kowsu-backend.md) |
 | Backend automation reference | [Backend workflow documentation](../tools/backend-refresh/README.md) |
 | Checked-in release notes | [Release notes directory](release-notes/) |
 

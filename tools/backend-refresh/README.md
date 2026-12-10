@@ -181,6 +181,9 @@ symbol lookup command and preinit flag, every pre-existing downstream ioctl
 number and the GET_INFO layout stay as-is, and the get_feature supported byte
 became zero-compatible flag bits. KernelSU-Next remains at the reviewed UAPI 6.
 KowSU retains the UAPI 6 control contract and its own manager package and signer.
+SukiSU Nova was reviewed the same way: UAPI 6, the same four-field GET_INFO
+layout, and a version of `30000 + commit count + 996`. Its manager package is
+`com.sukisu.nova`. See [its integration record](../../docs/sukisu-backend.md).
 The generator patches each helper's expected UAPI and success
 message together, and the app requires that exact backend/API pair. Upstream UAPI
 headers remain unmodified. A new API number, control layout or GET_INFO ioctl

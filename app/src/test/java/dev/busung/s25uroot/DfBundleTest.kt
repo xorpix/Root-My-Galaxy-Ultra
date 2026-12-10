@@ -33,6 +33,11 @@ class DfBundleTest {
             assertFalse(profile.routePolicy.prefersShellTransport)
             assertEquals(DfCatalog.DF_NATIVE_URL, profile.exploit.url)
             assertEquals(azhlReleaseVersion(profile.flavor), profile.kernelSuVersion)
+            if (profile.kernelSu.size == 0L) {
+                assertEquals("0".repeat(64), profile.kernelSu.sha256)
+                assertFalse(File(assets, profile.kernelSu.url.removePrefix("asset://")).exists())
+                return@forEach
+            }
             val bytes = File(assets, profile.kernelSu.url.removePrefix("asset://")).readBytes()
             assertEquals(profile.kernelSu.size, bytes.size.toLong())
             assertEquals(profile.kernelSu.sha256, MessageDigest.getInstance("SHA-256").digest(bytes).toHex())

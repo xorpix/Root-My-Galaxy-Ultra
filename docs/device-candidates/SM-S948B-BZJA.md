@@ -32,7 +32,7 @@ compatibility findings, not proof of successful root or module activation.
 
 Regression coverage uses the exact BZJA kernel release and intended SM-S948B
 Android 17 / SDK 37 / arm64-v8a / 4 KB device identity. Those Android properties
-are test inputs, not a live device inventory. The tests check all four backend
+are test inputs, not a live device inventory. The tests check all five backend
 selections, the stale BZIG profile refusal after updating, and selection of the
 exact BZJA SusFS profile.
 
