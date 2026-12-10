@@ -223,7 +223,8 @@ def main(project, work, config=None):
     cleaned = {}
     for n, t in config['backends'].items():
         item = dict(t, rebuild=False)
-        item.pop('awaiting_build', None)
+        if n in inputs:
+            item.pop('awaiting_build', None)
         cleaned[n] = item
     write_json(project / 'tools/backend-refresh/targets.json', dict(
         config, build_status='built', backends=cleaned))
