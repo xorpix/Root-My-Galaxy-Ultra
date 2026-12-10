@@ -173,7 +173,8 @@ class RefreshTests(unittest.TestCase):
         for full, expected in [('3.3.1-12-g0faec0cc', '3.3.1'),
                                ('3.4.2-35-g204f0071', '3.4.2'),
                                ('4.2.0-rc3-58-gd7260ca1', '4.2.0-rc3'),
-                               ('3.3.1', '3.3.1')]:
+                               ('3.3.1', '3.3.1'),
+                               ('manager-ci-7-g1439545f', 'manager-ci')]:
             self.assertEqual(expected, common.daemon_release({'daemon_version': full}))
         with self.assertRaisesRegex(ValueError, 'release name'):
             common.daemon_release({'daemon_version': 'unrecognized-tag'})
@@ -416,7 +417,7 @@ struct ksu_get_info_cmd {
 };
 static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
 '''
-        for name in ('kernelsu', 'kernelsu-next', 'resukisu', 'kowsu'):
+        for name in ('kernelsu', 'kernelsu-next', 'resukisu', 'kowsu', 'sukisu'):
             self.assertEqual(6, common.reviewed_uapi(header, name))
             with self.assertRaisesRegex(ValueError, 'control layout'):
                 common.reviewed_uapi(header.replace('__u32 flags;', '__u64 flags;'), name)

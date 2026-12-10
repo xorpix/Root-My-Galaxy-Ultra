@@ -156,6 +156,45 @@
         "size": 5559816,
         "sha256": "5efaf398f36364e01e0ddf309085e4d15be3f52bc6788f0b092cad375d45c393"
       }
+    },
+    {
+      "payloadId": "m3q-azhl-sukisu",
+      "displayName": "SM-S948B AZHL / SukiSU Nova",
+      "models": [
+        "SM-S948B"
+      ],
+      "kernelVersions": [
+        "6.12.30-android16-5-pd30ff70-abogkiS948BXXS4AZHL-4k"
+      ],
+      "firmware": {
+        "model": "SM-S948B",
+        "device": "m3q",
+        "incremental": "S948BXXS4AZHL",
+        "kernelRelease": "6.12.30-android16-5-pd30ff70-abogkiS948BXXS4AZHL-4k",
+        "sdk": 36,
+        "abi": "arm64-v8a",
+        "pageSize": 4096
+      },
+      "flavor": "sukisu",
+      "routePolicy": {
+        "slideRoute": "default",
+        "attempts": 1,
+        "attemptTimeoutSec": 120,
+        "p0AttemptTimeoutSec": 45,
+        "p0OffsetCache": false,
+        "prefersShellTransport": true
+      },
+      "exploit": {
+        "url": "asset://m3q/libm3qpayload.so",
+        "size": 238648,
+        "sha256": "9ceb86833b9ae5da350dc04bc1a77d992680931973da1e9172b4ddd999b404dc"
+      },
+      "kernelsu": {
+        "url": "asset://azhl/sukisu/ksud",
+        "size": 0,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "version": "manager-ci"
+      }
     }
   ]
 }

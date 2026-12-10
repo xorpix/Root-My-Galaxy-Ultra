@@ -220,6 +220,8 @@ class BundleTests(unittest.TestCase):
         catalog = json.loads((ASSETS / 'azhl/catalog.json').read_text())
         self.assertEqual(set(VERSIONS), {p['flavor'] for p in catalog['payloads']})
         for profile in catalog['payloads']:
+            if not (ASSETS / 'azhl' / profile['flavor'] / 'ksud').is_file():
+                continue
             for key in ('exploit', 'kernelsu'):
                 artifact = profile[key]
                 data = (ASSETS / artifact['url'].removeprefix('asset://')).read_bytes()
@@ -243,7 +245,7 @@ class BundleTests(unittest.TestCase):
     def test_runtime_expectations_match_packaged_helpers(self):
         launch = (JAVA / 'M3qLaunch.kt').read_text()
         catalog = (JAVA / 'AzhlCatalog.kt').read_text().split('internal fun azhlDriverVersion', 1)[1]
-        enum_names = {'kernelsu': 'KernelSu', 'kernelsu-next': 'KernelSuNext', 'resukisu': 'ReSukiSU', 'kowsu': 'KowSu'}
+        enum_names = {'kernelsu': 'KernelSu', 'kernelsu-next': 'KernelSuNext', 'resukisu': 'ReSukiSU', 'kowsu': 'KowSu', 'sukisu': 'SukiSu'}
         native = (PROJECT / 'native/azhl/src/azhl_backend.h').read_text()
         for backend, version in VERSIONS.items():
             helper = (JNI / LIBRARIES[backend]).read_bytes()

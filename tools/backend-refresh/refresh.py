@@ -208,10 +208,18 @@ def verify_upstream(repo, name, target):
     header = (repo / 'uapi/supercall.h').read_text()
     uapi = reviewed_uapi(header, name)
     kbuild = (repo / 'kernel/Kbuild').read_text()
-    formula = (r'expr 30000 \+ \$\(KSU_LOCAL_VERSION\) \+ 700' if name == 'resukisu'
-               else r'expr 30000 \+ \$\(KSU_GIT_VERSION\)')
+    if name == 'resukisu':
+        formula = r'expr 30000 \+ \$\(KSU_LOCAL_VERSION\) \+ 700'
+        code = '30000 + 700 + version_code'
+    elif name == 'sukisu':
+        formula = r'expr \$\(VERSION_BASE\) \+ \$\(LOCAL_COUNT\) \+ \$\(VERSION_OFFSET\)'
+        code = '30000 + 996 + version_code'
+    else:
+        formula = r'expr 30000 \+ \$\(KSU_GIT_VERSION\)'
+        code = '30000 + version_code'
     build_rs = (repo / 'userspace/ksud/build.rs').read_text()
-    code = '30000 + 700 + version_code' if name == 'resukisu' else '30000 + version_code'
+    if name == 'sukisu' and ('VERSION_BASE    := 30000' not in kbuild or 'VERSION_OFFSET  := 996' not in kbuild):
+        raise ValueError(f'{name}: upstream version calculation changed; manual review required')
     if not re.search(formula, kbuild) or code not in build_rs:
         raise ValueError(f'{name}: upstream version calculation changed; manual review required')
     count = int(capture(['git', 'rev-list', '--count', 'HEAD'], repo))

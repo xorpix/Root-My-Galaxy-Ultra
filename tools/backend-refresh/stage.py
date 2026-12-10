@@ -212,8 +212,13 @@ def main(project, work, config=None):
                 raise ValueError('Expected one manager row for UAPI migration')
     readme.write_text(text)
     (project / 'backends/README.md').write_text(backend_readme(config))
+    cleaned = {}
+    for n, t in config['backends'].items():
+        item = dict(t, rebuild=False)
+        item.pop('awaiting_build', None)
+        cleaned[n] = item
     write_json(project / 'tools/backend-refresh/targets.json', dict(
-        config, build_status='built', backends={n: dict(t, rebuild=False) for n, t in config['backends'].items()}))
+        config, build_status='built', backends=cleaned))
     # Profiles/routing and every exploit/bridge file must be byte-for-byte preserved.
     for family in ('azhl', 'df'):
         relative = ASSETS / family / 'catalog.json'
