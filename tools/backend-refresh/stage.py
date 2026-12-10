@@ -137,14 +137,19 @@ def main(project, work, config=None):
         inputs[name] = daemon, actual_patch, hashes, record(module)
 
     for name, (daemon, _, _, _) in inputs.items():
-        (project / ASSETS / 'azhl' / name / 'ksud').write_bytes(daemon)
+        destination = project / ASSETS / 'azhl' / name / 'ksud'
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(daemon)
     for family in ('azhl', 'df'):
         path = project / ASSETS / family / 'catalog.json'
         catalog = json.loads(path.read_text())
         for profile in catalog['payloads']:
-            if profile['flavor'] not in inputs:
+            flavor = profile['flavor']
+            if flavor not in inputs:
+                if not config['backends'][flavor].get('awaiting_build'):
+                    raise ValueError(f'Missing staged daemon: {flavor}')
                 continue
-            profile['kernelsu'].update(record(inputs[profile['flavor']][0]))
+            profile['kernelsu'].update(record(inputs[flavor][0]))
         write_json(path, catalog)
     # Forks may share version numbers. Match their declarations by backend id.
     for relative in ('tools/prepare_m3q_helpers.py', JAVA / 'AzhlCatalog.kt',

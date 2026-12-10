@@ -38,6 +38,18 @@ class KernelSuManagerTest {
         val kow = identifyManager("com.kowx712.supermanager", "KernelSU")
         assertEquals(KernelSuFlavor.KowSu, kow.flavor)
         assertFalse(kow.spoofed)
+
+        val nova = identifyManager("com.sukisu.nova", "KernelSU")
+        assertEquals(KernelSuFlavor.SukiSu, nova.flavor)
+        assertFalse(nova.spoofed)
+    }
+
+    @Test
+    fun `SukiSU Nova labels are not read as BakaSU`() {
+        assertEquals(KernelSuFlavor.SukiSu, identifyManager("custom.manager", "SukiSU Nova").flavor)
+        assertEquals(KernelSuFlavor.SukiSu, identifyManager("custom.manager", "SukiSU").flavor)
+        assertEquals(KernelSuFlavor.ReSukiSU, identifyManager("custom.manager", "resukisu").flavor)
+        assertEquals(KernelSuFlavor.ReSukiSU, identifyManager("custom.manager", "re suki su").flavor)
     }
 
     @Test

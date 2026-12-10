@@ -150,6 +150,45 @@
           "after": "aa1f03e5"
         }
       ]
+    },
+    "sukisu": {
+      "library": "libm3qroot_sukisu.so",
+      "driverVersion": 35004,
+      "uapiVersion": 6,
+      "size": 24232,
+      "sha256": "3dcd23a6177caff57d0dd19e701ef74c31fc85de3bb97bef210554ba98966251",
+      "changes": [
+        {
+          "virtual_address": "0x6c94",
+          "file_offset": 11412,
+          "before": "528fef89",
+          "after": "52911789"
+        },
+        {
+          "virtual_address": "0x6cc8",
+          "file_offset": 11464,
+          "before": "528fef82",
+          "after": "52911782"
+        },
+        {
+          "virtual_address": "0x6ca0",
+          "file_offset": 11424,
+          "before": "710010df",
+          "after": "710018df"
+        },
+        {
+          "virtual_address": "0x6cd0",
+          "file_offset": 11472,
+          "before": "52800084",
+          "after": "528000c4"
+        },
+        {
+          "virtual_address": "0x7234",
+          "file_offset": 12852,
+          "before": "911f28a5",
+          "after": "aa1f03e5"
+        }
+      ]
     }
   }
 }

@@ -238,3 +238,15 @@ protection, module policy and deadlines are retained. KowSU's daemon uses its
 compiled `com.kowx712.supermanager` default, matching its driver. The source and
 output hashes and the exact edit are in `backends/kowsu/dirtyfrag-bridge.json`.
 `exp.c` selects this bridge explicitly for `kowsu`; CMake embeds it.
+
+## SukiSU Nova integration
+
+SukiSU Nova uses `dirtyfrag-android16-6.12-sukisu.ko`, derived the same way.
+The KernelSU `--package-name` override is blanked in non-executable data, so
+the staged daemon keeps its compiled `com.sukisu.nova` default. The Samsung
+late-load path copies that daemon from `/data/local/tmp/.ksud-stage` and does
+not redirect on the package argument. `exp.c` selects this bridge for
+`sukisu`. The edit is recorded in `backends/sukisu/dirtyfrag-bridge.json`.
+The first driver and daemon are produced by the weekly native build; until
+that artifact is committed, the catalog entry stays empty and is not a
+loadable module.

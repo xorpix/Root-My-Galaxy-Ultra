@@ -307,6 +307,13 @@ class RefreshTests(unittest.TestCase):
         snapshot = self.snapshot()
         self.assertEqual([], snapshot['changed'])
 
+    def test_unbuilt_backend_rebuilds_without_an_upstream_move(self):
+        config = common.load_config()
+        manifests = common.baseline(PROJECT)
+        target = config['backends']['sukisu']
+        self.assertTrue(target.get('awaiting_build'))
+        self.assertTrue(probe.needs_rebuild(target, target['commit'], manifests['sukisu']))
+
     def test_one_changed_backend_is_detected(self):
         snapshot = self.snapshot(changed_heads=['kernelsu-next'])
         self.assertEqual(['kernelsu-next'], snapshot['changed'])
