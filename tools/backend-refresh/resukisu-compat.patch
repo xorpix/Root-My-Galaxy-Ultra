@@ -1085,7 +1085,7 @@ index 47df6b9136f668607310cdf8afe005466a43d398..cfa270897abdc3592b0fc308ebd3d051
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c55928352f 100644
+index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde17d057a2 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -5,6 +5,7 @@
@@ -1482,7 +1482,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
  
  #ifdef CONFIG_KRETPROBES
  
-@@ -161,6 +517,31 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -161,6 +541,31 @@ void __init ksu_syscall_hook_manager_init(void)
      int ret;
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
@@ -1514,7 +1514,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..7335dc48911d2963fdfe8e5c0a9ae8c5
  #ifdef CONFIG_KRETPROBES
      syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
      syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -200,6 +581,23 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -200,6 +605,23 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");

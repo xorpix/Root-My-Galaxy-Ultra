@@ -1,18 +1,18 @@
 {
   "schema": 3,
-  "app_base": "8d55a7f0f9cc851b57077748cbcfa7a43a990e6b",
-  "checked_date": "2026-12-07",
+  "app_base": "782a09ab42dd8eaec36a926248f201857502431e",
+  "checked_date": "2026-12-10",
   "build_status": "built",
   "backends": {
     "kernelsu": {
       "repository": "tiann/KernelSU",
-      "commit": "8153c3466c35f899f26f2b7f2551cb1255c08784",
-      "commit_count": 2751,
-      "version": 32751,
-      "daemon_version": "3.3.1-71-g8153c346",
+      "commit": "d83cdacdd203b3aaf4d0930ffa689b1ca53ceb3f",
+      "commit_count": 2762,
+      "version": 32762,
+      "daemon_version": "3.3.1-82-gd83cdacd",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "21463380bd6f521c3bc9c6dc41eb4a0f1a2106da8d66d371f45634f6bb52dd30",
+      "compat_sha256": "d5a6cf1c3cbae51ec2445115a480d18ac994bbb78e17dddb471b92aa4aaa52c2",
       "branch": "main",
       "version_offset": 30000,
       "uapi": 6
@@ -25,20 +25,20 @@
       "daemon_version": "3.4.2-405-gb810f4c6",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "2d293441130e21d32b464c22f47fce93ae8863a8684f0257917443a54f947391",
+      "compat_sha256": "9f04b19d38911e07207611f023e3f1e24926abdf30226110e37eaa1e89529ba9",
       "branch": "dev",
       "version_offset": 30000,
       "uapi": 6
     },
     "resukisu": {
       "repository": "Baka-SU/BakaSU",
-      "commit": "ed3c98302882e9e47b03e71586962d9dd4d151ec",
-      "commit_count": 4606,
-      "version": 35306,
-      "daemon_version": "4.2.0-rc3-135-ged3c9830",
+      "commit": "dca70aefe5dc9e3abc09f2998ac643ffc83fd60f",
+      "commit_count": 4607,
+      "version": 35307,
+      "daemon_version": "4.2.0-rc3-136-gdca70aef",
       "rust": "nightly-2026-09-25",
       "rebuild": false,
-      "compat_sha256": "3897ff492b25ecd8ad452c830f2913b73893f720facdf4bd712593c1dfe75c86",
+      "compat_sha256": "55e58d2e458fbfced7754ae9c45c1b15b3ae0261bf35ea35b83db7cbcfa17678",
       "branch": "main",
       "version_offset": 30700,
       "uapi": 6
@@ -46,15 +46,15 @@
     "kowsu": {
       "repository": "KOWX712/KernelSU",
       "branch": "master",
-      "commit": "17e851f110297141fba4813b47ee5f129d5c199f",
-      "commit_count": 2777,
-      "version": 32777,
+      "commit": "cc15fe01543d6aedca1b381ed4e0f0fd07941bba",
+      "commit_count": 2783,
+      "version": 32783,
       "version_offset": 30000,
-      "daemon_version": "3.3.0-176-g17e851f1",
+      "daemon_version": "3.3.0-182-gcc15fe01",
       "rust": "1.98.1",
       "uapi": 6,
       "rebuild": false,
-      "compat_sha256": "32c1ebfaacca9e3ed3d38f4a6416a752cdebe727166d8040c01afac39a9dc0d0"
+      "compat_sha256": "2083549ef55973a221b75a50e4beb10f146e7daa00cea0b25d2dfc1ab8f58048"
     }
   },
   "local_app_base": "df7c69670851a031ab81b95ee7557254d078440a"
