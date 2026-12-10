@@ -34,7 +34,7 @@
     <string name="appearance">外観</string>
     <string name="settings_section_payloads">ペイロード管理</string>
     <string name="bundled_payloads_title">内蔵の root ペイロード</string>
-    <string name="bundled_payloads_description">Galaxy S26 Ultraの各モデル向けに、KernelSU、KernelSU-Next、BakaSU、KowSUを同梱しています。</string>
+    <string name="bundled_payloads_description">Galaxy S26 Ultraの各モデル向けに、KernelSU、KernelSU-Next、BakaSU、KowSU、SukiSU Novaを同梱しています。</string>
     <string name="bundled_payloads_included">内蔵</string>
     <string name="settings_section_run">実行管理</string>
     <string name="settings_section_shizuku">Shizuku管理</string>
@@ -434,6 +434,7 @@
     <string name="flavor_kernelsu_next_summary">RifsxdによるKernelSU-Next。</string>
     <string name="flavor_resukisu_summary">BakaSU（SukiSU-Ultraのフォーク）。</string>
     <string name="flavor_kowsu_summary">KowSU（KOWX712によるKernelSUのフォーク）。</string>
+    <string name="flavor_sukisu_summary">SukiSU Nova（Samsung の kprobe 経路を使う KernelSU フォーク）。</string>
     <string name="repo_no_profile">カタログに %1$s と一致するペイロードはありません</string>
     <string name="repo_no_profile_closest">最寄りの %1$s</string>
     <string name="repo_no_profile_other_kernel">%1$sは%2$sをカバーする</string>

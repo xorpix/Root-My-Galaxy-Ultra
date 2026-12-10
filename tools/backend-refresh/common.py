@@ -13,6 +13,8 @@ REPOSITORIES = {
     'kernelsu-next': ('KernelSU-Next/KernelSU-Next', 'dev', 30000),
     'resukisu': ('Baka-SU/BakaSU', 'main', 30700),
     'kowsu': ('KOWX712/KernelSU', 'master', 30000),
+    # SukiSU Nova's Kbuild is 30000 + commit count + 996.
+    'sukisu': ('SukiSU-Nova/SukiSU-Nova', 'main', 30996),
 }
 # KernelSU 6 adds symbol lookup and a preinit flag. Its GET_INFO layout,
 # install-fd magic and existing flag meanings are unchanged. Next also supports
@@ -22,12 +24,12 @@ REPOSITORIES = {
 # the get_feature supported byte became zero-compatible flag bits (0 still means
 # unsupported). Reviewed for 1.2.24.
 # KowSU 6366f25b retains the UAPI 6 GET_INFO contract, fd magic and flags.
-REVIEWED_UAPIS = {'kernelsu': {5, 6}, 'kernelsu-next': {5, 6}, 'resukisu': {5, 6}, 'kowsu': {6}}
+REVIEWED_UAPIS = {'kernelsu': {5, 6}, 'kernelsu-next': {5, 6}, 'resukisu': {5, 6}, 'kowsu': {6}, 'sukisu': {6}}
 ASSETS = Path('app/src/main/assets')
 JNI = Path('app/src/main/jniLibs/arm64-v8a')
 JAVA = Path('app/src/main/java/dev/busung/s25uroot')
-FLAVOR_ENUMS = {'kernelsu': 'KernelSu', 'kernelsu-next': 'KernelSuNext', 'resukisu': 'ReSukiSU', 'kowsu': 'KowSu'}
-BACKEND_LABELS = {'kernelsu': 'KernelSU', 'kernelsu-next': 'KernelSU-Next', 'resukisu': 'BakaSU', 'kowsu': 'KowSU'}
+FLAVOR_ENUMS = {'kernelsu': 'KernelSu', 'kernelsu-next': 'KernelSuNext', 'resukisu': 'ReSukiSU', 'kowsu': 'KowSu', 'sukisu': 'SukiSu'}
+BACKEND_LABELS = {'kernelsu': 'KernelSU', 'kernelsu-next': 'KernelSU-Next', 'resukisu': 'BakaSU', 'kowsu': 'KowSU', 'sukisu': 'SukiSU Nova'}
 
 
 def capture(args, cwd=None):
@@ -83,6 +85,9 @@ def reviewed_uapi(header, name):
 
 def daemon_release(target):
     version = re.sub(r'-\d+-g[0-9a-f]+$', '', target['daemon_version'])
+    if re.fullmatch(r'manager-ci(?:-\d+)?', version):
+        # SukiSU Nova's current tag is manager-ci, not a semver release.
+        return version
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?', version):
         raise ValueError('Unrecognized daemon release name')
     return version
@@ -178,6 +183,23 @@ def baseline(project, config=None, clean=True):
         patch = (project / 'tools/backend-refresh' / f'{name}-compat.patch').read_bytes()
         if record(patch)['sha256'] != target['compat_sha256']:
             raise ValueError(f'Compatibility patch checksum mismatch: {name}')
+        if target.get('awaiting_build'):
+            # The first native pair is produced by the weekly build. Until that
+            # daemon exists, keep the version records aligned and do not invent one.
+            helper = project / JNI / ('libm3qroot_' + name.replace('-', '_') + '.so')
+            helper_record = record(helper.read_bytes()) if helper.is_file() else {'size': 0, 'sha256': '0' * 64}
+            manifests[name] = {
+                'driver_version': target['version'],
+                'uapi_version': target['uapi'],
+                'upstream_commit': target['commit'],
+                'rebased_patch': {'path': f'samsung-compat-{target["version"]}.patch',
+                                  'size': len(patch), 'sha256': record(patch)['sha256']},
+                'outputs': {'helper': helper_record,
+                            'ksud': {'size': 0, 'sha256': '0' * 64},
+                            'kernelsu.ko': {'size': 0, 'sha256': '0' * 64}},
+                'toolchains': {'daemon_rust': target['rust']},
+            }
+            continue
         if b'diff --git a/uapi/' in patch:
             raise ValueError('A header-only UAPI override is not permitted')
         folder = project / 'backends' / name

@@ -34,7 +34,7 @@
     <string name="appearance">Оформление</string>
     <string name="settings_section_payloads">Пейлоады</string>
     <string name="bundled_payloads_title">Встроенные пейлоады</string>
-    <string name="bundled_payloads_description">Включает KernelSU, KernelSU-Next, BakaSU и KowSU для разных моделей Galaxy S26 Ultra.</string>
+    <string name="bundled_payloads_description">Включает KernelSU, KernelSU-Next, BakaSU, KowSU и SukiSU Nova для разных моделей Galaxy S26 Ultra.</string>
     <string name="bundled_payloads_included">В составе приложения</string>
     <string name="settings_section_run">Запуск</string>
     <string name="settings_section_shizuku">Shizuku</string>
@@ -440,6 +440,7 @@
     <string name="flavor_kernelsu_next_summary">KernelSU-Next от Rifsxd.</string>
     <string name="flavor_resukisu_summary">BakaSU — форк SukiSU-Ultra.</string>
     <string name="flavor_kowsu_summary">KowSU — форк KernelSU от KOWX712.</string>
+    <string name="flavor_sukisu_summary">SukiSU Nova — форк KernelSU с Samsung-путём на kprobe.</string>
     <string name="repo_no_profile">В каталоге нет пейлоада для %1$s</string>
     <string name="repo_no_profile_closest">Ближайший вариант: %1$s</string>
     <string name="repo_no_profile_other_kernel">%1$s поддерживает %2$s</string>

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Derive KowSU's bridge from the verified, backend-independent 6.12 bridge.
+"""Derive KowSU and SukiSU Nova bridges from the verified 6.12 KernelSU bridge.
 
-The existing KernelSU bridge passes its manager package to late-load. KowSU's
-daemon already compiles in its own manager package, so remove that override in
+The KernelSU bridge passes its manager package to late-load. These daemons
+compile in their own manager package, so remove that override in
 non-executable string data. All instructions and command handling stay intact.
 """
 import hashlib
@@ -14,6 +14,14 @@ SOURCE = 'dirtyfrag-android16-6.12-kernelsu.ko'
 OUTPUT = 'dirtyfrag-android16-6.12-kowsu.ko'
 SOURCE_SHA256 = '273335808360deb4e2d2f84e1801e5c1c2ca56ebf837f390256b993dd286b218'
 OVERRIDE = b' --package-name me.weishu.kernelsu'
+# Both daemons compile their own manager package. Blanking the KernelSU
+# override leaves that default in place; the instruction bytes stay identical.
+DERIVED = (
+    ('kowsu', OUTPUT, 'com.kowx712.supermanager',
+     'KowSU daemon compiled default; no package override'),
+    ('sukisu', 'dirtyfrag-android16-6.12-sukisu.ko', 'com.sukisu.nova',
+     'SukiSU Nova daemon compiled default; no package override'),
+)
 
 
 def record(data):
@@ -48,18 +56,19 @@ def prepare(project):
     folder = project / 'app/src/main/cpp/dirtyfrag/ko'
     source = (folder / SOURCE).read_bytes()
     data, offset = variant(source)
-    (folder / OUTPUT).write_bytes(data)
-    provenance = project / 'backends/kowsu/dirtyfrag-bridge.json'
-    provenance.parent.mkdir(parents=True, exist_ok=True)
-    provenance.write_text(json.dumps({
-        'schema': 1,
-        'source': dict(path=SOURCE, **record(source)),
-        'output': dict(path=OUTPUT, **record(data)),
-        'manager_package': 'com.kowx712.supermanager',
-        'manager_selection': 'KowSU daemon compiled default; no package override',
-        'edit': {'file_offset': offset, 'before': OVERRIDE.decode(),
-                 'after': ' ' * len(OVERRIDE)},
-    }, indent=2) + '\n')
+    for flavor, output, package, selection in DERIVED:
+        (folder / output).write_bytes(data)
+        provenance = project / 'backends' / flavor / 'dirtyfrag-bridge.json'
+        provenance.parent.mkdir(parents=True, exist_ok=True)
+        provenance.write_text(json.dumps({
+            'schema': 1,
+            'source': dict(path=SOURCE, **record(source)),
+            'output': dict(path=output, **record(data)),
+            'manager_package': package,
+            'manager_selection': selection,
+            'edit': {'file_offset': offset, 'before': OVERRIDE.decode(),
+                     'after': ' ' * len(OVERRIDE)},
+        }, indent=2) + '\n')
 
 
 if __name__ == '__main__':

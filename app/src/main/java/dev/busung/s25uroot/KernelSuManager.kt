@@ -95,9 +95,13 @@ internal fun identifyManager(packageName: String, label: String): ManagerIdentit
         "kowsu" in words || "kow su" in words -> ManagerIdentity(KernelSuFlavor.KowSu, spoofed = true)
         "next" in words -> ManagerIdentity(KernelSuFlavor.KernelSuNext, spoofed = true)
         // Ahead of the KernelSU test because the two share a substring: `resukisu` contains `su`, and
-        // reading this project's manager as KernelSU's would put it in the wrong row.
+        // reading this project's manager as KernelSU's would put it in the wrong row. `resukisu` also
+        // contains `sukisu`, so that name is decided here before the SukiSU Nova test.
         "bakasu" in words || "baka su" in words || "resukisu" in words || "re suki su" in words ->
             ManagerIdentity(KernelSuFlavor.ReSukiSU, spoofed = true)
+        words.split(' ').let { tokens ->
+            "sukisu" in tokens || ("suki" in tokens && "su" in tokens && "re" !in tokens)
+        } -> ManagerIdentity(KernelSuFlavor.SukiSu, spoofed = true)
         "kernelsu" in words || "kernel su" in words -> ManagerIdentity(KernelSuFlavor.KernelSu, spoofed = true)
         else -> ManagerIdentity(null, spoofed = true)
     }

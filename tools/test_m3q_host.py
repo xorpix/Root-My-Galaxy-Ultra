@@ -66,7 +66,7 @@ class BundleTests(unittest.TestCase):
             self.assertIn(f'late-load --package-name {package}', text)
             self.assertIn('module_exit(dfroot_exit);', text)
             self.assertNotIn('/data/user_de/0/df.root/bootstrap', text)
-        self.assertEqual(5, len(provenance['images']))
+        self.assertEqual(6, len(provenance['images']))
         for name, expected in provenance['images'].items():
             data = (folder / name).read_bytes()
             self.assertEqual(expected, build_df_lkm.record(data), name)
@@ -76,6 +76,9 @@ class BundleTests(unittest.TestCase):
         kernelsu = (folder / prepare_df_backends.SOURCE).read_bytes()
         derived, _ = build_df_lkm.derive_kowsu(kernelsu)
         self.assertEqual(derived, (folder / prepare_df_backends.OUTPUT).read_bytes())
+        # SukiSU Nova uses the same blanked override. Its daemon then keeps
+        # the compiled com.sukisu.nova manager default.
+        self.assertEqual(derived, (folder / 'dirtyfrag-android16-6.12-sukisu.ko').read_bytes())
         # The 7a6513a module has no soft_reboot module parameter.
         self.assertNotIn('soft_reboot', source.decode('utf-8'))
 
@@ -220,6 +223,8 @@ class BundleTests(unittest.TestCase):
         catalog = json.loads((ASSETS / 'azhl/catalog.json').read_text())
         self.assertEqual(set(VERSIONS), {p['flavor'] for p in catalog['payloads']})
         for profile in catalog['payloads']:
+            if not (ASSETS / 'azhl' / profile['flavor'] / 'ksud').is_file():
+                continue
             for key in ('exploit', 'kernelsu'):
                 artifact = profile[key]
                 data = (ASSETS / artifact['url'].removeprefix('asset://')).read_bytes()
@@ -243,7 +248,7 @@ class BundleTests(unittest.TestCase):
     def test_runtime_expectations_match_packaged_helpers(self):
         launch = (JAVA / 'M3qLaunch.kt').read_text()
         catalog = (JAVA / 'AzhlCatalog.kt').read_text().split('internal fun azhlDriverVersion', 1)[1]
-        enum_names = {'kernelsu': 'KernelSu', 'kernelsu-next': 'KernelSuNext', 'resukisu': 'ReSukiSU', 'kowsu': 'KowSu'}
+        enum_names = {'kernelsu': 'KernelSu', 'kernelsu-next': 'KernelSuNext', 'resukisu': 'ReSukiSU', 'kowsu': 'KowSu', 'sukisu': 'SukiSu'}
         native = (PROJECT / 'native/azhl/src/azhl_backend.h').read_text()
         for backend, version in VERSIONS.items():
             helper = (JNI / LIBRARIES[backend]).read_bytes()

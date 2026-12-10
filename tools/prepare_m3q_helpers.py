@@ -12,8 +12,8 @@ from pathlib import Path
 import struct
 
 ORIGINAL_SHA256 = '39b018c3648c26fc7e801f6ec7a25018b3ef8544033afadbad4b36dd714d9d59'
-VERSIONS = {'kernelsu': 32762, 'kernelsu-next': 33760, 'resukisu': 35307, 'kowsu': 32783}
-UAPI_VERSIONS = {'kernelsu': 6, 'kernelsu-next': 6, 'resukisu': 6, 'kowsu': 6}
+VERSIONS = {'kernelsu': 32762, 'kernelsu-next': 33760, 'resukisu': 35307, 'kowsu': 32783, 'sukisu': 35004}
+UAPI_VERSIONS = {'kernelsu': 6, 'kernelsu-next': 6, 'resukisu': 6, 'kowsu': 6, 'sukisu': 6}
 LIBRARIES = {key: 'libm3qroot_' + key.replace('-', '_') + '.so' for key in VERSIONS}
 
 
@@ -91,7 +91,12 @@ def prepare(project):
         artifact = profile['kernelsu']
         if artifact['url'] != f'asset://azhl/{backend}/ksud':
             raise ValueError('Unexpected daemon asset path')
-        daemon = (project / 'app/src/main/assets/azhl' / backend / 'ksud').read_bytes()
+        daemon_path = project / 'app/src/main/assets/azhl' / backend / 'ksud'
+        if not daemon_path.is_file():
+            if artifact['size'] == 0:
+                continue
+            raise ValueError(f'Missing daemon: {backend}')
+        daemon = daemon_path.read_bytes()
         if len(daemon) != artifact['size'] or sha(daemon) != artifact['sha256']:
             raise ValueError(f'Daemon checksum mismatch: {backend}')
         (jni / ('libm3qksud_' + backend.replace('-', '_') + '.so')).write_bytes(daemon)

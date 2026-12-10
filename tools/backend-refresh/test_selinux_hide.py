@@ -114,6 +114,7 @@ class SelinuxRouteTests(unittest.TestCase):
             'kernelsu-next': 'my_inode_setxattr',
             'kowsu': 'my_inode_setxattr',
             'resukisu': 'ksu_handle_selinux_inode_setxattr',
+            'sukisu': 'my_inode_setxattr',
         }
         for name, handler in handlers.items():
             patch = (HERE / f'{name}-compat.patch').read_text()

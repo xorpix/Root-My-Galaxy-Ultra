@@ -5,7 +5,7 @@
 # Root My Galaxy Ultra
 
 **Temporary root for the Samsung Galaxy S26 Ultra (m3q) — your choice of
-KernelSU, KernelSU-Next, BakaSU or KowSU.**
+KernelSU, KernelSU-Next, BakaSU, KowSU or SukiSU Nova.**
 
 ![Android 16+](docs/assets/readme/android.svg)
 ![Galaxy S26 Ultra · m3q](docs/assets/readme/device.svg)
@@ -36,7 +36,7 @@ optional automatic restoration, including
 | Feature | Description |
 |---|---|
 | **Temporary root, on demand** | Re-activate after any reboot from the app — or automate it. |
-| **Four backends** | KernelSU · KernelSU-Next · BakaSU · KowSU, one per boot. |
+| **Five backends** | KernelSU · KernelSU-Next · BakaSU · KowSU · SukiSU Nova, one per boot. |
 | **SusFS integration** | One shared module covers the whole S26 Ultra family. |
 | **Fully offline payloads** | Every root payload ships inside the APK. |
 | **Boot automation** | Optional root-on-boot and root-before-first-unlock. |
@@ -153,6 +153,7 @@ The current source bundles these driver/daemon pairs:
 | KernelSU-Next | `33760 / 6` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/47655699097/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/47655699097) |
 | BakaSU | `35307 / 6` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/48304846502/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/48304846502) |
 | KowSU | `32783 / 6` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/47329034161/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/47329034161) |
+| SukiSU Nova | `35004 / 6` | Verified download unavailable · [Official builds](https://github.com/SukiSU-Nova/SukiSU-Nova/actions/workflows/manager.yml) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,
 choose the APK ending in `-arm64-v8a-release.apk` from the archive.
@@ -168,7 +169,10 @@ opens their upstream source and artifact records. GitHub artifacts can expire.
 These are pinned upstream development revisions with Samsung compatibility
 changes. [Backend documentation](backends/README.md) contains the exact source
 revisions, checksums, build instructions and validation limits.
-See [KowSU integration](docs/kowsu-backend.md) for its manager and bridge details.
+See [KowSU integration](docs/kowsu-backend.md) and
+[SukiSU Nova integration](docs/sukisu-backend.md) for their manager and bridge details.
+SukiSU Nova's matched driver and daemon are in this source tree. They are not
+in the published 1.4.14 APK, and they have not been confirmed on a phone.
 
 The app's manager controls open official GitHub downloads, including a selected
 release through **Manager version control**. Complete the download and Android
@@ -275,7 +279,7 @@ the phone froze or rebooted. **Logs** contains the app's general diagnostic log.
 ## Automatic backend updates
 
 The [weekly build workflow](tools/backend-refresh/README.md) checks official KernelSU,
-KernelSU-Next, BakaSU and KowSU commits every Monday at 03:17 UTC. When sources change,
+KernelSU-Next, BakaSU, KowSU and SukiSU Nova commits every Monday at 03:17 UTC. When sources change,
 it builds matched drivers/daemons, runs validation, signs the APK with the existing
 release key and publishes the next patch release. Unchanged weeks are skipped.
 Keep the build kit and `backends/` provenance records in git; the linked guide
@@ -387,7 +391,7 @@ AZHL screenshots from an earlier build; labels may differ in current releases.
 - [diabl0w / DFRoot](https://github.com/diabl0w/DFRoot) — DirtyFrag integration
   for eligible S26 Ultra variants. See [DirtyFrag provenance and licensing notes](app/src/main/cpp/dirtyfrag/DF_ORIGIN.md).
 - **SusFS contributors** — native module integration; [Samsung source and validation](docs/susfs-repairs-20261103/README.md) and [module licensing notices](app/src/main/assets/susfs/NOTICE.txt).
-- **KernelSU, KernelSU-Next, BakaSU and KowSU contributors** — root backends;
+- **KernelSU, KernelSU-Next, BakaSU, KowSU and SukiSU Nova contributors** — root backends;
   [source revisions and Samsung patches](backends/README.md).
 
 ---

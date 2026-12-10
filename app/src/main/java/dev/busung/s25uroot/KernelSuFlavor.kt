@@ -7,7 +7,7 @@ import org.json.JSONObject
 /**
  * Which KernelSU the app installs and drives.
  *
- * KernelSU, KernelSU-Next, BakaSU and KowSU have separate kernels, managers
+ * KernelSU, KernelSU-Next, BakaSU, KowSU and SukiSU Nova have separate kernels, managers
  * and separate daemons, and no two of them can be in the kernel at once: each hooks the same syscall
  * paths, so a boot carries one of them or neither. That is why this is stored for the app rather than
  * passed to one run, and why changing it has to wait for a restart.
@@ -99,6 +99,16 @@ enum class KernelSuFlavor(
         defaultManagerVersion = "3.3.0",
         defaultManagerAsset = "",
         summaryRes = R.string.flavor_kowsu_summary,
+    ),
+    SukiSu(
+        id = "sukisu",
+        label = "SukiSU Nova",
+        managerPackage = "com.sukisu.nova",
+        repository = "SukiSU-Nova/SukiSU-Nova",
+        // The bundled driver is UAPI 6. Use SukiSU Nova's own manager, not KernelSU's.
+        defaultManagerVersion = "manager-ci",
+        defaultManagerAsset = "",
+        summaryRes = R.string.flavor_sukisu_summary,
     ),
     ;
 

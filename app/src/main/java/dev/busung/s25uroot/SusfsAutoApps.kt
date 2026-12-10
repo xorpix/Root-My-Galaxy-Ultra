@@ -30,6 +30,7 @@ internal data class SusfsAutomaticStatus(
 private val rootRelatedPackages = setOf(
     "me.weishu.kernelsu", "com.rifsxd.ksunext", "org.bakasu.bakasu",
     "com.resukisu.resukisu", "com.kowx712.supermanager", "com.sukisu.ultra",
+    "com.sukisu.nova",
     "com.topjohnwu.magisk", "io.github.huskydg.magisk", "me.bmax.apatch",
     "org.lsposed.manager", "org.meowcat.edxposed.manager", "moe.shizuku.manager",
     // Shizuku's application ID differs from its manager implementation namespace.

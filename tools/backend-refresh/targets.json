@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "app_base": "8245745f6f269fcdd2c7e4da9edf6b7a2f184b31",
+  "app_base": "b0b2c9f363b1ceb2e1fd1238055567c87744dddd",
   "checked_date": "2026-12-10",
   "build_status": "built",
   "backends": {
@@ -55,6 +55,19 @@
       "uapi": 6,
       "rebuild": false,
       "compat_sha256": "2083549ef55973a221b75a50e4beb10f146e7daa00cea0b25d2dfc1ab8f58048"
+    },
+    "sukisu": {
+      "repository": "SukiSU-Nova/SukiSU-Nova",
+      "branch": "main",
+      "commit": "1439545f12bffe0263690ba862139b70ee5f20cf",
+      "commit_count": 4008,
+      "version": 35004,
+      "version_offset": 30996,
+      "daemon_version": "manager-ci-7-g1439545f",
+      "rust": "1.98.1",
+      "uapi": 6,
+      "rebuild": false,
+      "compat_sha256": "1ff4e5eb1cdd9f36e3b2e2f86a0ae421398162beb083983d025b4d7159d26f82"
     }
   },
   "local_app_base": "df7c69670851a031ab81b95ee7557254d078440a"

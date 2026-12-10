@@ -34,7 +34,7 @@
     <string name="appearance">外觀</string>
     <string name="settings_section_payloads">酬載管理</string>
     <string name="bundled_payloads_title">內建 root 酬載</string>
-    <string name="bundled_payloads_description">包含適用於 Galaxy S26 Ultra 各機型的 KernelSU、KernelSU-Next、BakaSU 和 KowSU。</string>
+    <string name="bundled_payloads_description">包含適用於 Galaxy S26 Ultra 各機型的 KernelSU、KernelSU-Next、BakaSU、KowSU 和 SukiSU Nova。</string>
     <string name="bundled_payloads_included">已包含</string>
     <string name="settings_section_run">執行管理</string>
     <string name="settings_section_shizuku">Shizuku 管理</string>
@@ -434,6 +434,7 @@
     <string name="flavor_kernelsu_next_summary">Rifsxd 開發的 KernelSU-Next。</string>
     <string name="flavor_resukisu_summary">BakaSU（SukiSU-Ultra 的分支）。</string>
     <string name="flavor_kowsu_summary">KowSU（KOWX712 開發的 KernelSU 分支）。</string>
+    <string name="flavor_sukisu_summary">SukiSU Nova（使用 Samsung kprobe 路徑的 KernelSU 分支）。</string>
     <string name="repo_no_profile">在目錄中沒有酬載匹配%1$s</string>
     <string name="repo_no_profile_closest">最接近的:%1$s</string>
     <string name="repo_no_profile_other_kernel">這裡是 %1$s 覆蓋的 %2$s</string>

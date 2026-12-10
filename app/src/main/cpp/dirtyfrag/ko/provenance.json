@@ -44,6 +44,10 @@
     "dirtyfrag-android16-6.12.ko": {
       "size": 12824,
       "sha256": "273335808360deb4e2d2f84e1801e5c1c2ca56ebf837f390256b993dd286b218"
+    },
+    "dirtyfrag-android16-6.12-sukisu.ko": {
+      "size": 12824,
+      "sha256": "dee93d7fc9259d62fd06ad896a3912b3228e57cf18dc9fe5c0ec534a0327a3c5"
     }
   }
 }

@@ -74,7 +74,7 @@ separate these visible fields from the requirements used by automated fixtures.
 The existing family route already recognizes this kernel. One UI's version
 label does not select a different exploit, native bridge or SusFS binary.
 The same recognition covers all regional and carrier model names listed above.
-Regression coverage checks all four backend choices, full firmware/kernel
+Regression coverage checks all five backend choices, full firmware/kernel
 binding, refusal of pre-beta profiles, SusFS eligibility and renewal of an
 existing root-on-boot policy after a verified manual run.
 
@@ -112,7 +112,7 @@ The 1.4.0 November coverage includes the official Korean SM-S948N /
 S948NKSS6BZK1 kernel identity:
 `6.12.69-android16-6-p342046c-abogkiS948NKSS6BZK1-4k`.
 Its offline boot-image check was recorded on 9 November 2026. Regional model
-tests use synthetic November identities to verify selection of all four
+tests use synthetic November identities to verify selection of all five
 backends, exact identity binding and rejection of profiles from the previous
 firmware. These fixtures are not inventories of regional firmware releases.
 SusFS checks cover the same November family through its shared bundle.
@@ -122,7 +122,7 @@ reports support using the existing route; they do not establish hardware
 validation of this RMGU build or every regional backend. No date cutoff or
 per-firmware allowlist is added. The tested 1.3.8 SusFS module is retained.
 
-Host tests cover regional/carrier names, all four backend choices, immutable
+Host tests cover regional/carrier names, all five backend choices, immutable
 payload staging, generated profile/cache round trips, changed-firmware refusal,
 unsupported hardware/kernel rejection and the known AZHL/recorded DF routes.
 These checks do not run the exploit or establish hardware compatibility.

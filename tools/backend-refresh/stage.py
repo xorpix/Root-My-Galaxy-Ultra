@@ -106,6 +106,8 @@ def main(project, work, config=None):
         if record(patch)['sha256'] != target['compat_sha256']:
             raise ValueError(f'Compatibility patch checksum mismatch: {name}')
         if not target['rebuild']:
+            if target.get('awaiting_build'):
+                continue
             if target['commit'] != previous[name]['upstream_commit']:
                 raise ValueError('A changed revision cannot reuse an old daemon')
             if target['compat_sha256'] != previous[name]['rebased_patch']['sha256']:
@@ -135,12 +137,19 @@ def main(project, work, config=None):
         inputs[name] = daemon, actual_patch, hashes, record(module)
 
     for name, (daemon, _, _, _) in inputs.items():
-        (project / ASSETS / 'azhl' / name / 'ksud').write_bytes(daemon)
+        destination = project / ASSETS / 'azhl' / name / 'ksud'
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(daemon)
     for family in ('azhl', 'df'):
         path = project / ASSETS / family / 'catalog.json'
         catalog = json.loads(path.read_text())
         for profile in catalog['payloads']:
-            profile['kernelsu'].update(record(inputs[profile['flavor']][0]))
+            flavor = profile['flavor']
+            if flavor not in inputs:
+                if not config['backends'][flavor].get('awaiting_build'):
+                    raise ValueError(f'Missing staged daemon: {flavor}')
+                continue
+            profile['kernelsu'].update(record(inputs[flavor][0]))
         write_json(path, catalog)
     # Forks may share version numbers. Match their declarations by backend id.
     for relative in ('tools/prepare_m3q_helpers.py', JAVA / 'AzhlCatalog.kt',
@@ -161,12 +170,16 @@ def main(project, work, config=None):
     helpers = json.loads((project / ASSETS / 'm3q/helper-variants.json').read_text())['variants']
     launch = project / JAVA / 'M3qLaunch.kt'
     for name, target in config['backends'].items():
+        if name not in inputs:
+            continue
         old = previous[name]
         replace(launch,
                 f'"{name}" -> Backend(id, {old["driver_version"]}, {old["uapi_version"]}, "{old["outputs"]["helper"]["sha256"]}")',
                 f'"{name}" -> Backend(id, {target["version"]}, {target["uapi"]}, "{helpers[name]["sha256"]}")')
     sync_release_labels(project, config['backends'])
     for name, target in config['backends'].items():
+        if name not in inputs:
+            continue
         daemon, patch, hashes, module_record = inputs[name]
         folder = project / 'backends' / name
         patch_name = f'samsung-compat-{target["version"]}.patch'
@@ -212,8 +225,14 @@ def main(project, work, config=None):
                 raise ValueError('Expected one manager row for UAPI migration')
     readme.write_text(text)
     (project / 'backends/README.md').write_text(backend_readme(config))
+    cleaned = {}
+    for n, t in config['backends'].items():
+        item = dict(t, rebuild=False)
+        if n in inputs:
+            item.pop('awaiting_build', None)
+        cleaned[n] = item
     write_json(project / 'tools/backend-refresh/targets.json', dict(
-        config, build_status='built', backends={n: dict(t, rebuild=False) for n, t in config['backends'].items()}))
+        config, build_status='built', backends=cleaned))
     # Profiles/routing and every exploit/bridge file must be byte-for-byte preserved.
     for family in ('azhl', 'df'):
         relative = ASSETS / family / 'catalog.json'

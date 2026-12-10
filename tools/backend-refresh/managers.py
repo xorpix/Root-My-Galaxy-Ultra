@@ -22,6 +22,7 @@ MANAGERS = {
     'resukisu': ('BakaSU', 'build-manager.yml', 'Manager-release', 'org_bakasu_bakasu'),
     # KowSU changes the application id but keeps KernelSU's Kotlin/JNI namespace.
     'kowsu': ('KowSU', 'build-manager.yml', 'manager', 'me_weishu_kernelsu'),
+    'sukisu': ('SukiSU Nova', 'manager.yml', 'manager-gradle', 'com_sukisu_nova'),
 }
 MAX_ARCHIVE = 128 * 1024 * 1024
 MAX_APK = 96 * 1024 * 1024

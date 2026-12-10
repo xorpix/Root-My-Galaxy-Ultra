@@ -243,12 +243,13 @@ def main() -> int:
             data = build(args.engine, args.image, package, temp_path / flavor)
             images[f'dirtyfrag-android16-6.12-{flavor}.ko'] = data
         kernelsu = images['dirtyfrag-android16-6.12-kernelsu.ko']
-        kowsu, offset = derive_kowsu(kernelsu)
-        images['dirtyfrag-android16-6.12-kowsu.ko'] = kowsu
+        derived, offset = derive_kowsu(kernelsu)
+        images['dirtyfrag-android16-6.12-kowsu.ko'] = derived
+        images['dirtyfrag-android16-6.12-sukisu.ko'] = derived
         for name, data in images.items():
             (KO_DIR / name).write_bytes(data)
         write_provenance(images, source, command)
-        print(f'wrote {len(images)} modules; kowsu override at {offset}')
+        print(f'wrote {len(images)} modules; blanked manager override at {offset}')
         for name, data in sorted(images.items()):
             print(f'  {name}: {len(data)} bytes {sha256(data)}')
     return 0

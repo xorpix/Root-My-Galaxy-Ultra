@@ -31,7 +31,8 @@ def probe(project, resolve=None, force_rebuild=False):
 def needs_rebuild(target, upstream_sha, manifest):
     # A reviewed Samsung patch update needs a native rebuild even if upstream
     # has not moved. Do not silently keep the binaries built with the old patch.
-    return (upstream_sha != target['commit']
+    return (target.get('awaiting_build')
+            or upstream_sha != target['commit']
             or target['compat_sha256'] != manifest['rebased_patch']['sha256'])
 
 

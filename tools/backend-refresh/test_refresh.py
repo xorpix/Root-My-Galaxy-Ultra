@@ -173,7 +173,8 @@ class RefreshTests(unittest.TestCase):
         for full, expected in [('3.3.1-12-g0faec0cc', '3.3.1'),
                                ('3.4.2-35-g204f0071', '3.4.2'),
                                ('4.2.0-rc3-58-gd7260ca1', '4.2.0-rc3'),
-                               ('3.3.1', '3.3.1')]:
+                               ('3.3.1', '3.3.1'),
+                               ('manager-ci-7-g1439545f', 'manager-ci')]:
             self.assertEqual(expected, common.daemon_release({'daemon_version': full}))
         with self.assertRaisesRegex(ValueError, 'release name'):
             common.daemon_release({'daemon_version': 'unrecognized-tag'})
@@ -276,6 +277,9 @@ class RefreshTests(unittest.TestCase):
         config = common.load_config()
         manifests = common.baseline(PROJECT)
         for name, target in config['backends'].items():
+            # This fixture measures upstream and patch changes. A backend that
+            # has not had its first native build is a separate, real rebuild.
+            target.pop('awaiting_build', None)
             target['compat_sha256'] = manifests[name]['rebased_patch']['sha256']
             if name in changed_patches:
                 target['compat_sha256'] = 'f' * 64
@@ -290,7 +294,11 @@ class RefreshTests(unittest.TestCase):
 
     def test_complete_current_provenance_matches_runtime(self):
         manifests = common.baseline(PROJECT)
+        pending = {name for name, target in common.load_config()['backends'].items()
+                   if target.get('awaiting_build')}
         for name, target in common.load_config()['backends'].items():
+            if name in pending:
+                continue
             daemon = (PROJECT / common.ASSETS / 'azhl' / name / 'ksud').read_bytes()
             module = stage.extract_driver(daemon, manifests[name]['outputs']['kernelsu.ko'])
             stage.verify_pair(daemon, module, target)
@@ -298,6 +306,15 @@ class RefreshTests(unittest.TestCase):
     def test_no_changes_skips_all_backends(self):
         snapshot = self.snapshot()
         self.assertEqual([], snapshot['changed'])
+
+    def test_unbuilt_backend_rebuilds_without_an_upstream_move(self):
+        config = common.load_config()
+        manifests = common.baseline(PROJECT)
+        target = dict(config['backends']['sukisu'])
+        self.assertNotIn('awaiting_build', target)
+        self.assertFalse(probe.needs_rebuild(target, target['commit'], manifests['sukisu']))
+        target['awaiting_build'] = True
+        self.assertTrue(probe.needs_rebuild(target, target['commit'], manifests['sukisu']))
 
     def test_one_changed_backend_is_detected(self):
         snapshot = self.snapshot(changed_heads=['kernelsu-next'])
@@ -416,7 +433,7 @@ struct ksu_get_info_cmd {
 };
 static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
 '''
-        for name in ('kernelsu', 'kernelsu-next', 'resukisu', 'kowsu'):
+        for name in ('kernelsu', 'kernelsu-next', 'resukisu', 'kowsu', 'sukisu'):
             self.assertEqual(6, common.reviewed_uapi(header, name))
             with self.assertRaisesRegex(ValueError, 'control layout'):
                 common.reviewed_uapi(header.replace('__u32 flags;', '__u64 flags;'), name)
