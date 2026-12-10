@@ -237,6 +237,10 @@ class KernelSuManagerTest {
             "openDownload reads the release before it leaves the calling thread",
             read > started,
         )
+        assertTrue(
+            "SukiSU Nova's default must be resolved to an APK, not opened as the release page",
+            body.substring(0, started).contains("buildsUrl.isEmpty()"),
+        )
     }
 
     private fun source(relativeToApp: String): String = listOf(

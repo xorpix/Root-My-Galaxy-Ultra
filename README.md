@@ -153,17 +153,18 @@ The current source bundles these driver/daemon pairs:
 | KernelSU-Next | `33760 / 6` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/47655699097/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/47655699097) |
 | BakaSU | `35307 / 6` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/48304846502/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/48304846502) |
 | KowSU | `32783 / 6` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/47329034161/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/47329034161) |
-| SukiSU Nova | `35157 / 6` | Verified download unavailable · [Official builds](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
+| SukiSU Nova | `35157 / 6` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35157-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,
 choose the APK ending in `-arm64-v8a-release.apk` from the archive.
+SukiSU Nova's link is the arm64 APK itself, from its Codeberg release.
 These official upstream development builds are verified against each backend's UAPI.
 A manager build number can differ from the bundled driver version.
 The weekly backend build prefers managers from its selected source revisions;
 otherwise it verifies a current UAPI-compatible official manager or retains
 the previous verified link, with a warning in the workflow summary.
-The download links use [nightly.link](https://nightly.link/)
-to retrieve the original GitHub artifacts without a GitHub login; **Official build**
+GitHub downloads use [nightly.link](https://nightly.link/)
+to retrieve the original artifacts without a GitHub login; **Official build**
 opens their upstream source and artifact records. GitHub artifacts can expire.
 
 These are pinned upstream development revisions with Samsung compatibility
@@ -171,13 +172,14 @@ changes. [Backend documentation](backends/README.md) contains the exact source
 revisions, checksums, build instructions and validation limits.
 See [KowSU integration](docs/kowsu-backend.md) and
 [SukiSU Nova integration](docs/sukisu-backend.md) for their manager and bridge details.
-SukiSU Nova's matched driver and daemon are in this source tree. They are not
-in the published 1.4.14 APK, and they have not been confirmed on a phone.
+SukiSU Nova's matched driver and daemon are in the published 1.4.16 app.
+They have not been confirmed on a phone.
 
-The app's manager controls open official GitHub downloads, including a selected
-release through **Manager version control**. Complete the download and Android
-installation prompts yourself. Manager APKs are separate from the bundled root
-payloads.
+The app's manager controls open the verified download for each backend. SukiSU
+Nova's is the arm64 APK from its Codeberg release; the others are official GitHub
+downloads, including a selected release through **Manager version control**.
+Complete the download and Android installation prompts yourself. Manager APKs are
+separate from the bundled root payloads.
 
 > [!IMPORTANT]
 > **Use a manager matching the UAPI shown for its backend.** A release tag such as

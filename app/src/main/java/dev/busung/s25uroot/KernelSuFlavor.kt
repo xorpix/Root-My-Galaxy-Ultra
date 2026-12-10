@@ -47,7 +47,8 @@ enum class KernelSuFlavor(
      * Where a manager build is published when it is not a GitHub Actions artifact.
      *
      * Empty keeps the GitHub Actions page derived from [repository]. SukiSU Nova's
-     * current builds are the Codeberg release mirror of its own git host.
+     * current builds are the Codeberg release. The app resolves that release to the
+     * arm64 APK instead of leaving the ABI choice on the page.
      */
     val buildsUrl: String = "",
     /**

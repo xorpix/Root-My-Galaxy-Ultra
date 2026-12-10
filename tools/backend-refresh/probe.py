@@ -5,8 +5,24 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import re
+import subprocess
+import time
 
 from common import PROJECT, baseline, capture, git_url, load_config, write_json
+
+
+def remote_head(url, ref):
+    """Resolve one branch. Nova's git host is not GitHub and has answered unreliably."""
+    attempts = 1 if url.startswith('https://github.com/') else 3
+    last = None
+    for attempt in range(attempts):
+        try:
+            return capture(['git', 'ls-remote', '--exit-code', url, ref])
+        except subprocess.CalledProcessError as error:
+            last = error
+            if attempt + 1 < attempts:
+                time.sleep(5)
+    raise last
 
 
 def probe(project, resolve=None, force_rebuild=False):
@@ -16,7 +32,7 @@ def probe(project, resolve=None, force_rebuild=False):
     for name, target in config['backends'].items():
         url = git_url(target)
         ref = 'refs/heads/' + target['branch']
-        answer = resolve(url, ref) if resolve else capture(['git', 'ls-remote', '--exit-code', url, ref])
+        answer = resolve(url, ref) if resolve else remote_head(url, ref)
         fields = answer.split()
         if len(fields) != 2 or fields[1] != ref or not re.fullmatch(r'[0-9a-f]{40}', fields[0]):
             raise ValueError(f'Could not resolve the official branch head: {name}')

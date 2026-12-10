@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import struct
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -25,9 +26,15 @@ MANAGERS = {
     'sukisu': ('SukiSU Nova', 'manager.yml', 'manager-gradle', 'com_sukisu_nova'),
 }
 # Nova's manager is a Forgejo release, not a GitHub Actions artifact.
-MANAGER_PAGES = {
-    'sukisu': 'https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci',
+# API, release page, and the only download prefix a verified link may use.
+FORGEJO_RELEASES = {
+    'sukisu': (
+        'https://codeberg.org/api/v1/repos/zako_nya/SukiSU/releases/tags/manager-ci',
+        'https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci',
+        'https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/',
+    ),
 }
+MANAGER_PAGES = {name: spec[1] for name, spec in FORGEJO_RELEASES.items()}
 MAX_ARCHIVE = 128 * 1024 * 1024
 MAX_APK = 96 * 1024 * 1024
 
@@ -60,6 +67,26 @@ class GitHub:
     def archive(self, url):
         # Constructed nightly.link URLs only; the API token is never sent to download hosts.
         return self.read(url, MAX_ARCHIVE)
+
+    def fetch(self, url, limit):
+        """Read a non-GitHub manager release. The GitHub token is never sent."""
+        api, _page, prefix = FORGEJO_RELEASES['sukisu']
+        if url != api and not (url.startswith(prefix) and url.endswith('.apk')):
+            raise ValueError('Unreviewed manager host')
+        headers = {'User-Agent': 'RMGU-manager-refresh', 'Accept': 'application/json'}
+        last = None
+        for attempt in range(3):
+            try:
+                return self.read(url, limit, headers)
+            except urllib.error.HTTPError as error:
+                last = error
+                if error.code not in (429, 502, 503, 504):
+                    raise
+            except OSError as error:
+                last = error
+            if attempt < 2:
+                time.sleep(2)
+        raise last
 
 
 def part(data, offset, size):
@@ -143,6 +170,79 @@ def verify_archive(data, name, uapi, expected_version=None):
             'manager_version': int(version[1]), 'uapi': reported}
 
 
+def verify_manager_apk(data, name, uapi, expected_version, filename):
+    """Check a raw manager APK. Nova does not publish libkernelsu.so under a stable name."""
+    version = re.search(r'_(\d+)-arm64-v8a-release\.apk$', filename)
+    if not version or int(version[1]) != expected_version:
+        raise ValueError('Manager build number does not match the selected upstream revision')
+    if not 0 < len(data) <= MAX_APK:
+        raise ValueError('Manager APK exceeds its size limit')
+    wanted = ('Java_' + MANAGERS[name][3] + '_Natives_getManagerUAPIVersion').encode()
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)):
+            raise ValueError('Duplicate manager APK entries')
+        libraries = [entry for entry in names
+                     if entry.startswith('lib/arm64-v8a/') and entry.endswith('.so')]
+        found = []
+        for entry in libraries:
+            if archive.getinfo(entry).file_size > 16 * 1024 * 1024:
+                raise ValueError('Invalid manager APK library entries')
+            library = archive.read(entry)
+            if wanted not in library:
+                continue
+            found.append(manager_uapi(library, MANAGERS[name][3]))
+    if len(found) != 1:
+        raise ValueError('Expected one manager UAPI JNI getter')
+    if found[0] != uapi:
+        raise ValueError(f'Manager reports UAPI {found[0]}; this bundle requires {uapi}')
+    return {'apk': filename, 'apk_sha256': hashlib.sha256(data).hexdigest(),
+            'manager_version': int(version[1]), 'uapi': found[0]}
+
+
+def forgejo_asset(release, prefix, version):
+    if not isinstance(release, dict) or release.get('draft'):
+        raise ValueError('Manager release is missing or still a draft')
+    chosen = []
+    for asset in release.get('assets') or []:
+        filename = asset.get('name') or ''
+        url = (asset.get('browser_download_url') or '').strip()
+        if '/' in filename or filename.startswith('.') or 'spoofed' in filename.lower():
+            continue
+        if not filename.endswith('-arm64-v8a-release.apk'):
+            continue
+        match = re.search(r'_(\d+)-arm64-v8a-release\.apk$', filename)
+        size = asset.get('size')
+        if not match or url != prefix + filename or not isinstance(size, int) or not 0 < size <= MAX_APK:
+            continue
+        chosen.append((int(match[1]) == version, int(match[1]), filename, url, size))
+    if not chosen:
+        raise ValueError('Official release has no arm64 manager APK')
+    chosen.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return chosen[0]
+
+
+def resolve_forgejo(client, name, target, old_cell, uapi):
+    api, page, prefix = FORGEJO_RELEASES[name]
+    try:
+        release = json.loads(client.fetch(api, 4 * 1024 * 1024))
+        exact, build, filename, url, size = forgejo_asset(release, prefix, target['version'])
+        data = client.fetch(url, MAX_APK)
+        if len(data) != size:
+            raise ValueError('Manager download size differs from the official release')
+        verified = verify_manager_apk(data, name, uapi, build, filename)
+    except (OSError, urllib.error.HTTPError, ValueError, KeyError,
+            zipfile.BadZipFile, struct.error, json.JSONDecodeError) as error:
+        kept = 'https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/' in old_cell
+        if kept and isinstance(error, (OSError, urllib.error.HTTPError)):
+            return {'status': 'unchanged', 'expected_commit': target['commit']}, [
+                str(error), 'Previous README link retained; check the official release page']
+        return {'status': 'unavailable', 'expected_commit': target['commit']}, [str(error)]
+    notes = [] if exact else ['Using the latest arm64 manager from the official release; build number differs']
+    return dict(verified, status='matched' if exact else 'compatible', direct_apk=True,
+                repository='zako_nya/SukiSU', download_url=url, build_url=page), notes
+
+
 def validate_run(run, target, commit=None):
     repo, branch = target['repository'], target['branch']
     return (run.get('status') == 'completed' and run.get('conclusion') == 'success'
@@ -183,9 +283,8 @@ def download(client, name, target, run, uapi, now, exact, retained=False):
 
 
 def resolve(client, name, target, old_cell, uapi, now):
-    if name in MANAGER_PAGES:
-        return {'status': 'unavailable', 'expected_commit': target['commit']}, [
-            'Official manager is published outside GitHub Actions']
+    if name in FORGEJO_RELEASES:
+        return resolve_forgejo(client, name, target, old_cell, uapi)
     repo, branch, _ = REPOSITORIES[name]
     if (target['repository'], target['branch']) != (repo, branch):
         raise ValueError('Unreviewed manager repository or branch')
@@ -256,7 +355,10 @@ def update(project, receipt, client=None, now=None):
         records[name] = result
         warnings.extend(f'{label}: {message}' for message in problems)
         if result['status'] in ('matched', 'compatible', 'retained'):
-            caption = 'Manager APKs (ZIP)' if name == 'resukisu' else 'Manager APK (ZIP)'
+            if result.get('direct_apk'):
+                caption = 'Manager APK'
+            else:
+                caption = 'Manager APKs (ZIP)' if name == 'resukisu' else 'Manager APK (ZIP)'
             cell = f'[{caption}]({result["download_url"]}) · [Official build]({result["build_url"]})'
             row = f'| {label} | `{target["version"]} / {target["uapi"]}` | {cell} |'
             text = text[:match.start()] + row + text[match.end():]
@@ -269,13 +371,14 @@ def update(project, receipt, client=None, now=None):
     end = text.index('These are pinned upstream development revisions', start)
     guidance = ('Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,\n'
                 'choose the APK ending in `-arm64-v8a-release.apk` from the archive.\n'
+                'SukiSU Nova\'s link is the arm64 APK itself, from its Codeberg release.\n'
                 'These official upstream development builds are verified against each backend\'s UAPI.\n'
                 'A manager build number can differ from the bundled driver version.\n'
                 'The weekly backend build prefers managers from its selected source revisions;\n'
                 'otherwise it verifies a current UAPI-compatible official manager or retains\n'
                 'the previous verified link, with a warning in the workflow summary.\n'
-                'The download links use [nightly.link](https://nightly.link/)\n'
-                'to retrieve the original GitHub artifacts without a GitHub login; **Official build**\n'
+                'GitHub downloads use [nightly.link](https://nightly.link/)\n'
+                'to retrieve the original artifacts without a GitHub login; **Official build**\n'
                 'opens their upstream source and artifact records. GitHub artifacts can expire.\n\n')
     text = text[:start] + guidance + text[end:]
     report = {'schema': 2, 'checked_utc': now.isoformat(),

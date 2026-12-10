@@ -570,11 +570,7 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
             manager_config = common.load_config(source / 'tools/backend-refresh/targets.json')
             manager_report = managers.update(source, work / 'logs/manager-downloads.json',
                 FakeGitHub(manager_config, (source / 'README.md').read_text()), NOW)
-            for name, record in manager_report['managers'].items():
-                if name == 'sukisu':
-                    self.assertEqual('unavailable', record['status'])
-                    continue
-                self.assertEqual('matched', record['status'])
+            self.assertTrue(all(r['status'] == 'matched' for r in manager_report['managers'].values()))
             publisher = root / 'publisher'
             subprocess.run(['git', 'clone', '--quiet', '--shared', str(source), str(publisher)], check=True)
             with patch.object(refresh, 'PROJECT', publisher):

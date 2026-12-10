@@ -10,6 +10,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 from common import BACKEND_LABELS, baseline, commit_url, driver_versions_edit, load_config, reviewed_uapi, sync_release_labels, web_url
+from managers import MANAGER_PAGES
 CONFIG = load_config()
 JAVA = Path('app/src/main/java/dev/busung/s25uroot')
 ASSETS = Path('app/src/main/assets')
@@ -217,7 +218,7 @@ def main(project, work, config=None):
         if target['uapi'] != previous[name]['uapi_version']:
             # A known old-API manager link must not survive an API migration,
             # including a later outage while finding the new manager build.
-            builds = f'https://github.com/{target["repository"]}/actions'
+            builds = MANAGER_PAGES.get(name) or f'https://github.com/{target["repository"]}/actions'
             text, count = re.subn(r'^\| ' + re.escape(labels[name]) + r' \| [^\n]+$',
                 f'| {labels[name]} | `{target["version"]} / {target["uapi"]}` | '
                 f'Verified download unavailable · [Official builds]({builds}) |', text, flags=re.M)

@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 
 from common import BACKEND_LABELS, HERE, PROJECT, app_version, baseline, capture, commit_url, git_url, load_config, next_version, reviewed_uapi, write_json
@@ -254,8 +255,18 @@ def discover(project, work, snapshot):
         repo = work / name
         if repo.exists():
             raise ValueError('Use a new work directory for source clones')
-        run(['git', 'clone', git_url(target), repo],
-            logs / f'{name}-clone.log')
+        url = git_url(target)
+        attempts = 1 if url.startswith('https://github.com/') else 3
+        for attempt in range(attempts):
+            try:
+                run(['git', 'clone', url, repo], logs / f'{name}-clone.log')
+                break
+            except RuntimeError:
+                if repo.exists():
+                    shutil.rmtree(repo)
+                if attempt + 1 == attempts:
+                    raise
+                time.sleep(5)
         fetch_snapshot_commit(repo, sha, logs / f'{name}-snapshot-fetch.log')
         run(['git', 'checkout', '--detach', sha], logs / f'{name}-checkout.log', repo)
         verify_history(repo, name, target['commit'], sha, logs)

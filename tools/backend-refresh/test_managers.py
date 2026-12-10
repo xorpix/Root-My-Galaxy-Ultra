@@ -52,6 +52,7 @@ class FakeGitHub:
         self.failed = set()
         self.runs, self.artifacts, self.archives = {}, {}, {}
         self.downloads = []
+        self.payloads = {}
         self.latest_available = True
         for number, (name, target) in enumerate(self.targets.items(), 100):
             repo = target['repository']
@@ -71,6 +72,32 @@ class FakeGitHub:
                                          'expires_at': '2027-01-10T12:00:00Z',
                                          'digest': 'sha256:' + hashlib.sha256(data).hexdigest()}
                 self.archives[run_id] = data
+        self._forgejo('sukisu')
+
+    def _forgejo(self, name):
+        target = self.targets[name]
+        api, page, prefix = managers.FORGEJO_RELEASES[name]
+        apk = io.BytesIO()
+        with zipfile.ZipFile(apk, 'w') as archive:
+            archive.writestr('lib/arm64-v8a/libmanager.so',
+                             library(managers.MANAGERS[name][3], target['uapi']))
+        body = apk.getvalue()
+        filename = f'SukiSU_Nova_v3.0.0-r1_{target["version"]}-arm64-v8a-release.apk'
+        url = prefix + filename
+        release = {'tag_name': 'manager-ci', 'draft': False, 'html_url': page, 'assets': [{
+            'name': filename, 'size': len(body), 'browser_download_url': url,
+        }]}
+        self.payloads[api] = json.dumps(release).encode()
+        self.payloads[url] = body
+
+    def fetch(self, url, limit):
+        if url not in self.payloads:
+            raise OSError('Temporary upstream outage')
+        data = self.payloads[url]
+        if len(data) > limit:
+            raise ValueError('Manager response exceeds its size limit')
+        self.downloads.append(url)
+        return data
 
     def json(self, path):
         name = next(n for n, t in self.targets.items() if t['repository'] in path)
@@ -113,18 +140,11 @@ class ManagerTests(unittest.TestCase):
         report = self.update()
         after = (self.project / 'README.md').read_text()
         for name, record in report['managers'].items():
-            if name == 'sukisu':
-                self.assertEqual('unavailable', record['status'])
-                self.assertNotIn('download_url', record)
-                continue
             self.assertEqual('matched', record['status'])
             self.assertEqual(self.config['backends'][name]['version'], record['manager_version'])
             self.assertEqual(self.config['backends'][name]['uapi'], record['uapi'])
             self.assertIn(record['download_url'], after)
-        self.assertEqual(
-            ['SukiSU Nova: Official manager is published outside GitHub Actions'],
-            report['warnings'],
-        )
+        self.assertEqual([], report['warnings'])
         self.assertEqual(self.readme.split('## Backends and manager apps')[0],
                          after.split('## Backends and manager apps')[0])
         self.assertEqual(self.readme.split('These are pinned upstream development revisions')[1],
@@ -176,9 +196,6 @@ class ManagerTests(unittest.TestCase):
         report = self.update()
         self.assertEqual({'kernelsu': 6, 'kernelsu-next': 5, 'resukisu': 5, 'kowsu': 6, 'sukisu': 6}, report['required_uapi'])
         for name, record in report['managers'].items():
-            if name == 'sukisu':
-                self.assertEqual('unavailable', record['status'])
-                continue
             self.assertEqual('matched', record['status'])
             self.assertEqual(self.config['backends'][name]['uapi'], record['uapi'])
         with self.assertRaisesRegex(ValueError, 'UAPI 5'):
@@ -237,6 +254,25 @@ class ManagerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exactly one README manager row'):
             self.update()
         self.assertEqual(modified, (self.project / 'README.md').read_text())
+
+    def test_codeberg_release_verifies_a_renamed_arm64_library(self):
+        version = self.config['backends']['sukisu']['version']
+        filename = f'SukiSU_Nova_v3.0.0-r1_{version}-arm64-v8a-release.apk'
+        apk = self.client.payloads[managers.FORGEJO_RELEASES['sukisu'][2] + filename]
+        record = managers.verify_manager_apk(apk, 'sukisu', 6, version, filename)
+        self.assertEqual(6, record['uapi'])
+        self.assertEqual(version, record['manager_version'])
+        with self.assertRaisesRegex(ValueError, 'UAPI 6'):
+            managers.verify_manager_apk(apk, 'sukisu', 5, version, filename)
+        report = self.update()
+        self.assertEqual('matched', report['managers']['sukisu']['status'])
+        self.assertTrue(report['managers']['sukisu']['download_url'].startswith(
+            'https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/'))
+        self.client.payloads.clear()
+        readme = (self.project / 'README.md').read_text()
+        again = self.update()
+        self.assertEqual('unchanged', again['managers']['sukisu']['status'])
+        self.assertEqual(readme, (self.project / 'README.md').read_text())
 
 
 if __name__ == '__main__':

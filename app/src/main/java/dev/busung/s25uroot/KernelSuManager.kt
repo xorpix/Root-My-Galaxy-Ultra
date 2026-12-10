@@ -267,7 +267,9 @@ internal object KernelSuManager {
      * The resolve is started on [lookups] rather than awaited here, because every caller of this is a
      * tap and a tap handler runs on the main thread - where the socket that read wants to open is
      * refused before it can be opened at all. A version whose asset name is known never asks, which is
-     * why only the versions worth looking up were the ones that could not be reached.
+     * why only the versions worth looking up were the ones that could not be reached. SukiSU Nova's
+     * default is one of those: the release page lists several ABIs, and the APK name is only on that
+     * release, so the default is resolved there and the page is the fallback.
      */
     private fun openDownload(
         context: Context,
@@ -276,7 +278,7 @@ internal object KernelSuManager {
         onMessage: (String) -> Unit,
     ) {
         val wanted = version?.trim().orEmpty().ifBlank { offeredManager(context, flavor).version }
-        if (wanted == flavor.defaultManagerVersion) {
+        if (wanted == flavor.defaultManagerVersion && flavor.buildsUrl.isEmpty()) {
             onMain { view(context, flavor.defaultManagerRelease.url) }
             return
         }
@@ -294,6 +296,7 @@ internal object KernelSuManager {
                     onMessage(
                         context.getString(R.string.settings_manager_version_missing, flavor.label, wanted),
                     )
+                    if (flavor.buildsUrl.isNotEmpty()) view(context, releasePageUrl(flavor, wanted))
                     return@onMain
                 }
                 AppLog.info(

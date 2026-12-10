@@ -12,8 +12,9 @@ five official source branches every **Monday at 03:17 UTC**:
 | SukiSU Nova | `shirkneko/SukiSU` on its own git host, `main` | `sukisu` |
 
 A manual replacement release can skip one scheduled run. The workflow's
-`schedule_gate` records that UTC date with `--skip-date`; check that value for
-the current exception. The gate only affects the selected scheduled run.
+`schedule_gate` records that UTC date with `--skip-date`. The recorded exception
+is 2026-12-08, which has passed, so Monday 14 December 2026 runs the normal
+check. The gate only affects the selected scheduled run.
 Manual runs and pull-request validation continue to run, and later Mondays
 resume the normal schedule.
 
@@ -27,12 +28,14 @@ upstream revision and native version stay the same.
 
 Each updated backend build also refreshes the README's manager download links.
 KernelSU, KernelSU-Next, BakaSU and KowSU are taken from the official manager
-workflow on the configured source branch. SukiSU Nova's manager is not a GitHub
-Actions artifact; the README points at its Codeberg release instead. The refresh
-downloads a GitHub release artifact, checks its SHA-256 against GitHub's artifact
-record, checks the manager build number, and reads the ARM64 library's UAPI getter
-without executing the APK. BakaSU selects the ARM64 release APK rather than a debug
-or spoofed manager.
+workflow on the configured source branch. SukiSU Nova is taken from its Codeberg
+release: the arm64 APK only, with its size checked against that release, its
+build number checked against the bundled driver, and its UAPI read from the
+ARM64 library that exports `com.sukisu.nova`'s JNI getter. That library's file
+name is not stable. The GitHub refresh downloads a release artifact, checks its
+SHA-256 against GitHub's artifact record, checks the manager build number, and
+reads the ARM64 library's UAPI getter without executing the APK. BakaSU selects
+the ARM64 release APK rather than a debug or spoofed manager.
 
 If the exact manager build is not ready or has been removed, it checks the latest
 successful official manager builds on that source branch for a compatible UAPI.
