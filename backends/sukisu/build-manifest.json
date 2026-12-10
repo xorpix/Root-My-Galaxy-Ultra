@@ -10,7 +10,7 @@
   "outputs": {
     "ksud": {
       "size": 6382096,
-      "sha256": "790001a7e50713f07aac2356210d3ac1bdfad4c727ac15bfab44dd01ba09ec5d"
+      "sha256": "125a2437c4014d2f012a6a04e4a60b4c3d8ec81772deaeb8e79d61a073038f8c"
     },
     "kernelsu.ko": {
       "size": 619016,
@@ -25,7 +25,7 @@
     "daemon_rust": "1.98.1"
   },
   "created_utc": "2026-12-10",
-  "app_base_commit": "b0b2c9f363b1ceb2e1fd1238055567c87744dddd",
+  "app_base_commit": "ba64003b6a2552c4b552ed49eb351cd26e9831bc",
   "upstream_repository": "https://github.com/SukiSU-Nova/SukiSU-Nova",
   "previous_upstream_commit": "1439545f12bffe0263690ba862139b70ee5f20cf",
   "upstream_commit_count": 4008,

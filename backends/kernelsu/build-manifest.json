@@ -23,7 +23,7 @@
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
   "created_utc": "2026-12-10",
-  "app_base_commit": "8245745f6f269fcdd2c7e4da9edf6b7a2f184b31",
+  "app_base_commit": "ba64003b6a2552c4b552ed49eb351cd26e9831bc",
   "upstream_repository": "https://github.com/tiann/KernelSU",
   "upstream_commit": "d83cdacdd203b3aaf4d0930ffa689b1ca53ceb3f",
   "upstream_commit_count": 2762,
@@ -42,8 +42,8 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 5552424,
-      "sha256": "e5050d3d8e4d2a8ae60b0538e31cb29e0c493a5fe3a0411cecdf822cb0c56f31"
+      "size": 5552392,
+      "sha256": "a54cf6be33fee5239154f00a7736d5fc5b4db877231706c8e5d6f6f99f5661bf"
     },
     "kernelsu.ko": {
       "size": 459928,
