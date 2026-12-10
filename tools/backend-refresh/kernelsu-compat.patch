@@ -1061,7 +1061,7 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -22,6 +23,338 @@
+@@ -22,6 +23,362 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
@@ -1220,6 +1220,16 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    return 1;
 +}
 +
++static bool samsung_sucompat_fchownat_registered;
++
++static int samsung_sucompat_fchownat_pre_handler(struct kprobe *probe, struct pt_regs *regs)
++{
++    /* faccessat pays for this kprobe even when sucompat does not redirect.
++     * fchownat takes the same check so the two stay the same speed. */
++    samsung_sucompat_should_redirect(__NR_fchownat);
++    return 0;
++}
++
 +static struct kprobe samsung_sucompat_execve_kprobe = {
 +    .pre_handler = samsung_sucompat_execve_pre_handler,
 +};
@@ -1244,6 +1254,10 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    .pre_handler = samsung_sucompat_faccessat2_pre_handler,
 +};
 +
++static struct kprobe samsung_sucompat_fchownat_kprobe = {
++    .pre_handler = samsung_sucompat_fchownat_pre_handler,
++};
++
 +static int samsung_sucompat_hook_init(void)
 +{
 +    int ret;
@@ -1263,6 +1277,8 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_statx]);
 +    samsung_sucompat_faccessat2_kprobe.addr =
 +        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_faccessat2]);
++    samsung_sucompat_fchownat_kprobe.addr =
++        (kprobe_opcode_t *)READ_ONCE(ksu_syscall_table[__NR_fchownat]);
 +
 +    ksu_sucompat_init();
 +
@@ -1290,6 +1306,12 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    if (ret)
 +        goto unregister_statx;
 +
++    ret = register_kprobe(&samsung_sucompat_fchownat_kprobe);
++    if (ret)
++        pr_warn("hook_manager: fchownat timing probe failed: %d\n", ret);
++    else
++        samsung_sucompat_fchownat_registered = true;
++
 +    samsung_sucompat_kprobes_registered = true;
 +    pr_info("hook_manager: Samsung sucompat kprobes registered\n");
 +    return 0;
@@ -1314,6 +1336,8 @@ index c11eb9d48e751af9502ee8482abbdb98b2b1f3be..59485bfe1168e584f977b516465d7b76
 +    if (!samsung_sucompat_kprobes_registered)
 +        return;
 +
++    if (samsung_sucompat_fchownat_registered)
++        unregister_kprobe(&samsung_sucompat_fchownat_kprobe);
 +    unregister_kprobe(&samsung_sucompat_faccessat2_kprobe);
 +    unregister_kprobe(&samsung_sucompat_statx_kprobe);
 +    unregister_kprobe(&samsung_sucompat_faccessat_kprobe);
