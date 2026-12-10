@@ -106,6 +106,8 @@ def main(project, work, config=None):
         if record(patch)['sha256'] != target['compat_sha256']:
             raise ValueError(f'Compatibility patch checksum mismatch: {name}')
         if not target['rebuild']:
+            if target.get('awaiting_build'):
+                continue
             if target['commit'] != previous[name]['upstream_commit']:
                 raise ValueError('A changed revision cannot reuse an old daemon')
             if target['compat_sha256'] != previous[name]['rebased_patch']['sha256']:
@@ -140,6 +142,8 @@ def main(project, work, config=None):
         path = project / ASSETS / family / 'catalog.json'
         catalog = json.loads(path.read_text())
         for profile in catalog['payloads']:
+            if profile['flavor'] not in inputs:
+                continue
             profile['kernelsu'].update(record(inputs[profile['flavor']][0]))
         write_json(path, catalog)
     # Forks may share version numbers. Match their declarations by backend id.
@@ -161,12 +165,16 @@ def main(project, work, config=None):
     helpers = json.loads((project / ASSETS / 'm3q/helper-variants.json').read_text())['variants']
     launch = project / JAVA / 'M3qLaunch.kt'
     for name, target in config['backends'].items():
+        if name not in inputs:
+            continue
         old = previous[name]
         replace(launch,
                 f'"{name}" -> Backend(id, {old["driver_version"]}, {old["uapi_version"]}, "{old["outputs"]["helper"]["sha256"]}")',
                 f'"{name}" -> Backend(id, {target["version"]}, {target["uapi"]}, "{helpers[name]["sha256"]}")')
     sync_release_labels(project, config['backends'])
     for name, target in config['backends'].items():
+        if name not in inputs:
+            continue
         daemon, patch, hashes, module_record = inputs[name]
         folder = project / 'backends' / name
         patch_name = f'samsung-compat-{target["version"]}.patch'

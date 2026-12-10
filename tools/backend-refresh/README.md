@@ -1,7 +1,7 @@
 # Weekly backend builds and releases
 
 [Weekly backend release](../../.github/workflows/backend-refresh.yml) checks the
-four official source branches every **Monday at 03:17 UTC**:
+five official source branches every **Monday at 03:17 UTC**:
 
 | Backend | Official source branch | Internal id |
 |---|---|---|
@@ -9,6 +9,7 @@ four official source branches every **Monday at 03:17 UTC**:
 | KernelSU-Next | `KernelSU-Next/KernelSU-Next`, `dev` | `kernelsu-next` |
 | BakaSU | `Baka-SU/BakaSU`, `main` | `resukisu` |
 | KowSU | `KOWX712/KernelSU`, `master` | `kowsu` |
+| SukiSU Nova | `SukiSU-Nova/SukiSU-Nova`, `main` | `sukisu` |
 
 A manual replacement release can skip one scheduled run. The workflow's
 `schedule_gate` records that UTC date with `--skip-date`; check that value for

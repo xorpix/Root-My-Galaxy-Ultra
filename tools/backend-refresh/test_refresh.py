@@ -277,6 +277,9 @@ class RefreshTests(unittest.TestCase):
         config = common.load_config()
         manifests = common.baseline(PROJECT)
         for name, target in config['backends'].items():
+            # This fixture measures upstream and patch changes. A backend that
+            # has not had its first native build is a separate, real rebuild.
+            target.pop('awaiting_build', None)
             target['compat_sha256'] = manifests[name]['rebased_patch']['sha256']
             if name in changed_patches:
                 target['compat_sha256'] = 'f' * 64
@@ -291,7 +294,11 @@ class RefreshTests(unittest.TestCase):
 
     def test_complete_current_provenance_matches_runtime(self):
         manifests = common.baseline(PROJECT)
+        pending = {name for name, target in common.load_config()['backends'].items()
+                   if target.get('awaiting_build')}
         for name, target in common.load_config()['backends'].items():
+            if name in pending:
+                continue
             daemon = (PROJECT / common.ASSETS / 'azhl' / name / 'ksud').read_bytes()
             module = stage.extract_driver(daemon, manifests[name]['outputs']['kernelsu.ko'])
             stage.verify_pair(daemon, module, target)

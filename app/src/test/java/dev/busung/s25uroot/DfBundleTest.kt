@@ -132,6 +132,7 @@ class DfBundleTest {
             "dirtyfrag-android16-6.12-kernelsu-next.ko",
             "dirtyfrag-android16-6.12-resukisu.ko",
             "dirtyfrag-android16-6.12-kowsu.ko",
+            "dirtyfrag-android16-6.12-sukisu.ko",
         ).forEach { name ->
             val bytes = File(folder, name).readBytes()
             val recorded = images.getJSONObject(name)
@@ -151,7 +152,7 @@ class DfBundleTest {
                 "df-disable-modules", "df-noro", "late-load")
             // KowSU's bridge deliberately blanks the manager override so its
             // daemon uses the compiled com.kowx712.supermanager default.
-            if (!name.endsWith("-kowsu.ko")) markers += "late-load --package-name"
+            if (!name.endsWith("-kowsu.ko") && !name.endsWith("-sukisu.ko")) markers += "late-load --package-name"
             markers.forEach { marker -> assertTrue("$name lost $marker", text.contains(marker)) }
         }
     }

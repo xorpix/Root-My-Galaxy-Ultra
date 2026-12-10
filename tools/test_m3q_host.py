@@ -66,7 +66,7 @@ class BundleTests(unittest.TestCase):
             self.assertIn(f'late-load --package-name {package}', text)
             self.assertIn('module_exit(dfroot_exit);', text)
             self.assertNotIn('/data/user_de/0/df.root/bootstrap', text)
-        self.assertEqual(5, len(provenance['images']))
+        self.assertEqual(6, len(provenance['images']))
         for name, expected in provenance['images'].items():
             data = (folder / name).read_bytes()
             self.assertEqual(expected, build_df_lkm.record(data), name)
@@ -76,6 +76,9 @@ class BundleTests(unittest.TestCase):
         kernelsu = (folder / prepare_df_backends.SOURCE).read_bytes()
         derived, _ = build_df_lkm.derive_kowsu(kernelsu)
         self.assertEqual(derived, (folder / prepare_df_backends.OUTPUT).read_bytes())
+        # SukiSU Nova uses the same blanked override. Its daemon then keeps
+        # the compiled com.sukisu.nova manager default.
+        self.assertEqual(derived, (folder / 'dirtyfrag-android16-6.12-sukisu.ko').read_bytes())
         # The 7a6513a module has no soft_reboot module parameter.
         self.assertNotIn('soft_reboot', source.decode('utf-8'))
 
