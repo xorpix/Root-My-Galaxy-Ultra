@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "sourceCommit": "4e0ab3b83c04fd9a8e9b9ef58d1cdc96df017492",
-  "sourceTree": "6546693fb9e29cbd78f27029aab9ab051a66a40d",
+  "sourceCommit": "96eaac16310f1b9c4b5efa8941b9b42537406cc8",
+  "sourceTree": "aa36d4df5ddf13c40200e86a01bf36851535af7b",
   "sourceParent": "5aa17dbd8a5c6377d3ad1462ae5d79672b0603ff",
   "sourceArchive": "source.tar.gz",
-  "sourceArchiveSha256": "07c9ae1480b70a081b7e7af4615b86ca613e9a37bac97e7ea810905ce97a5df3",
+  "sourceArchiveSha256": "9cb0af98abfe850ab0190f65788de7734cc94c1268815de2edf326c2dc95ce43",
   "module": {
     "path": "app/src/main/assets/susfs/susfs_guard_lkm.ko",
-    "bytes": 610704,
-    "sha256": "d86437ed17abbf9c0c8cf3989af75c8f961080e5304e339e818dc2b228393c47"
+    "bytes": 621160,
+    "sha256": "f69615df11842085fc684382ef7043e279ce3b71f103da821bd058f17e2a2809"
   },
   "validation": {
     "hardwareValidated": false,
@@ -19,10 +19,10 @@
     },
     "moduleStatusLockOrderFix": "docs/susfs-lock-fix-20261109/README.md",
     "btiProbeFix": "docs/susfs-bti-fix-20261110/README.md",
-    "nativeQualificationRun": "46033176780",
+    "nativeQualificationRun": "48434659368",
     "kernelImports": 140,
     "syscallWrappers": 27,
-    "deviceValidation": "Source 4e0ab3b adds recreated-path replacement, priority-uid refresh and optional SELinux context acceptance. The shipped module binary is still the previous build and does not contain those changes until the Android 16 / 6.12 DDK rebuild. Host lifecycle and priority tests passed; this module has no new phone or long-uptime validation.",
+    "deviceValidation": "Host regressions and ARM64 compilation qualify the maintenance changes. This module has no separate phone or long-uptime validation.",
     "redirectEntryFallback": "docs/susfs-redirect-fix-20261110/README.md",
     "acceptedHardwareCandidate": {
       "schema": 1,
@@ -52,7 +52,7 @@
         "No new unload/restoration, detector or long-uptime measurement was supplied."
       ]
     },
-    "maintenanceReview": "docs/susfs-maintenance-20261127/README.md"
+    "maintenanceReview": "docs/susfs-concealment-20261210/README.md"
   },
   "priorityControl": {
     "path": "app/src/main/jniLibs/arm64-v8a/librmgususfs_priority.so",

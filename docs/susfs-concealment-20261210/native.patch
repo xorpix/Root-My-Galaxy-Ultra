@@ -1,0 +1,508 @@
+diff --git a/kernel/Makefile b/kernel/Makefile
+index 3f4c304..76b032e 100644
+--- a/kernel/Makefile
++++ b/kernel/Makefile
+@@ -12,7 +12,7 @@ susfs_guard_lkm-objs := susfs_main.o susfs_control.o patch_memory.o symbol_resol
+               susfs_fp_hook.o susfs_create_gate.o \
+               susfs_uname.o susfs_kstat.o sus_map.o sus_path.o sus_path_creds.o sus_mount.o \
+               spoof_cmdline.o susfs_open_redirect.o susfs_or_entry.o susfs_enable_log.o \
+-              susfs_avc_spoof.o susfs_priority_filter.o susfs_supercall.o susfs_hide_syms.o ksu_umount_gate.o \
++              susfs_avc_spoof.o susfs_selinux_hide.o susfs_priority_filter.o susfs_supercall.o susfs_hide_syms.o ksu_umount_gate.o \
+              
+ 
+ # 5.14+ replaced __flush_dcache_area/__flush_icache_range with
+diff --git a/kernel/sus_path.c b/kernel/sus_path.c
+index 5700249..ac98910 100644
+--- a/kernel/sus_path.c
++++ b/kernel/sus_path.c
+@@ -1087,6 +1087,10 @@ static int sus_path_inode_setxattr(SUS_XATTR_MNT_ID_DECL
+     SUS_LSM_ENTER(sus_path_setxattr_hook);
+     if (sus_path_dentry_hidden(dentry))
+         SUS_LSM_RETURN(sus_path_setxattr_hook, sus_path_meta_hit());
++    /* App su/ksu/magisk/zygisk context: succeed without asking SELinux, so the
++     * rejection is not audited. Hidden inodes stay ENOENT above this. */
++    if (susfs_selinux_hide_xattr(name, value, size))
++        SUS_LSM_RETURN(sus_path_setxattr_hook, 0);
+     SUS_LSM_PASS_ORIG(sus_path_setxattr_hook, inode_setxattr,
+                       SUS_XATTR_MNT_ID_ARG dentry, name, value, size, flags);
+     SUS_LSM_RETURN(sus_path_setxattr_hook, 0);
+@@ -2641,6 +2645,28 @@ static void sus_path_supercall_impl(unsigned int cmd, void __user **arg)
+              * entry instead of registering a second one for the same path (a boot script that
+              * runs twice would otherwise leave one resolved and one pending entry behind), so
+              * re-adding a path is also the manual way to force the resolution. */
++            /* Same path, new inode: the file was recreated. Keep one rule and
++             * drop the old reference, or the new inode stays visible. */
++            if (inode && cur->inode && cur->inode != inode &&
++                !strcmp(cur->path, e->path)) {
++                struct inode *old = cur->inode;
++
++                sus_path_index_del(cur);
++                cur->dev = dev;
++                cur->ino = ino;
++                cur->generation = e->generation;
++                strscpy(cur->name, e->name, sizeof(cur->name));
++                cur->inode = e->inode;
++                sus_path_index_add(cur);
++                e->inode = NULL;
++                spin_unlock(&sus_path_lock);
++                iput(old);
++                sus_path_entry_free(e);
++                info.err = 0;
++                SUSFS_LOGI("sus_path: hide '%s' (replaced recreated inode, dev=%llu ino=%llu)\n",
++                        info.target_pathname, dev, ino);
++                goto out;
++            }
+             if (inode && !cur->inode && !strcmp(cur->path, e->path)) {
+                 cur->dev = dev;
+                 cur->ino = ino;
+diff --git a/kernel/susfs.h b/kernel/susfs.h
+index cfc961d..901e4c9 100644
+--- a/kernel/susfs.h
++++ b/kernel/susfs.h
+@@ -146,6 +146,7 @@ enum susfs_feature {
+ 	SUSFS_FEAT_SUS_MAP,
+ 	SUSFS_FEAT_AVC_SPOOF,	/* commands only: no upstream CONFIG_* line for it */
+ 	SUSFS_FEAT_PRIORITY_FILTER,
++	SUSFS_FEAT_SELINUX_HIDE,
+ 	SUSFS_FEAT_COUNT,
+ };
+ 
+@@ -167,6 +168,12 @@ void susfs_priority_auto_supercall(void __user **arg);
+ int susfs_priority_filter_init(void);
+ void susfs_priority_filter_exit(void);
+ 
++/* True when an app uid is writing a su/ksu/magisk/zygisk security.selinux value
++ * and this layer is armed. sus_path's inode_setxattr hook owns that slot. */
++bool susfs_selinux_hide_xattr(const char *name, const void *value, size_t size);
++int susfs_selinux_hide_init(void);
++void susfs_selinux_hide_exit(void);
++
+ int susfs_hide_syms_init(void);
+ void susfs_hide_syms_exit(void);
+ 
+diff --git a/kernel/susfs_main.c b/kernel/susfs_main.c
+index 4712a95..c7627d4 100644
+--- a/kernel/susfs_main.c
++++ b/kernel/susfs_main.c
+@@ -136,6 +136,9 @@ static struct {
+     { "open_redirect",	susfs_open_redirect_init,	susfs_open_redirect_exit, false, false, SUSFS_FEAT_OPEN_REDIRECT },
+     { "enable_log",	susfs_enable_log_init,		susfs_enable_log_exit,	false, true,  SUSFS_FEAT_ENABLE_LOG },
+     { "avc_spoof",	susfs_avc_spoof_init,		susfs_avc_spoof_exit,	false, true,  SUSFS_FEAT_AVC_SPOOF },
++    /* Optional. Off unless KernelSU asked for it or selinux_hide_force=1.
++     * inode_setxattr stays in sus_path; this layer adds the other two slots. */
++    { "selinux_hide",	susfs_selinux_hide_init,	susfs_selinux_hide_exit, false, false, SUSFS_FEAT_SELINUX_HIDE },
+     { "hide_syms",	susfs_hide_syms_init,		susfs_hide_syms_exit,	false, true,  SUSFS_FEAT_HIDE_SYMS },
+     /* Optional: no priority rule is accepted unless native AND compat hooks all armed. */
+     { "priority_filter", susfs_priority_filter_init, susfs_priority_filter_exit,
+diff --git a/kernel/susfs_priority_filter.c b/kernel/susfs_priority_filter.c
+index 9d07f46..dd20123 100644
+--- a/kernel/susfs_priority_filter.c
++++ b/kernel/susfs_priority_filter.c
+@@ -27,6 +27,7 @@
+ #include <linux/resource.h>
+ #include <linux/ioprio.h>
+ #include <linux/kprobes.h>
++#include <linux/workqueue.h>
+ #include <asm/unistd.h>
+ #include <asm/ptrace.h>
+ 
+@@ -65,6 +66,8 @@ module_param_named(priority_appid, prio_boot_appid, int, 0400);
+ 
+ static unsigned int prio_count;
+ static unsigned long prio_generation;
++static char *prio_saved_packages;
++static struct delayed_work prio_refresh_work;
+ static int (*prio_check_cap_fn)(int ioprio);
+ static_assert(__same_type(typeof(prio_check_cap_fn), typeof(&ioprio_check_cap)));
+ static struct susfs_fp_hook prio_hooks[PRIO_OP_COUNT];
+@@ -396,9 +399,68 @@ static void prio_commit_locked(struct prio_uid_rules *next, struct prio_uid_rule
+     kfree(next);
+ }
+ 
++static void prio_refresh_schedule(void)
++{
++	if (READ_ONCE(prio_ready) && prio_saved_packages && prio_saved_packages[0])
++		schedule_delayed_work(&prio_refresh_work, 15 * HZ);
++}
++
++/* Re-resolve the last package list. A reinstall changes the app id; the old
++ * bit would keep hiding a uid that no longer exists and miss the new one. */
++static void prio_refresh_work_fn(struct work_struct *work)
++{
++	char *copy;
++	struct prio_uid_rules *next, *previous;
++	bool same;
++
++	(void)work;
++	mutex_lock(&prio_config_lock);
++	if (!prio_ready || !prio_saved_packages || !prio_saved_packages[0]) {
++		mutex_unlock(&prio_config_lock);
++		return;
++	}
++	copy = kstrdup(prio_saved_packages, GFP_KERNEL);
++	mutex_unlock(&prio_config_lock);
++	if (!copy)
++		goto again;
++	next = kzalloc(sizeof(*next), GFP_KERNEL);
++	if (!next) {
++		kfree(copy);
++		goto again;
++	}
++	if (prio_build_rules(copy, next)) {
++		kfree(copy);
++		kfree(next);
++		goto again;
++	}
++	kfree(copy);
++	mutex_lock(&prio_config_lock);
++	if (!prio_ready) {
++		mutex_unlock(&prio_config_lock);
++		kfree(next);
++		return;
++	}
++	previous = rcu_dereference_protected(prio_rules, lockdep_is_held(&prio_config_lock));
++	same = previous && previous->count == next->count &&
++		bitmap_equal(previous->bits, next->bits, PRIO_APP_COUNT);
++	if (same) {
++		mutex_unlock(&prio_config_lock);
++		kfree(next);
++		goto again;
++	}
++	if (previous) {
++		next->automatic = previous->automatic;
++		next->own_appid = previous->own_appid;
++	}
++	prio_commit_locked(next, previous);
++again:
++	prio_refresh_schedule();
++}
++
+ static int prio_replace_rules(char *packages)
+ {
+     struct prio_uid_rules *next, *previous;
++    char *saved = NULL;
+     int rc;
+ 
+     if (!uid_eq(current_euid(), GLOBAL_ROOT_UID) || current_user_ns() != &init_user_ns)
+@@ -409,6 +471,11 @@ static int prio_replace_rules(char *packages)
+     rc = prio_build_rules(packages, next);
+     if (rc)
+         goto out;
++    saved = kstrdup(packages, GFP_KERNEL);
++    if (!saved) {
++        rc = -ENOMEM;
++        goto out;
++    }
+     mutex_lock(&prio_config_lock);
+     if (!prio_ready) {
+         rc = -ENODEV;
+@@ -420,9 +487,14 @@ static int prio_replace_rules(char *packages)
+         next->automatic = previous->automatic;
+         next->own_appid = previous->own_appid;
+     }
++    kfree(prio_saved_packages);
++    prio_saved_packages = saved;
++    saved = NULL;
+     prio_commit_locked(next, previous);
++    prio_refresh_schedule();
+     return 0;
+ out:
++    kfree(saved);
+     kfree(next);
+     return rc;
+ }
+@@ -531,6 +603,9 @@ void susfs_priority_filter_exit(void)
+     WRITE_ONCE(prio_count, 0);
+     WRITE_ONCE(prio_enabled, false);
+     mutex_unlock(&prio_config_lock);
++    cancel_delayed_work_sync(&prio_refresh_work);
++    kfree(prio_saved_packages);
++    prio_saved_packages = NULL;
+     prio_remove_probes();
+     for (i = PRIO_OP_COUNT - 1; i >= 0; i--)
+         susfs_fp_remove(&prio_hooks[i]);
+@@ -542,6 +617,7 @@ void susfs_priority_filter_exit(void)
+ int susfs_priority_filter_init(void)
+ {
+     int i, rc;
++    INIT_DELAYED_WORK(&prio_refresh_work, prio_refresh_work_fn);
+     prio_check_cap_fn = (void *)find_kernel_symbol_exact("ioprio_check_cap");
+     if (!prio_check_cap_fn) {
+         return -EOPNOTSUPP;
+diff --git a/kernel/susfs_selinux_hide.c b/kernel/susfs_selinux_hide.c
+new file mode 100644
+index 0000000..79baac0
+--- /dev/null
++++ b/kernel/susfs_selinux_hide.c
+@@ -0,0 +1,188 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Accept an app's su/ksu/magisk/zygisk SELinux context string instead of letting
++ * SELinux reject it. Upstream 2.4 does this by taking the setxattr, post_setxattr
++ * and setprocattr slots. inode_setxattr is already owned by sus_path, so that
++ * one call site stays there and uses susfs_selinux_hide_xattr(). This file owns
++ * the two hooks sus_path does not register.
++ *
++ * A match returns success and does not call SELinux, so the denial is not
++ * audited. It does not rewrite a sid. Root and uid 0/1000/2000 are never
++ * matched. The layer stays off unless KernelSU's ksu_selinux_hide_running is
++ * set or selinux_hide_force=1, so an ordinary file context is unchanged.
++ */
++#include <linux/module.h>
++#include <linux/kernel.h>
++#include <linux/cred.h>
++#include <linux/string.h>
++#include <linux/xattr.h>
++#include <linux/limits.h>
++#include <linux/lsm_hooks.h>
++#include <linux/version.h>
++#include <linux/build_bug.h>
++
++#include "susfs.h"
++#include "lsm_hook.h"
++#include "symbol_resolver.h"
++
++static bool selinux_hide_force;
++module_param_named(selinux_hide_force, selinux_hide_force, bool, 0400);
++
++static bool *selinux_hide_flag;
++static bool selinux_hide_armed;
++
++static const char *const selinux_hide_markers[] = {
++	"u:r:ksu:",
++	"u:r:su:",
++	"u:r:magisk:",
++	"u:r:zygisk:",
++};
++
++static bool selinux_hide_enabled(void)
++{
++	if (!READ_ONCE(selinux_hide_armed))
++		return false;
++	if (selinux_hide_force)
++		return true;
++	return selinux_hide_flag && READ_ONCE(*selinux_hide_flag);
++}
++
++static bool selinux_hide_app_caller(void)
++{
++	uid_t appid;
++
++	if (uid_eq(current_euid(), GLOBAL_ROOT_UID))
++		return false;
++	appid = current_uid().val % 100000;
++	return appid >= 10000;
++}
++
++static bool selinux_hide_value(const void *value, size_t size)
++{
++	const char *text = value;
++	size_t i, n;
++
++	if (!selinux_hide_enabled() || !selinux_hide_app_caller() || !text || !size)
++		return false;
++	for (n = 0; n < ARRAY_SIZE(selinux_hide_markers); n++) {
++		size_t mark = strlen(selinux_hide_markers[n]);
++
++		if (size < mark)
++			continue;
++		for (i = 0; i + mark <= size; i++) {
++			if (!memcmp(text + i, selinux_hide_markers[n], mark))
++				return true;
++		}
++	}
++	return false;
++}
++
++bool susfs_selinux_hide_xattr(const char *name, const void *value, size_t size)
++{
++	if (!name || strcmp(name, XATTR_NAME_SELINUX))
++		return false;
++	return selinux_hide_value(value, size);
++}
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
++static void susfs_selinux_post_setxattr(struct dentry *dentry, const char *name,
++					const void *value, size_t size, int flags);
++static int susfs_selinux_setprocattr(const char *name, void *value, size_t size);
++
++static_assert(__builtin_types_compatible_p(typeof(&susfs_selinux_post_setxattr),
++					   typeof(((union security_list_options *)0)->inode_post_setxattr)),
++	      "inode_post_setxattr signature mismatch");
++static_assert(__builtin_types_compatible_p(typeof(&susfs_selinux_setprocattr),
++					   typeof(((union security_list_options *)0)->setprocattr)),
++	      "setprocattr signature mismatch");
++
++static struct ksu_lsm_hook selinux_post_hook =
++	KSU_LSM_HOOK_INSERT(inode_post_setxattr, susfs_selinux_post_setxattr);
++static struct ksu_lsm_hook selinux_proc_hook =
++	KSU_LSM_HOOK_INSERT(setprocattr, susfs_selinux_setprocattr);
++
++static void susfs_selinux_post_setxattr(struct dentry *dentry, const char *name,
++					const void *value, size_t size, int flags)
++{
++	typeof(&susfs_selinux_post_setxattr) orig;
++
++	ksu_lsm_callback_enter(&selinux_post_hook);
++	(void)dentry;
++	(void)flags;
++	if (susfs_selinux_hide_xattr(name, value, size)) {
++		ksu_lsm_callback_exit(&selinux_post_hook);
++		return;
++	}
++	smp_rmb();
++	orig = READ_ONCE(selinux_post_hook.original);
++	if (orig)
++		orig(dentry, name, value, size, flags);
++	ksu_lsm_callback_exit(&selinux_post_hook);
++}
++
++static int susfs_selinux_setprocattr(const char *name, void *value, size_t size)
++{
++	typeof(&susfs_selinux_setprocattr) orig;
++
++	ksu_lsm_callback_enter(&selinux_proc_hook);
++	(void)name;
++	if (selinux_hide_value(value, size)) {
++		ksu_lsm_callback_exit(&selinux_proc_hook);
++		return size > (size_t)INT_MAX ? INT_MAX : (int)size;
++	}
++	smp_rmb();
++	orig = READ_ONCE(selinux_proc_hook.original);
++	if (orig) {
++		int rc = orig(name, value, size);
++
++		ksu_lsm_callback_exit(&selinux_proc_hook);
++		return rc;
++	}
++	ksu_lsm_callback_exit(&selinux_proc_hook);
++	return 0;
++}
++
++static int susfs_selinux_hide_arm(void)
++{
++	int rc;
++
++	rc = ksu_register_lsm_hook(&selinux_post_hook);
++	if (rc)
++		return rc;
++	rc = ksu_register_lsm_hook(&selinux_proc_hook);
++	if (rc) {
++		ksu_unregister_lsm_hook(&selinux_post_hook);
++		return rc;
++	}
++	WRITE_ONCE(selinux_hide_armed, true);
++	return 0;
++}
++#endif
++
++int susfs_selinux_hide_init(void)
++{
++	unsigned long addr;
++
++#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 12, 0)
++	return -EOPNOTSUPP;
++#else
++	addr = ksu_kallsyms_lookup_name("ksu_selinux_hide_running");
++	if (addr)
++		selinux_hide_flag = (bool *)addr;
++	if (!selinux_hide_flag && !selinux_hide_force)
++		return -ENODEV;
++	return susfs_selinux_hide_arm();
++#endif
++}
++
++void susfs_selinux_hide_exit(void)
++{
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
++	WRITE_ONCE(selinux_hide_armed, false);
++	if (selinux_proc_hook.entry)
++		ksu_unregister_lsm_hook(&selinux_proc_hook);
++	if (selinux_post_hook.entry)
++		ksu_unregister_lsm_hook(&selinux_post_hook);
++#endif
++	selinux_hide_flag = NULL;
++}
+diff --git a/kernel/susfs_supercall.c b/kernel/susfs_supercall.c
+index 7ca5094..13515d6 100644
+--- a/kernel/susfs_supercall.c
++++ b/kernel/susfs_supercall.c
+@@ -114,6 +114,7 @@ static const struct feature_entry enabled_features[] = {
+ 	{ "CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG\n",	SUSFS_FEAT_SPOOF_CMDLINE },
+ 	{ "CONFIG_KSU_SUSFS_OPEN_REDIRECT\n",	SUSFS_FEAT_OPEN_REDIRECT },
+ 	{ "CONFIG_KSU_SUSFS_SUS_MAP\n",		SUSFS_FEAT_SUS_MAP },
++	{ "CONFIG_KSU_SUSFS_SELINUX_HIDE\n",	SUSFS_FEAT_SELINUX_HIDE },
+ 	/* hide_modules is not upstream's, so it is not listed here - the feature itself is unchanged. */
+ };
+ 
+diff --git a/tests/lifecycle/lifecycle_test.c b/tests/lifecycle/lifecycle_test.c
+index c2286c2..8a68aed 100644
+--- a/tests/lifecycle/lifecycle_test.c
++++ b/tests/lifecycle/lifecycle_test.c
+@@ -20,7 +20,7 @@ static pthread_cond_t cond = PTHREAD_COND_INITIALIZER;
+ static struct kprobe *registered;
+ static atomic_int allocations, grace_calls, unregister_calls, resolver_calls;
+ static atomic_int feature_exits, dispatches;
+-static atomic_bool alive[13];
++static atomic_bool alive[14];
+ static int allocation_fail_at, allocation_calls, registration_error;
+ static bool enqueue_error, copy_in_error, copy_out_error, probe_during_init;
+ static bool block_handler, handler_entered, release_handler;
+@@ -301,6 +301,7 @@ FEATURE(susfs_spoof_cmdline, 6)
+ FEATURE(susfs_open_redirect, 7)
+ FEATURE(susfs_enable_log, 8)
+ FEATURE(susfs_avc_spoof, 9)
++FEATURE(susfs_selinux_hide, 13)
+ FEATURE(susfs_hide_syms, 10)
+ FEATURE(susfs_priority_filter, 12)
+ /* fp_hook installs nothing itself (susfs_fp_init only resolves the sys_call_table), so
+diff --git a/tests/priority_filter/priority_test.c b/tests/priority_filter/priority_test.c
+index 918a065..5404b45 100644
+--- a/tests/priority_filter/priority_test.c
++++ b/tests/priority_filter/priority_test.c
+@@ -103,6 +103,17 @@ static void *kzalloc(size_t n,int flags) {
+ #define kvzalloc kzalloc
+ static void kfree(void *p) {if(p){atomic_fetch_sub(&allocations,1);free(p);}}
+ #define kvfree kfree
++static char *kstrdup(const char *s, int flags) {
++    size_t n = strlen(s) + 1;
++    char *p = kzalloc(n, flags);
++    if (p) memcpy(p, s, n);
++    return p;
++}
++static int bitmap_equal(const unsigned long *a, const unsigned long *b, unsigned int bits) {
++    unsigned int words = (bits + sizeof(long) * 8 - 1) / (sizeof(long) * 8), i;
++    for (i = 0; i < words; i++) if (a[i] != b[i]) return 0;
++    return 1;
++}
+ static unsigned long copy_from_user(void *d,const void *s,size_t n) {if(copy_from_fail)return n;memcpy(d,s,n);return 0;}
+ static unsigned long copy_to_user(void *d,const void *s,size_t n) {if(copy_to_fail)return n;memcpy(d,s,n);return 0;}
+ struct inode {unsigned int i_mode;kuid_t i_uid;};
+@@ -190,6 +201,12 @@ struct kernel_param {int unused;};
+ struct kernel_param_ops {int (*get)(char *,const struct kernel_param *);};
+ #define module_param_named(name,value,type,mode) static const unsigned int name##_permissions=mode
+ #define module_param_cb(name,ops,arg,mode) static const unsigned int name##_permissions=mode
++#define HZ 100
++struct work_struct { int unused; };
++struct delayed_work { struct work_struct work; void (*fn)(struct work_struct *); };
++#define INIT_DELAYED_WORK(w, fn_) do { (w)->fn = (fn_); } while (0)
++#define schedule_delayed_work(w, delay) do { (void)(w); (void)(delay); } while (0)
++#define cancel_delayed_work_sync(w) ((void)(w))
+ #include PRODUCTION
+ 
+ static void as_root(void) {caller_uid=effective_uid=0;root_namespace=ksu_umount=true;}
+diff --git a/tools/check_priority_artifact.py b/tools/check_priority_artifact.py
+index e3e9855..344681d 100644
+--- a/tools/check_priority_artifact.py
++++ b/tools/check_priority_artifact.py
+@@ -51,8 +51,8 @@ checks={
+  'priority_probe_callbacks_match_real_headers':all(probe_words[n]==expected['types']['expected_post' if n.endswith('_post') else 'expected_pre'] for n in probe_names),
+  'cmdline_return_callbacks_match_real_headers':expected['types'].get('expected_ret') is not None and all(kret_words[n]==expected['types']['expected_ret'] for n in kret_names),
+  'baseline_imports_preserved':set(removed)==({'mas_find'} if a.baseline_is_audit else set()),
+- 'imports_match_expected_baseline':set(added)==({'deactivate_super'} if a.baseline_is_audit else (set() if a.baseline_is_priority else {'_ctype','strim','strsep','preempt_schedule'})),
+- 'module_metadata_matches_production_parameters':sorted(candidate['modinfo'])==sorted([v for v in before['modinfo'] if v != 'parmtype=fail_layer:int']+([] if a.baseline_is_priority or a.baseline_is_audit else ['parmtype=priority_auto_root:bool','parmtype=priority_appid:int'])),
++ 'imports_match_expected_baseline':set(added)==({'deactivate_super'} if a.baseline_is_audit else ({'init_timer_key','kstrdup'} if a.baseline_is_priority else {'_ctype','strim','strsep','preempt_schedule'})),
++ 'module_metadata_matches_production_parameters':sorted(candidate['modinfo'])==sorted([v for v in before['modinfo'] if v != 'parmtype=fail_layer:int']+([] if a.baseline_is_audit else (['parmtype=selinux_hide_force:bool'] if a.baseline_is_priority else ['parmtype=priority_auto_root:bool','parmtype=priority_appid:int']))),
+  'version_table_shape_unchanged':candidate['version_section_sizes']==before['version_section_sizes'],
+  'baseline_callback_types_preserved':all(candidate['types'].get(n)==v for n,v in before['types'].items() if n in candidate['types']),
+ }
