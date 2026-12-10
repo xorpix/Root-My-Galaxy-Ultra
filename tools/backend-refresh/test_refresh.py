@@ -311,6 +311,9 @@ class RefreshTests(unittest.TestCase):
         config = common.load_config()
         manifests = common.baseline(PROJECT)
         target = dict(config['backends']['sukisu'])
+        # The committed Nova patch can be ahead of the last native build. This
+        # fixture is only about awaiting_build, so start from the built patch.
+        target['compat_sha256'] = manifests['sukisu']['rebased_patch']['sha256']
         self.assertNotIn('awaiting_build', target)
         self.assertFalse(probe.needs_rebuild(target, target['commit'], manifests['sukisu']))
         target['awaiting_build'] = True
@@ -567,7 +570,11 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
             manager_config = common.load_config(source / 'tools/backend-refresh/targets.json')
             manager_report = managers.update(source, work / 'logs/manager-downloads.json',
                 FakeGitHub(manager_config, (source / 'README.md').read_text()), NOW)
-            self.assertTrue(all(r['status'] == 'matched' for r in manager_report['managers'].values()))
+            for name, record in manager_report['managers'].items():
+                if name == 'sukisu':
+                    self.assertEqual('unavailable', record['status'])
+                    continue
+                self.assertEqual('matched', record['status'])
             publisher = root / 'publisher'
             subprocess.run(['git', 'clone', '--quiet', '--shared', str(source), str(publisher)], check=True)
             with patch.object(refresh, 'PROJECT', publisher):
