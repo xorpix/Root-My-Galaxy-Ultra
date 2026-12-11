@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "created_utc": "2026-12-10",
-  "app_version": "1.4.16",
-  "app_base_commit": "ba64003b6a2552c4b552ed49eb351cd26e9831bc",
+  "created_utc": "2026-12-11",
+  "app_version": "1.4.17",
+  "app_base_commit": "bee96781ef0fe8e4ae12f0bdac65197dba394d44",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
-  "upstream_commit": "b810f4c6e78bbde8fba7a5f5d2d9c609634092ab",
+  "upstream_commit": "24333d04015b1ff00cfca94da4d2273d35cb6490",
   "previous_upstream_commit": "b810f4c6e78bbde8fba7a5f5d2d9c609634092ab",
-  "upstream_commit_count": 3760,
-  "driver_version": 33760,
-  "uapi_version": 6,
-  "daemon_version": "3.4.2-405-gb810f4c6",
+  "upstream_commit_count": 3762,
+  "driver_version": 33762,
+  "uapi_version": 7,
+  "daemon_version": "3.4.2-407-g24333d04",
   "source_provenance": "Existing complete Samsung compatibility patch rebased onto the pinned UAPI 5 upstream; late-load Rust hunks carried forward with current ScriptWait API.",
   "companion_patch": {
     "repository": "https://github.com/rushiranpise/Root-My-Galaxy-Payloads",
@@ -35,22 +35,22 @@
   },
   "outputs": {
     "ksud": {
-      "size": 4388208,
-      "sha256": "9e0697b1c313e23ea1e33ada0276a92888a386b961238ed70fa2ed66bd289baf"
+      "size": 4392144,
+      "sha256": "03d0a4332f50258e5d6b052e6ae7c20cd10dbecbc0b8cc3aaea7a9b539ffb4a9"
     },
     "kernelsu.ko": {
-      "size": 571720,
-      "sha256": "1b29bbf5e88aaf15cacd0d8eb9cae5a295363890049e3a7617b2bb50aeb4e575"
+      "size": 584576,
+      "sha256": "c99412d945b395eb0163fd3d9a60ec1931f0ac05767711c39f0bb49bff92b88c"
     },
     "helper": {
       "size": 24232,
-      "sha256": "67bfd0e64bb06f18187aa67e45b2e5f94ca5eafeb34019becd6a2f751925100e"
+      "sha256": "8495d5d3013d996f52b9a80a35f9d68caf5ee8e2705c44e077d6a3b8daa953fd"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-33760.patch",
+    "path": "samsung-compat-33762.patch",
     "size": 77739,
-    "sha256": "9f04b19d38911e07207611f023e3f1e24926abdf30226110e37eaa1e89529ba9"
+    "sha256": "abb79bd22c5998677675a64784004acc665a23d7f04ac9e218524aa89ef459f3"
   },
   "validation": {
     "kernel_build": "passed",
@@ -60,9 +60,9 @@
     "device_test": "not run",
     "android_unit_tests": "passed (GitHub Actions)"
   },
-  "manager_required_uapi": 6,
+  "manager_required_uapi": 7,
   "patched_source_sha256": {
-    "kernel/Kbuild": "8d8c92d357643a17cd4ed071cae3e756ac5aab7eef62a443ade50a0a137f7c84",
+    "kernel/Kbuild": "40f152c202ac352ab07eaded00ed31f9e52b31befd58c334a129d23038258b78",
     "kernel/Kconfig": "021d5bd90475e2023257f72fffe72ff8cca40994e4e516d6b4f42781d4b0d272",
     "kernel/compat/samsung_defex.c": "d7615f3db9af2d5ba3d5e4580db6732a71a72ee9d29081da62dfdf73f860a148",
     "kernel/compat/samsung_defex.h": "f50410ca28b421ba61f4bf10aca611f50b2ea150b8d0c508fbeb119194f0e387",

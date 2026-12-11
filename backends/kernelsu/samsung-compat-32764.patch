@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee27962b57 100644
+index 67075a047eb7af0ba8433b2a0460720828b38ee7..60d4189d2d97179d97c3c60e403b5e618b3f94c4 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -1,5 +1,8 @@
@@ -11,7 +11,7 @@ index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee
  kernelsu-objs += feature/kernel_umount.o
  kernelsu-objs += feature/module_blacklist.o
  kernelsu-objs += feature/sulog.o
-@@ -71,9 +74,22 @@ endif
+@@ -72,9 +75,22 @@ endif
  ifeq ($(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER),y)
  ccflags-y += -DCONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=1
  endif
@@ -34,7 +34,7 @@ index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee
  ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
  
  ifneq ($(KBUILD_EXTMOD),)
-@@ -90,7 +106,7 @@ KSU_KERNEL_DIR := $(src)
+@@ -91,7 +107,7 @@ KSU_KERNEL_DIR := $(src)
  endif
  endif
  
@@ -43,7 +43,7 @@ index 19fa29895aa7819c97dc6f684fdd6be68f9d3284..3029f0c74133b42146903f11d07661ee
  
  # preinit runner: a static nolibc binary embedded into kernelsu, see preinit/.
  # It is built against the installed UAPI headers of the target kernel
-@@ -171,7 +187,9 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
+@@ -172,7 +188,9 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
  else
  # If there is no .git directory, use default version
  $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")

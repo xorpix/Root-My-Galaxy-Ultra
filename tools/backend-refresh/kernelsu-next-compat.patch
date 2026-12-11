@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index eef9f70a3d32d24c826eab3492f678a23b212233..5cdc086ccfcd290f09952d551e5cfc6c9757188e 100644
+index 17febd069ae43123347082fd515b16822c9da59f..26459e22d6ce14d796691007f1205a959df0d55f 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -1,5 +1,8 @@
@@ -11,7 +11,7 @@ index eef9f70a3d32d24c826eab3492f678a23b212233..5cdc086ccfcd290f09952d551e5cfc6c
  kernelsu-objs += feature/kernel_umount.o
  kernelsu-objs += feature/module_blacklist.o
  kernelsu-objs += feature/sulog.o
-@@ -72,9 +75,22 @@ endif
+@@ -73,9 +76,22 @@ endif
  ifeq ($(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER),y)
  ccflags-y += -DCONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=1
  endif
@@ -34,7 +34,7 @@ index eef9f70a3d32d24c826eab3492f678a23b212233..5cdc086ccfcd290f09952d551e5cfc6c
  ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
  
  ifneq ($(KBUILD_EXTMOD),)
-@@ -90,7 +106,7 @@ else
+@@ -91,7 +107,7 @@ else
  KSU_KERNEL_DIR := $(src)
  endif
  

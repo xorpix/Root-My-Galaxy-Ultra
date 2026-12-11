@@ -149,17 +149,16 @@ The current source bundles these driver/daemon pairs:
 
 | Backend | Driver / UAPI | Manager sources |
 |---|---|---|
-| KernelSU | `32762 / 6` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/48306402039/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/48306402039) |
-| KernelSU-Next | `33760 / 6` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/47655699097/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/47655699097) |
+| KernelSU | `32764 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/48707449998/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/48707449998) |
+| KernelSU-Next | `33762 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/48713808557/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/48713808557) |
 | BakaSU | `35307 / 6` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/48304846502/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/48304846502) |
-| KowSU | `32783 / 6` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/47329034161/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/47329034161) |
-| SukiSU Nova | `35157 / 6` | [Official Manager CI release on Codeberg](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
+| KowSU | `32794 / 6` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/47329034161/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/47329034161) |
+| SukiSU Nova | `35175 / 6` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35175-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,
 choose the APK ending in `-arm64-v8a-release.apk` from the archive.
-For SukiSU Nova, choose the arm64 APK on the official Manager CI release page.
-Manager build 35157 was verified for RMGU 1.4.16. The release page stays the same
-as upstream replaces its APKs, so the available manager build can change.
+SukiSU Nova's link is the arm64 APK itself, from its Codeberg release.
+These official upstream development builds are verified against each backend's UAPI.
 A manager build number can differ from the bundled driver version.
 The weekly backend build prefers managers from its selected source revisions;
 otherwise it verifies a current UAPI-compatible official manager or retains

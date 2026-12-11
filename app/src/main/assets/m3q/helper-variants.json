@@ -3,67 +3,67 @@
   "variants": {
     "kernelsu": {
       "library": "libm3qroot_kernelsu.so",
-      "driverVersion": 32762,
-      "uapiVersion": 6,
+      "driverVersion": 32764,
+      "uapiVersion": 7,
       "size": 24232,
-      "sha256": "a6e87680bd53344f0c6a029a3a36a467cec55b87f2cfe4752e7810cf953167d3",
+      "sha256": "27ac3dd72b50ca723dad065f7b50dd2f7aec70d432ea8d078f04c99eaaf3791d",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "528fff49"
+          "after": "528fff89"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "528fff42"
+          "after": "528fff82"
         },
         {
           "virtual_address": "0x6ca0",
           "file_offset": 11424,
           "before": "710010df",
-          "after": "710018df"
+          "after": "71001cdf"
         },
         {
           "virtual_address": "0x6cd0",
           "file_offset": 11472,
           "before": "52800084",
-          "after": "528000c4"
+          "after": "528000e4"
         }
       ]
     },
     "kernelsu-next": {
       "library": "libm3qroot_kernelsu_next.so",
-      "driverVersion": 33760,
-      "uapiVersion": 6,
+      "driverVersion": 33762,
+      "uapiVersion": 7,
       "size": 24232,
-      "sha256": "67bfd0e64bb06f18187aa67e45b2e5f94ca5eafeb34019becd6a2f751925100e",
+      "sha256": "8495d5d3013d996f52b9a80a35f9d68caf5ee8e2705c44e077d6a3b8daa953fd",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52907c09"
+          "after": "52907c49"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52907c02"
+          "after": "52907c42"
         },
         {
           "virtual_address": "0x6ca0",
           "file_offset": 11424,
           "before": "710010df",
-          "after": "710018df"
+          "after": "71001cdf"
         },
         {
           "virtual_address": "0x6cd0",
           "file_offset": 11472,
           "before": "52800084",
-          "after": "528000c4"
+          "after": "528000e4"
         },
         {
           "virtual_address": "0x7234",
@@ -114,22 +114,22 @@
     },
     "kowsu": {
       "library": "libm3qroot_kowsu.so",
-      "driverVersion": 32783,
+      "driverVersion": 32794,
       "uapiVersion": 6,
       "size": 24232,
-      "sha256": "f5fb418c64010fb7b01b8ce27c2218a7e361e321eef2b9450b071ab25e5282f4",
+      "sha256": "3c85eb9683c6c576be453c0d2200436aa11ec48c9dc19ead8770cde5ad519cb2",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "529001e9"
+          "after": "52900349"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "529001e2"
+          "after": "52900342"
         },
         {
           "virtual_address": "0x6ca0",
@@ -153,22 +153,22 @@
     },
     "sukisu": {
       "library": "libm3qroot_sukisu.so",
-      "driverVersion": 35157,
+      "driverVersion": 35175,
       "uapiVersion": 6,
       "size": 24232,
-      "sha256": "5801eb050955d77ecab2fd65c9ebb412496c1e8147d3a8156e703d3316e93cc1",
+      "sha256": "72ce29a7499638dbe27bd85a4038169040b25277e3f150cba623b09d3ce3817c",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52912aa9"
+          "after": "52912ce9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52912aa2"
+          "after": "52912ce2"
         },
         {
           "virtual_address": "0x6ca0",

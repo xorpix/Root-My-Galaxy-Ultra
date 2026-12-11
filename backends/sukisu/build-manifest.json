@@ -1,34 +1,34 @@
 {
-  "driver_version": 35157,
+  "driver_version": 35175,
   "uapi_version": 6,
-  "upstream_commit": "e85c7863c22bdbb3f55b31995706c1c328f53e23",
+  "upstream_commit": "d481f4d0965a418fbe5bb7d9986306d6f5d3735a",
   "rebased_patch": {
-    "path": "samsung-compat-35157.patch",
+    "path": "samsung-compat-35175.patch",
     "size": 74828,
     "sha256": "53b9b3e58aa101791eb36b1aabd523060ee730118d0424d9f8c8c3c9c4c65a49"
   },
   "outputs": {
     "ksud": {
       "size": 6628808,
-      "sha256": "c919ae8789b1e9e56ca9d906f8e558642af5eeb560cf90399dba2d16338599e8"
+      "sha256": "423398607bbb61ec9e02c88586b4e461a4ed1db65250aad650f096375af40ac6"
     },
     "kernelsu.ko": {
       "size": 620088,
-      "sha256": "55366ef036d6ce86f2bcb8b9c86f9b982e982a725a7e4d373166906bfd3a4b61"
+      "sha256": "0a19eb87a346466650ea863f2aa2243d88b4a6e933fc554af158593ee5929d0d"
     },
     "helper": {
       "size": 24232,
-      "sha256": "5801eb050955d77ecab2fd65c9ebb412496c1e8147d3a8156e703d3316e93cc1"
+      "sha256": "72ce29a7499638dbe27bd85a4038169040b25277e3f150cba623b09d3ce3817c"
     }
   },
   "toolchains": {
     "daemon_rust": "1.98.1"
   },
-  "created_utc": "2026-12-10",
-  "app_base_commit": "708fb6c08dd00e7ef4d1866c1e6f3c4ceb12bb4d",
+  "created_utc": "2026-12-11",
+  "app_base_commit": "bee96781ef0fe8e4ae12f0bdac65197dba394d44",
   "upstream_repository": "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU",
-  "previous_upstream_commit": "1439545f12bffe0263690ba862139b70ee5f20cf",
-  "upstream_commit_count": 4161,
+  "previous_upstream_commit": "e85c7863c22bdbb3f55b31995706c1c328f53e23",
+  "upstream_commit_count": 4179,
   "manager_required_uapi": 6,
   "daemon_version": "manager-ci",
   "validation": {
@@ -59,5 +59,5 @@
     "userspace/ksud/src/soft_reboot.rs": "7550112226eb681723272611d635789a47842007f068323059894e9a9c77c309",
     "userspace/ksud/src/utils.rs": "22bc085e31cce92a6ea2b1c42ee08c17eaed16402afff227ef70717dc3b4f37a"
   },
-  "app_version": "1.4.16"
+  "app_version": "1.4.17"
 }

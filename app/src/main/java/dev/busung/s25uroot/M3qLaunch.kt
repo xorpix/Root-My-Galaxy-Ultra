@@ -22,11 +22,11 @@ internal object M3qLaunch {
     }
 
     fun backend(id: String): Backend = when (id) {
-        "kernelsu" -> Backend(id, 32762, 6, "a6e87680bd53344f0c6a029a3a36a467cec55b87f2cfe4752e7810cf953167d3")
-        "kernelsu-next" -> Backend(id, 33760, 6, "67bfd0e64bb06f18187aa67e45b2e5f94ca5eafeb34019becd6a2f751925100e")
+        "kernelsu" -> Backend(id, 32764, 7, "27ac3dd72b50ca723dad065f7b50dd2f7aec70d432ea8d078f04c99eaaf3791d")
+        "kernelsu-next" -> Backend(id, 33762, 7, "8495d5d3013d996f52b9a80a35f9d68caf5ee8e2705c44e077d6a3b8daa953fd")
         "resukisu" -> Backend(id, 35307, 6, "4d5ee4ad4a07a90ee85780a494d6cab7c358ddfb4c766dcb441e2018162075dd")
-        "kowsu" -> Backend(id, 32783, 6, "f5fb418c64010fb7b01b8ce27c2218a7e361e321eef2b9450b071ab25e5282f4")
-        "sukisu" -> Backend(id, 35157, 6, "5801eb050955d77ecab2fd65c9ebb412496c1e8147d3a8156e703d3316e93cc1")
+        "kowsu" -> Backend(id, 32794, 6, "3c85eb9683c6c576be453c0d2200436aa11ec48c9dc19ead8770cde5ad519cb2")
+        "sukisu" -> Backend(id, 35175, 6, "72ce29a7499638dbe27bd85a4038169040b25277e3f150cba623b09d3ce3817c")
         else -> error("Unknown M3Q backend: $id")
     }
 
