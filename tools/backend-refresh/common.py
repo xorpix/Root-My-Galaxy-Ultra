@@ -63,6 +63,17 @@ def git_url(target):
     return 'https://github.com/' + target['repository'] + '.git'
 
 
+def git_stall_args(url):
+    """Drop a non-GitHub transfer that stays under 1 KiB/s for a minute.
+
+    GitHub clones fail on their own. Nova's host can accept the TCP connection
+    and then send nothing, and a hung ``git clone`` never reaches the retry.
+    """
+    if str(url).startswith('https://github.com/'):
+        return []
+    return ['-c', 'http.lowSpeedLimit=1024', '-c', 'http.lowSpeedTime=60']
+
+
 def web_url(target):
     override = target.get('source_git') or ''
     if override.endswith('.git'):

@@ -8,7 +8,7 @@ import re
 import subprocess
 import time
 
-from common import PROJECT, baseline, capture, git_url, load_config, write_json
+from common import PROJECT, baseline, capture, git_stall_args, git_url, load_config, write_json
 
 
 def remote_head(url, ref):
@@ -17,7 +17,7 @@ def remote_head(url, ref):
     last = None
     for attempt in range(attempts):
         try:
-            return capture(['git', 'ls-remote', '--exit-code', url, ref])
+            return capture(['git', *git_stall_args(url), 'ls-remote', '--exit-code', url, ref])
         except subprocess.CalledProcessError as error:
             last = error
             if attempt + 1 < attempts:

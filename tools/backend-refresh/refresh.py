@@ -13,7 +13,7 @@ import sys
 import time
 import urllib.request
 
-from common import BACKEND_LABELS, HERE, PROJECT, app_version, baseline, capture, commit_url, git_url, load_config, next_version, reviewed_uapi, write_json
+from common import BACKEND_LABELS, HERE, PROJECT, app_version, baseline, capture, commit_url, git_stall_args, git_url, load_config, next_version, reviewed_uapi, write_json
 from probe import needs_rebuild, probe
 import patching
 
@@ -263,9 +263,11 @@ def discover(project, work, snapshot):
             raise ValueError('Use a new work directory for source clones')
         url = git_url(target)
         attempts = 1 if url.startswith('https://github.com/') else 3
+        stall = git_stall_args(url)
         for attempt in range(attempts):
+            print(f'{name}: clone attempt {attempt + 1}/{attempts}', flush=True)
             try:
-                run(['git', 'clone', url, repo], logs / f'{name}-clone.log')
+                run(['git', *stall, 'clone', url, repo], logs / f'{name}-clone.log')
                 break
             except RuntimeError:
                 if repo.exists():
@@ -273,6 +275,9 @@ def discover(project, work, snapshot):
                 if attempt + 1 == attempts:
                     raise
                 time.sleep(5)
+        if stall:
+            run(['git', 'config', 'http.lowSpeedLimit', '1024'], logs / f'{name}-stall.log', repo)
+            run(['git', 'config', 'http.lowSpeedTime', '60'], logs / f'{name}-stall.log', repo)
         fetch_snapshot_commit(repo, sha, logs / f'{name}-snapshot-fetch.log')
         run(['git', 'checkout', '--detach', sha], logs / f'{name}-checkout.log', repo)
         verify_history(repo, name, target['commit'], sha, logs)
