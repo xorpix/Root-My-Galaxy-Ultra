@@ -667,6 +667,7 @@
     <string name="readiness_kernelsu">KernelSU</string>
     <string name="readiness_shizuku">Shizuku</string>
     <string name="readiness_manager_row">Gestionnaire %1$s</string>
+    <string name="readiness_manager_checking">Vérification…</string>
     <string name="readiness_installed">Installé</string>
     <string name="readiness_not_installed">Pas installé</string>
     <string name="readiness_ksu_active">Actif</string>
@@ -700,6 +701,9 @@
     <string name="settings_versions">Versions actives</string>
     <string name="settings_versions_summary">Installé sur cet appareil</string>
     <string name="settings_versions_summary_mismatch">Versions différentes</string>
+    <string name="settings_versions_active_backend">Ce démarrage utilise %1$s</string>
+    <string name="settings_manager_release_channel">Canal de publication du gestionnaire</string>
+    <string name="settings_manager_release_channel_summary">Ouvrir la page officielle des versions</string>
     <string name="settings_versions_manager">Gestionnaire</string>
     <string name="settings_versions_kernel">KernelSU</string>
     <string name="settings_versions_absent">Non installé</string>

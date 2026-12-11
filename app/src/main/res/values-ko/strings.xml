@@ -663,6 +663,7 @@
     <string name="readiness_kernelsu">KernelSU</string>
     <string name="readiness_shizuku">Shizuku</string>
     <string name="readiness_manager_row">%1$s 매니저</string>
+    <string name="readiness_manager_checking">확인 중…</string>
     <string name="readiness_installed">설치</string>
     <string name="readiness_not_installed">설치되지 않은</string>
     <string name="readiness_ksu_active">액티브</string>
@@ -696,6 +697,9 @@
     <string name="settings_versions">실행 중인 버전</string>
     <string name="settings_versions_summary">이 장치에 설치</string>
     <string name="settings_versions_summary_mismatch">버전 불일치</string>
+    <string name="settings_versions_active_backend">현재 부팅에서 %1$s 실행 중</string>
+    <string name="settings_manager_release_channel">매니저 릴리스 채널</string>
+    <string name="settings_manager_release_channel_summary">공식 릴리스 페이지 열기</string>
     <string name="settings_versions_manager">매니저</string>
     <string name="settings_versions_kernel">KernelSU</string>
     <string name="settings_versions_absent">설치되지 않음</string>

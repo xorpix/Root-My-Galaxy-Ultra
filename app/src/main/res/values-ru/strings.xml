@@ -669,6 +669,7 @@
     <string name="readiness_kernelsu">KernelSU</string>
     <string name="readiness_shizuku">Shizuku</string>
     <string name="readiness_manager_row">Менеджер %1$s</string>
+    <string name="readiness_manager_checking">Проверка…</string>
     <string name="readiness_installed">Установлен</string>
     <string name="readiness_not_installed">Не установлен</string>
     <string name="readiness_ksu_active">Активен</string>
@@ -702,6 +703,9 @@
     <string name="settings_versions">Работающие версии</string>
     <string name="settings_versions_summary">Установлены на этом устройстве</string>
     <string name="settings_versions_summary_mismatch">Несоответствие версий</string>
+    <string name="settings_versions_active_backend">В текущем сеансе запущен %1$s</string>
+    <string name="settings_manager_release_channel">Канал выпусков менеджера</string>
+    <string name="settings_manager_release_channel_summary">Открыть официальную страницу выпусков</string>
     <string name="settings_versions_manager">Менеджер</string>
     <string name="settings_versions_kernel">KernelSU</string>
     <string name="settings_versions_absent">Не установлен</string>

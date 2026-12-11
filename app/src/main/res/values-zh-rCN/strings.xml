@@ -663,6 +663,7 @@
     <string name="readiness_kernelsu">KernelSU</string>
     <string name="readiness_shizuku">Shizuku</string>
     <string name="readiness_manager_row">%1$s 管理器</string>
+    <string name="readiness_manager_checking">正在检查…</string>
     <string name="readiness_installed">已安装</string>
     <string name="readiness_not_installed">未安装</string>
     <string name="readiness_ksu_active">已启用</string>
@@ -696,6 +697,9 @@
     <string name="settings_versions">运行版本</string>
     <string name="settings_versions_summary">此设备上已安装的版本</string>
     <string name="settings_versions_summary_mismatch">版本不匹配</string>
+    <string name="settings_versions_active_backend">本次启动正在运行 %1$s</string>
+    <string name="settings_manager_release_channel">管理器发布渠道</string>
+    <string name="settings_manager_release_channel_summary">打开官方发布页面</string>
     <string name="settings_versions_manager">管理器</string>
     <string name="settings_versions_kernel">KernelSU</string>
     <string name="settings_versions_absent">未安装</string>

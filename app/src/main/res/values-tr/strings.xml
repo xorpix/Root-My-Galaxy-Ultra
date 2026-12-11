@@ -665,6 +665,7 @@
     <string name="readiness_kernelsu">KernelSU</string>
     <string name="readiness_shizuku">Shizuku</string>
     <string name="readiness_manager_row">%1$s yöneticisi</string>
+    <string name="readiness_manager_checking">Kontrol ediliyor…</string>
     <string name="readiness_installed">Kurulu</string>
     <string name="readiness_not_installed">Kurulmamış</string>
     <string name="readiness_ksu_active">Aktif</string>
@@ -698,6 +699,9 @@
     <string name="settings_versions">Çalışan sürümler</string>
     <string name="settings_versions_summary">Bu cihazda kurulu</string>
     <string name="settings_versions_summary_mismatch">Sürümler eşleşmiyor</string>
+    <string name="settings_versions_active_backend">Bu açılışta %1$s çalışıyor</string>
+    <string name="settings_manager_release_channel">Yönetici sürüm kanalı</string>
+    <string name="settings_manager_release_channel_summary">Resmî sürüm sayfasını aç</string>
     <string name="settings_versions_manager">Yönetici</string>
     <string name="settings_versions_kernel">KernelSU</string>
     <string name="settings_versions_absent">Yüklü değil</string>
