@@ -51,6 +51,8 @@ enum class KernelSuFlavor(
      * arm64 APK instead of leaving the ABI choice on the page.
      */
     val buildsUrl: String = "",
+    /** The published manager URL tracks a channel instead of a version tag. */
+    val rollingManagerRelease: Boolean = false,
     /**
      * Whether this flavour's kernel can be told, at runtime, which APK is its manager.
      *
@@ -117,6 +119,7 @@ enum class KernelSuFlavor(
         defaultManagerVersion = "manager-ci",
         defaultManagerAsset = "",
         buildsUrl = "https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci",
+        rollingManagerRelease = true,
         summaryRes = R.string.flavor_sukisu_summary,
     ),
     ;

@@ -50,6 +50,19 @@ class ManagerOfferTest {
     }
 
     @Test
+    fun `a rolling release ignores stale version overrides`() {
+        val offer = managerOffer(
+            named = "3.0.0",
+            payload = "3.0.0-r1",
+            builtIn = "manager-ci",
+            rollingRelease = true,
+        )
+
+        assertEquals("manager-ci", offer.version)
+        assertEquals(ManagerOfferOrigin.BuiltIn, offer.origin)
+    }
+
+    @Test
     fun `nothing declared falls back to the flavour's own release`() {
         val offer = managerOffer(named = null, payload = null, builtIn = "3.3.0")
 

@@ -3569,6 +3569,10 @@ private fun SettingsPage(
     var showFlavorDialog by remember { mutableStateOf(false) }
     var showManagerVersionDialog by remember { mutableStateOf(false) }
     var managerVersionDraft by remember { mutableStateOf("") }
+    val loadedFlavor = remember(kernelsuFlavor, resumeTick) { AppPreferences.loadedFlavor(context) }
+    val selectedBackendIsActive = loadedFlavor == kernelsuFlavor
+    val compareManagerVersions = selectedBackendIsActive && !kernelsuFlavor.rollingManagerRelease
+    val managerReleaseUriHandler = LocalUriHandler.current
     var flavorMenuTop by remember { mutableStateOf(0.dp) }
     var showColorDialog by remember { mutableStateOf(false) }
     // What this app has left in /data/local/tmp, read once when the screen is opened rather than on
@@ -3772,18 +3776,14 @@ private fun SettingsPage(
         )
     }
 
-    if (showManagerVersionDialog) {
-        // What this app offers when nothing is named: the KernelSU the payload for this device loads,
-        // or the flavour's own release when no payload has declared one. Read here rather than passed
-        // in, so the dialog cannot offer a version the row that opened it disagrees with.
-        val offer = offeredManager(context, kernelsuFlavor)
-        val offeredVersion = offer.version
-        // What the phone is running, read when the dialog opens rather than passed in: this is the
-        // version a manager has to match, and the picker beside it is where that gets acted on.
-        var runningVersion by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(kernelsuFlavor) {
-            runningVersion = withContext(Dispatchers.IO) {
-                KernelSuVersionProbe.read(context).daemon
+    if (showManagerVersionDialog && !kernelsuFlavor.rollingManagerRelease) {
+        val recommendedVersion = offeredManager(context, kernelsuFlavor, includeOverride = false).version
+        var runningVersion by remember(kernelsuFlavor, compareManagerVersions, resumeTick) {
+            mutableStateOf<String?>(null)
+        }
+        LaunchedEffect(kernelsuFlavor, compareManagerVersions, resumeTick) {
+            if (compareManagerVersions) {
+                runningVersion = withContext(Dispatchers.IO) { KernelSuVersionProbe.read(context).daemon }
             }
         }
         // Asked for while the dialog is open and forgotten with it, because a version list is about the
@@ -3795,7 +3795,7 @@ private fun SettingsPage(
             }
         }
         // What a download would take now: the name in the field, or the offer above when it is empty.
-        val selectedVersion = managerVersionDraft.trim().ifBlank { offeredVersion }
+        val selectedVersion = managerVersionDraft.trim().ifBlank { recommendedVersion }
         val published = available
         AlertDialog(
             onDismissRequest = { showManagerVersionDialog = false },
@@ -3806,7 +3806,7 @@ private fun SettingsPage(
                         text = stringResource(
                             R.string.settings_manager_dialog_help,
                             kernelsuFlavor.label,
-                            offeredVersion,
+                            recommendedVersion,
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -3830,7 +3830,7 @@ private fun SettingsPage(
                     // one tap. Offered only when it is not the version already offered, because that
                     // one is the row the list below leads with.
                     runningVersion?.let { running ->
-                        if (running != offeredVersion) {
+                        if (running != recommendedVersion) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -3889,7 +3889,7 @@ private fun SettingsPage(
                             // carries it: it is the version this app installs when nothing is named, so
                             // it has to be selectable whether or not the network answered.
                             val versions = (
-                                listOf(offeredVersion) +
+                                listOf(recommendedVersion) +
                                     published.getOrDefault(emptyList())
                                 ).distinct()
                             LazyColumn(
@@ -3900,14 +3900,14 @@ private fun SettingsPage(
                                 items(versions, key = { it }) { version ->
                                     ManagerVersionRow(
                                         version = version,
-                                        isDefault = version == offeredVersion,
+                                        isDefault = version == recommendedVersion,
                                         selected = version == selectedVersion,
                                         onPick = {
-                                            // Picking the offered version stores no name at all, which is
+                                            // Picking the recommended version stores no name at all, which is
                                             // what "the offer" already means everywhere else - so a
                                             // payload that changes its KernelSU moves this with it rather
                                             // than pinning the number it happened to be at.
-                                            managerVersionDraft = if (version == offeredVersion) {
+                                            managerVersionDraft = if (version == recommendedVersion) {
                                                 ""
                                             } else {
                                                 version
@@ -3941,7 +3941,7 @@ private fun SettingsPage(
                             Text(
                                 stringResource(
                                     R.string.settings_manager_version_reset,
-                                    offeredVersion,
+                                    recommendedVersion,
                                 ),
                             )
                         }
@@ -4559,9 +4559,6 @@ private fun SettingsPage(
                 // The flavour is first because everything below it is about this flavour's module:
                 // which daemon a run stages, which manager opens afterwards, and which module root
                 // on boot puts back.
-                // Re-read when the flavour changes, because the marker below is exactly the state a
-                // change produces.
-                val loadedFlavor = remember(kernelsuFlavor) { AppPreferences.loadedFlavor(context) }
                 SettingsCard(
                     modifier = Modifier.onGloballyPositioned { coordinates ->
                         flavorMenuTop = with(density) { coordinates.positionInWindow().y.toDp() }
@@ -4593,33 +4590,44 @@ private fun SettingsPage(
                 // built against the daemon the next run stages.
                 val managerOffer = offeredManager(context, kernelsuFlavor)
                 val offeredManagerVersion = managerOffer.version
-                // Re-read on the way back from anywhere, because the usual way a manager arrives is
-                // another app's installer - see [resumeTick].
-                val installedManager = remember(kernelsuFlavor, offeredManagerVersion, resumeTick) {
-                    KernelSuManager.installedFor(context, kernelsuFlavor)
+                // Returning from the installer should refresh the package without blocking Settings.
+                var installedManager by remember(kernelsuFlavor, resumeTick) {
+                    mutableStateOf<InstalledManager?>(null)
                 }
-                // Read here, where the rows that say what it means are, and off the main thread: the
-                // read is a root shell, which on a device that has not answered its grant prompt is a
-                // wait rather than a failure - and a settings list is not worth a frozen frame.
-                var runningKernelSu by remember { mutableStateOf<KernelSuVersionReading?>(null) }
-                LaunchedEffect(kernelsuFlavor) {
-                    runningKernelSu = withContext(Dispatchers.IO) {
-                        KernelSuVersionProbe.read(context)
+                var managerChecking by remember(kernelsuFlavor, resumeTick) { mutableStateOf(true) }
+                LaunchedEffect(kernelsuFlavor, resumeTick) {
+                    installedManager = withContext(Dispatchers.IO) {
+                        KernelSuManager.installedFor(context, kernelsuFlavor)
+                    }
+                    managerChecking = false
+                }
+
+                var runningKernelSu by remember(kernelsuFlavor, selectedBackendIsActive, resumeTick) {
+                    mutableStateOf<KernelSuVersionReading?>(null)
+                }
+                LaunchedEffect(kernelsuFlavor, selectedBackendIsActive, resumeTick) {
+                    if (selectedBackendIsActive) {
+                        runningKernelSu = withContext(Dispatchers.IO) { KernelSuVersionProbe.read(context) }
                     }
                 }
-                val managerVersion = installedManager?.versionName
-                // The pair, from the two readings the comparison itself uses, so what this card prints
-                // and what it claims cannot come apart.
-                val versionPair = remember(managerVersion, runningKernelSu) {
-                    versionPairDisplay(managerVersion, runningKernelSu?.daemon)
+
+                val manager = installedManager
+                val managerVersion = manager?.versionName
+                val comparableVersion = runningKernelSu?.daemon?.takeIf { compareManagerVersions }
+                val versionPair = versionPairDisplay(managerVersion, comparableVersion)
+                val managerBuild = if (kernelsuFlavor.rollingManagerRelease) {
+                    versionWithBuild(managerVersion, manager?.buildNumber)
+                } else {
+                    versionPair.manager
                 }
-                // The KernelSU the resolved payload declares, against the one this boot is running.
-                // The offer below takes its number from the payload, which is right for the *next* run
-                // - so where the phone has already moved past it, the row has to say so rather than
-                // present a release that mismatches the boot the moment it is installed.
+                val runningBuild = if (kernelsuFlavor.rollingManagerRelease) {
+                    versionWithBuild(runningKernelSu?.daemon, runningKernelSu?.kernelCode?.toLong())
+                } else {
+                    versionPair.kernel
+                }
                 val payloadKernel = payloadKernelReading(
                     declared = AppPreferences.payloadKernelSuVersion(context, kernelsuFlavor),
-                    running = runningKernelSu?.daemon,
+                    running = comparableVersion,
                 )
                 SettingsCard(
                     icon = Icons.Rounded.VerifiedUser,
@@ -4631,10 +4639,11 @@ private fun SettingsPage(
                     // says which manager this is. Showing it where it says nothing would be the same
                     // duplication the version used to be.
                     description = when {
-                        installedManager == null ->
+                        managerChecking -> stringResource(R.string.readiness_manager_checking)
+                        manager == null ->
                             stringResource(R.string.settings_manager_summary, offeredManagerVersion)
-                        managerNameWorthShowing(installedManager, kernelsuFlavor) ->
-                            stringResource(R.string.settings_manager_summary_named, installedManager.label)
+                        managerNameWorthShowing(manager, kernelsuFlavor) ->
+                            stringResource(R.string.settings_manager_summary_named, manager.label)
                         // The value band is empty here, so the description cannot be one that promises a
                         // number is on the row - which is the state a package that would not answer for
                         // its own version leaves: installed, and unreadable about it.
@@ -4669,18 +4678,22 @@ private fun SettingsPage(
                 SettingsReadingsCard(
                     icon = Icons.Rounded.Difference,
                     title = stringResource(R.string.settings_versions),
-                    description = stringResource(
-                        if (versionPair.mismatched) {
-                            R.string.settings_versions_summary_mismatch
-                        } else {
-                            R.string.settings_versions_summary
-                        },
-                    ),
+                    description = when {
+                        loadedFlavor != null && !selectedBackendIsActive ->
+                            stringResource(R.string.settings_versions_active_backend, loadedFlavor.label)
+                        versionPair.mismatched -> stringResource(R.string.settings_versions_summary_mismatch)
+                        else -> stringResource(R.string.settings_versions_summary)
+                    },
                     readings = listOf(
                         SettingsReading(
                             label = stringResource(R.string.settings_versions_manager),
-                            value = versionPair.manager
-                                ?: stringResource(R.string.settings_versions_absent),
+                            value = managerBuild ?: stringResource(
+                                when {
+                                    managerChecking -> R.string.readiness_manager_checking
+                                    manager == null -> R.string.settings_versions_absent
+                                    else -> R.string.settings_versions_unread
+                                },
+                            ),
                             // The mark goes on the manager, which is the reading the action below
                             // replaces: the running KernelSU is the one of the two that is not a
                             // choice, and a mark on both would say nothing about which one to act on.
@@ -4692,7 +4705,7 @@ private fun SettingsPage(
                         ),
                         SettingsReading(
                             label = stringResource(R.string.settings_versions_kernel),
-                            value = versionPair.kernel
+                            value = runningBuild ?: loadedFlavor?.label?.takeUnless { selectedBackendIsActive }
                                 ?: stringResource(R.string.settings_versions_unread),
                         ),
                     ),
@@ -4700,7 +4713,7 @@ private fun SettingsPage(
                     // right is the one the kernel is already running. It also becomes the offered
                     // version, because "install this" is a statement about which one is wanted - so
                     // the app's own default stops disagreeing with the phone the moment it is asked.
-                    action = managerMismatchTarget(versionPair.state, runningKernelSu?.daemon)?.let { target ->
+                    action = managerMismatchTarget(versionPair.state, comparableVersion)?.let { target ->
                         NoticeAction(
                             label = stringResource(R.string.settings_manager_install_running, target),
                             onClick = {
@@ -4720,14 +4733,17 @@ private fun SettingsPage(
                 )
                 SettingsCard(
                     icon = Icons.Rounded.SystemUpdate,
-                    title = stringResource(R.string.settings_manager_version),
-                    // Where the number comes from when the user did not type one: naming the payload
-                    // turns "3.4.0" from a number the app chose into the release the phone is about to
-                    // load, which is the only reason to prefer it over the version already installed.
+                    title = stringResource(
+                        if (kernelsuFlavor.rollingManagerRelease) {
+                            R.string.settings_manager_release_channel
+                        } else {
+                            R.string.settings_manager_version
+                        },
+                    ),
                     description = stringResource(
-                        when (managerOffer.origin) {
-                            ManagerOfferOrigin.Payload ->
-                                R.string.settings_manager_version_summary_payload
+                        when {
+                            kernelsuFlavor.rollingManagerRelease -> R.string.settings_manager_release_channel_summary
+                            managerOffer.origin == ManagerOfferOrigin.Payload -> R.string.settings_manager_version_summary_payload
                             else -> R.string.settings_manager_version_summary
                         },
                     ),
@@ -4750,8 +4766,12 @@ private fun SettingsPage(
                     position = SettingsCardPosition.Middle,
                     onClick = {
                         clickHaptic(view)
-                        managerVersionDraft = AppPreferences.managerVersion(context, kernelsuFlavor).orEmpty()
-                        showManagerVersionDialog = true
+                        if (kernelsuFlavor.rollingManagerRelease) {
+                            managerReleaseUriHandler.openUri(kernelsuFlavor.defaultManagerRelease.url)
+                        } else {
+                            managerVersionDraft = AppPreferences.managerVersion(context, kernelsuFlavor).orEmpty()
+                            showManagerVersionDialog = true
+                        }
                     },
                 )
                 // Only for the module that can be told. The other two decide which APK is their

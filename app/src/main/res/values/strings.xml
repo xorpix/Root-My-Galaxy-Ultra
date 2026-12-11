@@ -748,6 +748,9 @@ Hold Power and Volume Down together for 7 seconds to restart it from there.</str
     <string name="settings_versions">Running</string>
     <string name="settings_versions_summary">Installed on this device</string>
     <string name="settings_versions_summary_mismatch">Mismatch</string>
+    <string name="settings_versions_active_backend">This boot is running %1$s</string>
+    <string name="settings_manager_release_channel">Manager release channel</string>
+    <string name="settings_manager_release_channel_summary">Open the official release page</string>
     <string name="settings_versions_manager">Manager</string>
     <string name="settings_versions_kernel">KernelSU</string>
     <string name="settings_versions_absent">Not installed</string>

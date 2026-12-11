@@ -180,6 +180,22 @@ class KernelSuManagerTest {
     }
 
     @Test
+    fun `rolling manager builds with the same version name stay distinguishable`() {
+        val nova = InstalledManager(
+            packageName = "com.sukisu.nova",
+            label = "SukiSU Nova",
+            versionName = "3.0.0-r1",
+            flavor = KernelSuFlavor.SukiSu,
+            spoofed = false,
+            buildNumber = 35157L,
+        )
+
+        assertEquals("3.0.0-r1 (35157)", managerRowValue(nova))
+        assertEquals("3.0.0-r1 (35175)", managerRowValue(nova.copy(buildNumber = 35175L)))
+        assertEquals("35157", managerRowValue(nova.copy(versionName = null)))
+    }
+
+    @Test
     fun `the Manager row's value is never the version the app would install`() {
         // The defect this pins: the band fell back to the offered version, so a phone with no manager had
         // its next-row number printed on this row - and printed twice, in the value and in the description.

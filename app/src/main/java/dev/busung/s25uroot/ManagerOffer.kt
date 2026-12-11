@@ -41,6 +41,8 @@ internal data class ManagerOffer(
  *
  * In order of authority, and the order is the whole rule:
  *
+ * Rolling releases always offer the configured channel. For versioned releases:
+ *
  * 1. **A version the user named.** The field exists so a hand-picked manager is possible - a manager
  *    from a line upstream has not published, or a build from elsewhere - and nothing this app resolves
  *    may silently take that choice back.
@@ -54,8 +56,14 @@ internal data class ManagerOffer(
  *
  * Pure, so the order can be tested without a device, a feed or a preference file.
  */
-internal fun managerOffer(named: String?, payload: String?, builtIn: String): ManagerOffer {
+internal fun managerOffer(
+    named: String?,
+    payload: String?,
+    builtIn: String,
+    rollingRelease: Boolean = false,
+): ManagerOffer {
     val (version, origin) = when {
+        rollingRelease -> builtIn to ManagerOfferOrigin.BuiltIn
         !named.isNullOrBlank() -> named.trim() to ManagerOfferOrigin.Named
         !payload.isNullOrBlank() -> payload.trim() to ManagerOfferOrigin.Payload
         else -> builtIn to ManagerOfferOrigin.BuiltIn
@@ -71,10 +79,15 @@ internal fun managerOffer(named: String?, payload: String?, builtIn: String): Ma
 }
 
 /** The manager the app offers for [flavor], and which fact decided it. */
-internal fun offeredManager(context: Context, flavor: KernelSuFlavor): ManagerOffer = managerOffer(
-    named = AppPreferences.managerVersion(context, flavor),
+internal fun offeredManager(
+    context: Context,
+    flavor: KernelSuFlavor,
+    includeOverride: Boolean = true,
+): ManagerOffer = managerOffer(
+    named = if (includeOverride) AppPreferences.managerVersion(context, flavor) else null,
     payload = AppPreferences.payloadKernelSuVersion(context, flavor),
     builtIn = flavor.defaultManagerVersion,
+    rollingRelease = flavor.rollingManagerRelease,
 )
 
 /**

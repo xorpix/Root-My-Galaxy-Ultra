@@ -3,6 +3,7 @@ package dev.busung.s25uroot
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -33,6 +34,7 @@ internal data class InstalledManager(
     val flavor: KernelSuFlavor?,
     /** Whether its package is not the one its project publishes. */
     val spoofed: Boolean,
+    val buildNumber: Long? = null,
 )
 
 /** What a package name and an app label say about which manager this is. */
@@ -67,7 +69,16 @@ internal fun managerNameWorthShowing(installed: InstalledManager, flavor: Kernel
  * A manager whose own package would not answer for its version reads the same way, and that is deliberate:
  * the row says what is known, and "installed, version unknown" is not the same fact as "3.3.0 is installed".
  */
-internal fun managerRowValue(installed: InstalledManager?): String = installed?.versionName.orEmpty()
+internal fun managerRowValue(installed: InstalledManager?): String {
+    val build = installed?.takeIf { it.flavor?.rollingManagerRelease == true }?.buildNumber
+    return versionWithBuild(installed?.versionName, build).orEmpty()
+}
+
+internal fun versionWithBuild(version: String?, build: Long?): String? = when {
+    build == null -> version
+    version == null -> build.toString()
+    else -> "$version ($build)"
+}
 
 /**
  * Which project an installed manager belongs to, from the two things it carries.
@@ -139,23 +150,11 @@ internal object KernelSuManager {
         // every release can be addressed at all.
         AppPreferences.managerPackage(context, flavor)?.let { named ->
             if (isLaunchable(context, named)) {
-                return InstalledManager(
-                    packageName = named,
-                    label = labelOf(context, named),
-                    versionName = versionNameOf(context, named),
-                    flavor = flavor,
-                    spoofed = true,
-                )
+                return describePackage(context, named, flavor, spoofed = true)
             }
         }
         if (isLaunchable(context, flavor.managerPackage)) {
-            return InstalledManager(
-                packageName = flavor.managerPackage,
-                label = labelOf(context, flavor.managerPackage),
-                versionName = versionNameOf(context, flavor.managerPackage),
-                flavor = flavor,
-                spoofed = false,
-            )
+            return describePackage(context, flavor.managerPackage, flavor, spoofed = false)
         }
         // Nothing under a published name, so look for one under any name. A plain build is preferred
         // over a spoofed one only when both are present, which is a tie nobody has.
@@ -205,9 +204,10 @@ internal object KernelSuManager {
                 InstalledManager(
                     packageName = app.packageName,
                     label = label,
-                    versionName = versionNameOf(context, app.packageName),
+                    versionName = installed.versionName?.trim()?.takeIf(String::isNotEmpty),
                     flavor = identity.flavor,
                     spoofed = identity.spoofed,
+                    buildNumber = installed.managerBuildNumber(),
                 )
             }.sortedWith(compareBy({ it.spoofed }, { it.label }))
         }.getOrDefault(emptyList())
@@ -234,18 +234,20 @@ internal object KernelSuManager {
      * for.
      */
     fun open(context: Context, flavor: KernelSuFlavor, onMessage: (String) -> Unit) {
-        val installed = installedFor(context, flavor)
-        if (installed != null) {
-            val launch = runCatching {
-                context.packageManager.getLaunchIntentForPackage(installed.packageName)
-            }.getOrNull()
-            if (launch != null) {
-                context.startActivity(launch)
-                return
+        lookups.launch {
+            val launch = installedFor(context, flavor)?.let { installed ->
+                runCatching {
+                    context.packageManager.getLaunchIntentForPackage(installed.packageName)
+                }.getOrNull()
+            }
+            onMain {
+                if (launch != null) {
+                    context.startActivity(launch)
+                } else {
+                    openDownload(context, flavor, null, onMessage)
+                }
             }
         }
-        // Nothing named, so this is the app's own offer rather than a version the caller has in hand.
-        openDownload(context, flavor, null, onMessage)
     }
 
     /**
@@ -403,17 +405,24 @@ internal object KernelSuManager {
         context.packageManager.getApplicationLabel(info).toString()
     }.getOrDefault(packageName)
 
-    /**
-     * The version an installed package declares for itself.
-     *
-     * `versionName` rather than the version code, because it is the name the releases are tagged with
-     * and therefore the only form that can be compared against the running KernelSU's. Null when the
-     * package manager would not answer, which sends the comparison to [ManagerVersionState.Unknown]
-     * rather than to a mismatch.
-     */
-    private fun versionNameOf(context: Context, packageName: String): String? = runCatching {
-        context.packageManager.getPackageInfo(packageName, 0).versionName
-    }.getOrNull()?.trim()?.takeIf(String::isNotBlank)
+    private fun describePackage(
+        context: Context,
+        packageName: String,
+        flavor: KernelSuFlavor,
+        spoofed: Boolean,
+    ): InstalledManager {
+        val info = runCatching { context.packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+        return InstalledManager(
+            packageName = packageName,
+            label = labelOf(context, packageName),
+            versionName = info?.versionName?.trim()?.takeIf(String::isNotEmpty),
+            flavor = flavor,
+            spoofed = spoofed,
+            buildNumber = info?.managerBuildNumber(),
+        )
+    }
+
+    private fun PackageInfo.managerBuildNumber(): Long? = longVersionCode.takeIf { it > 0L }
 
     /**
      * Whether an app carries the KernelSU daemon.
