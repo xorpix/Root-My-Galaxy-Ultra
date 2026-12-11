@@ -28,7 +28,8 @@ internal enum class KernelSuStatus {
 internal data class Readiness(
     val kernelSu: KernelSuStatus,
     val shizuku: ShizukuAvailability,
-    val managers: ManagerPresence,
+    /** Null until the first manager lookup completes. */
+    val managers: ManagerPresence?,
 )
 
 /**
@@ -56,13 +57,7 @@ internal data class ManagerPresence(
 
     companion object {
 
-        /**
-         * From the managers this app found, which is the scan that also knows about a spoofed package.
-         *
-         * A manager whose package has been renamed per build still identifies itself by what it
-         * carries, so asking by package name would report the phone as having none. A manager whose
-         * package and label say no project at all is dropped here rather than guessed into a row.
-         */
+        /** A manager that could not be attributed to a flavour does not fill a Status row. */
         fun of(managers: List<InstalledManager>): ManagerPresence =
             ManagerPresence(managers.mapNotNullTo(mutableSetOf()) { it.flavor })
     }

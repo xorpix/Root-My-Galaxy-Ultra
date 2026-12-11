@@ -1487,9 +1487,7 @@ private fun OverviewPage(
                     KernelSuStatus.Unreadable
                 },
                 shizuku = ShizukuController.availability(),
-                // The package walk is the one reading that is not cheap, so the card opens saying
-                // "nothing found" and is corrected a moment later rather than holding up the screen.
-                managers = ManagerPresence(),
+                managers = null,
             ),
         )
     }
@@ -1505,9 +1503,7 @@ private fun OverviewPage(
             Readiness(
                 kernelSu = KernelSuRuntime.status(),
                 shizuku = ShizukuController.availability(),
-                // A run can install a manager's daemon without the manager app being present, and coming
-                // back from one is when that changes - which is why the phase is a key above.
-                managers = ManagerPresence.of(KernelSuManager.installedManagers(context)),
+                managers = KernelSuManager.installedPresence(context),
             )
         }
     }
@@ -1592,7 +1588,7 @@ private fun OverviewPage(
                 )
             }
         }
-        item { InstallStatusCard(installState, onInstall) }
+        item { InstallStatusCard(installState, readiness.managers, onInstall) }
         // Above the readiness card, because it is about something that already happened rather than
         // something to check, and it is the only account of a restart the user asked for: the dialog
         // that started it could only say the request was made.
@@ -2087,7 +2083,11 @@ private val MANAGER_VERSION_LIST_MAX = 220.dp
 private val RESIDUE_LIST_MAX = 300.dp
 
 @Composable
-private fun InstallStatusCard(installState: InstallUiState, onInstall: () -> Unit) {
+private fun InstallStatusCard(
+    installState: InstallUiState,
+    managers: ManagerPresence?,
+    onInstall: () -> Unit,
+) {
     val verdict = verdictColors(runVerdict(installState.phase, installState.busy))
     val context = LocalContext.current
     val view = LocalView.current
@@ -2101,9 +2101,7 @@ private fun InstallStatusCard(installState: InstallUiState, onInstall: () -> Uni
     // moved on while the kernel still carries what was loaded, and the card must name that, open its
     // manager, and offer its install — not the newly selected one.
     val displayFlavor = remember(installState) { AppPreferences.loadedFlavor(context) ?: managerFlavor }
-    val managerInstalled = remember(installState, displayFlavor) {
-        KernelSuManager.isInstalled(context, displayFlavor)
-    }
+    val managerInstalled = managers?.installed(displayFlavor)
     Card(
         onClick = {
             clickHaptic(view)
@@ -2181,14 +2179,11 @@ private fun InstallStatusCard(installState: InstallUiState, onInstall: () -> Uni
                 }
                 Text(
                     text = when (installState.phase) {
-                        InstallPhase.Installed -> stringResource(
-                            if (managerInstalled) {
-                                R.string.install_tap_open_manager_flavor
-                            } else {
-                                R.string.install_tap_manager_flavor
-                            },
-                            displayFlavor.label,
-                        )
+                        InstallPhase.Installed -> when (managerInstalled) {
+                            true -> stringResource(R.string.install_tap_open_manager_flavor, displayFlavor.label)
+                            false -> stringResource(R.string.install_tap_manager_flavor, displayFlavor.label)
+                            null -> stringResource(R.string.readiness_manager_checking)
+                        }
                         InstallPhase.Failed -> stringResource(R.string.install_tap_retry)
                         else -> stringResource(R.string.install_tap_start)
                     },
@@ -2278,7 +2273,7 @@ private fun ReadinessCard(readiness: Readiness, onOpenSettings: () -> Unit) {
             for (flavor in KernelSuFlavor.entries) {
                 ManagerRow(
                     label = stringResource(R.string.readiness_manager_row, flavor.label),
-                    installed = readiness.managers.installed(flavor),
+                    installed = readiness.managers?.installed(flavor),
                     onClick = onOpenSettings,
                 )
             }
@@ -2294,13 +2289,17 @@ private fun ReadinessCard(readiness: Readiness, onOpenSettings: () -> Unit) {
  * is a phone whose install has not been run yet - or whose manager is simply the other flavour's.
  */
 @Composable
-private fun ManagerRow(label: String, installed: Boolean, onClick: () -> Unit) {
+private fun ManagerRow(label: String, installed: Boolean?, onClick: () -> Unit) {
     val view = LocalView.current
     InfoRow(
         icon = Icons.Rounded.SystemUpdate,
         label = label,
         value = stringResource(
-            if (installed) R.string.readiness_installed else R.string.readiness_not_installed,
+            when (installed) {
+                true -> R.string.readiness_installed
+                false -> R.string.readiness_not_installed
+                null -> R.string.readiness_manager_checking
+            },
         ),
         onClick = {
             clickHaptic(view)

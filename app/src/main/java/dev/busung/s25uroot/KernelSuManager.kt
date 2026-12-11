@@ -116,8 +116,25 @@ internal fun identifyManager(packageName: String, label: String): ManagerIdentit
  * by what it carries rather than by a name this app would have to know in advance.
  */
 internal object KernelSuManager {
+    /** The managers Home can open, with at most one scan for renamed packages per refresh. */
+    fun installedPresence(context: Context): ManagerPresence {
+        val scannedManagers by lazy(LazyThreadSafetyMode.NONE) { installedManagers(context) }
+        return ManagerPresence.of(
+            KernelSuFlavor.entries.mapNotNull { flavor ->
+                installedFor(context, flavor) { scannedManagers }
+            },
+        )
+    }
+
     /** The manager the app will open for [flavor], or null when none is installed. */
-    fun installedFor(context: Context, flavor: KernelSuFlavor): InstalledManager? {
+    fun installedFor(context: Context, flavor: KernelSuFlavor): InstalledManager? =
+        installedFor(context, flavor) { installedManagers(context) }
+
+    private fun installedFor(
+        context: Context,
+        flavor: KernelSuFlavor,
+        scan: () -> List<InstalledManager>,
+    ): InstalledManager? {
         // A package the user named wins, because that is the only way a build whose name changes on
         // every release can be addressed at all.
         AppPreferences.managerPackage(context, flavor)?.let { named ->
@@ -142,12 +159,9 @@ internal object KernelSuManager {
         }
         // Nothing under a published name, so look for one under any name. A plain build is preferred
         // over a spoofed one only when both are present, which is a tie nobody has.
-        val found = installedManagers(context).filter { it.flavor == flavor }
+        val found = scan().filter { it.flavor == flavor }
         return found.firstOrNull { !it.spoofed } ?: found.firstOrNull()
     }
-
-    fun isInstalled(context: Context, flavor: KernelSuFlavor): Boolean =
-        installedFor(context, flavor) != null
 
     /**
      * Where the APK of an installed package lives, or null when it cannot be named.
