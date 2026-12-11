@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#718c69" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="6" cy="5.1" r="2.5"/>
-  <path d="M1.3 13.5v-1a4.7 4.7 0 0 1 9.4 0v1M10.8 2.8a2.5 2.5 0 0 1 0 4.7m1.3 1.4a4 4 0 0 1 2.6 3.7v.9"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="20" viewBox="0 0 112 20" role="img" aria-labelledby="title">
+  <title id="title">Contributing</title>
+  <style>
+    text { fill: #0969da; }
+    @media (prefers-color-scheme: dark) { text { fill: #4493f8; } }
+  </style>
+  <g transform="translate(0 2)" fill="none" stroke="#718c69" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="6" cy="5.1" r="2.5"/>
+    <path d="M1.3 13.5v-1a4.7 4.7 0 0 1 9.4 0v1M10.8 2.8a2.5 2.5 0 0 1 0 4.7m1.3 1.4a4 4 0 0 1 2.6 3.7v.9"/>
+  </g>
+  <text x="20" y="15" font-family="Arial, Helvetica, sans-serif" font-size="16" text-decoration="underline">Contributing</text>
 </svg>

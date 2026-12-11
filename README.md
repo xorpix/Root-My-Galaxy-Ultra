@@ -10,14 +10,14 @@ KernelSU, KernelSU-Next, BakaSU, KowSU or SukiSU Nova.**
 ![Android 16+](docs/assets/readme/android.svg)
 ![Galaxy S26 Ultra · m3q](docs/assets/readme/device.svg)
 [![Apache 2.0 license](docs/assets/readme/license.svg)](LICENSE)
-[![Repository checks](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml/badge.svg?branch=main&event=push)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
+[![Repository checks](docs/assets/readme/repository-checks.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
 
 [![Download latest release](docs/assets/readme/download.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
 
-<a href="docs/README.md"><img src="docs/assets/readme/documentation.svg" width="16" height="16" alt="" />&#8288;&nbsp;Documentation</a> &ensp;
-<a href="https://github.com/xorpix/Root-My-Galaxy-Ultra/releases"><img src="docs/assets/readme/release-notes.svg" width="16" height="16" alt="" />&#8288;&nbsp;Release&nbsp;notes</a> &ensp;
-<a href="https://github.com/xorpix/Root-My-Galaxy-Ultra/issues"><img src="docs/assets/readme/issue.svg" width="16" height="16" alt="" />&#8288;&nbsp;Report&nbsp;an&nbsp;issue</a> &ensp;
-<a href="CONTRIBUTING.md"><img src="docs/assets/readme/contributing.svg" width="16" height="16" alt="" />&#8288;&nbsp;Contributing</a>
+[![Documentation](docs/assets/readme/documentation.svg)](docs/README.md) &ensp;
+[![Release notes](docs/assets/readme/release-notes.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) &ensp;
+[![Report an issue](docs/assets/readme/issue.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues) &ensp;
+[![Contributing](docs/assets/readme/contributing.svg)](CONTRIBUTING.md)
 
 </div>
 
@@ -291,6 +291,8 @@ covers signing secrets, manual runs and failure recovery.
 <a id="-build-from-source"></a>
 
 ## Build from source
+
+[![Repository checks](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml/badge.svg?branch=main&event=push)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
 
 Use the repository root — the directory containing `gradlew.bat` and
 `settings.gradle.kts`. Bundled backend binaries are already present; an ordinary

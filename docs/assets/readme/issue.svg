@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#718c69" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="8" cy="8" r="6.25"/>
-  <circle cx="8" cy="8" r="1.6" fill="#718c69" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="20" viewBox="0 0 138 20" role="img" aria-labelledby="title">
+  <title id="title">Report an issue</title>
+  <style>
+    text { fill: #0969da; }
+    @media (prefers-color-scheme: dark) { text { fill: #4493f8; } }
+  </style>
+  <g transform="translate(0 2)" fill="none" stroke="#718c69" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8" cy="8" r="6.25"/>
+    <circle cx="8" cy="8" r="1.6" fill="#718c69" stroke="none"/>
+  </g>
+  <text x="20" y="15" font-family="Arial, Helvetica, sans-serif" font-size="16" text-decoration="underline">Report an issue</text>
 </svg>
