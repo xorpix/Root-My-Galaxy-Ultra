@@ -10,14 +10,14 @@ KernelSU, KernelSU-Next, BakaSU, KowSU or SukiSU Nova.**
 ![Android 16+](docs/assets/readme/android.svg)
 ![Galaxy S26 Ultra · m3q](docs/assets/readme/device.svg)
 [![Apache 2.0 license](docs/assets/readme/license.svg)](LICENSE)
-[![CI build status](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/ci.yml/badge.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/ci.yml)
+[![Repository checks](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml/badge.svg?branch=main&event=push)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
 
 [![Download latest release](docs/assets/readme/download.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
 
-<a href="docs/README.md"><img src="docs/assets/readme/documentation.svg" width="16" height="16" alt="" />&nbsp;Documentation</a> &ensp;
-<a href="https://github.com/xorpix/Root-My-Galaxy-Ultra/releases"><img src="docs/assets/readme/release-notes.svg" width="16" height="16" alt="" />&nbsp;Release&nbsp;notes</a> &ensp;
-<a href="https://github.com/xorpix/Root-My-Galaxy-Ultra/issues"><img src="docs/assets/readme/issue.svg" width="16" height="16" alt="" />&nbsp;Report&nbsp;an&nbsp;issue</a> &ensp;
-<a href="CONTRIBUTING.md"><img src="docs/assets/readme/contributing.svg" width="16" height="16" alt="" />&nbsp;Contributing</a>
+<a href="docs/README.md"><img src="docs/assets/readme/documentation.svg" width="16" height="16" alt="" />&#8288;&nbsp;Documentation</a> &ensp;
+<a href="https://github.com/xorpix/Root-My-Galaxy-Ultra/releases"><img src="docs/assets/readme/release-notes.svg" width="16" height="16" alt="" />&#8288;&nbsp;Release&nbsp;notes</a> &ensp;
+<a href="https://github.com/xorpix/Root-My-Galaxy-Ultra/issues"><img src="docs/assets/readme/issue.svg" width="16" height="16" alt="" />&#8288;&nbsp;Report&nbsp;an&nbsp;issue</a> &ensp;
+<a href="CONTRIBUTING.md"><img src="docs/assets/readme/contributing.svg" width="16" height="16" alt="" />&#8288;&nbsp;Contributing</a>
 
 </div>
 
