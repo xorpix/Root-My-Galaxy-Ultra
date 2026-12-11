@@ -420,7 +420,7 @@ class RefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'uapi').mkdir()
-            (root / 'uapi/supercall.h').write_text('static const __u32 KERNEL_SU_UAPI_VERSION = 7;')
+            (root / 'uapi/supercall.h').write_text('static const __u32 KERNEL_SU_UAPI_VERSION = 8;')
             for name in common.REPOSITORIES:
                 with self.subTest(backend=name), patch.object(refresh, 'capture', return_value='false'):
                     with self.assertRaisesRegex(ValueError, 'new UAPI'):
@@ -442,9 +442,18 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
                 common.reviewed_uapi(header.replace('__u32 flags;', '__u64 flags;'), name)
             with self.assertRaisesRegex(ValueError, 'ioctl'):
                 common.reviewed_uapi(header.replace("_IOR('K', 2", "_IOR('K', 3"), name)
+        accepted = {'kernelsu', 'kernelsu-next'}
         for name in common.REPOSITORIES:
+            bumped = header.replace('= 6;', '= 7;')
+            if name in accepted:
+                self.assertEqual(7, common.reviewed_uapi(bumped, name))
+                with self.assertRaisesRegex(ValueError, 'control layout'):
+                    common.reviewed_uapi(bumped.replace('__u32 flags;', '__u64 flags;'), name)
+            else:
+                with self.assertRaisesRegex(ValueError, 'new UAPI'):
+                    common.reviewed_uapi(bumped, name)
             with self.assertRaisesRegex(ValueError, 'new UAPI'):
-                common.reviewed_uapi(header.replace('= 6;', '= 7;'), name)
+                common.reviewed_uapi(header.replace('= 6;', '= 8;'), name)
 
     def test_force_rebuild_refreshes_every_pair_without_changed_upstream_pins(self):
         config = common.load_config()

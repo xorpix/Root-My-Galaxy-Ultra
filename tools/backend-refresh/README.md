@@ -180,12 +180,17 @@ recorded for each backend, upstream version calculation, complete source history
 and the helper's existing version encoding must remain compatible. Driver version
 edits are scoped to backend identities because forks can share version numbers. KernelSU UAPI 6
 was reviewed with its unchanged four-field GET_INFO layout and ioctl; the new
-symbol lookup command and preinit flag are additive. BakaSU UAPI 6 was reviewed
+symbol lookup command and preinit flag are additive. KernelSU 7 and KernelSU-Next 7,
+reviewed on 2026-12-11, add UID-policy snapshot and event-fd ioctls 24 and 25.
+GET_INFO, its ioctl, the install-fd magic and the existing flag bits are unchanged,
+and Next's downstream ioctls 98 and 99 stay. The helper's UAPI immediate still fits.
+BakaSU UAPI 6 was reviewed
 the same way on 2026-10-24 for 1.2.24: its additions mirror the KernelSU 6
 symbol lookup command and preinit flag, every pre-existing downstream ioctl
 number and the GET_INFO layout stay as-is, and the get_feature supported byte
-became zero-compatible flag bits. KernelSU-Next remains at the reviewed UAPI 6.
+became zero-compatible flag bits. KernelSU-Next follows the same reviewed UAPI 7.
 KowSU retains the UAPI 6 control contract and its own manager package and signer.
+Its 2026-12-11 history rewrite keeps the non-manager tree identical to cc15fe01.
 SukiSU Nova was reviewed the same way: UAPI 6, the same four-field GET_INFO
 layout, and a version of `30000 + commit count + 996`. Its manager package is
 `com.sukisu.nova`. See [its integration record](../../docs/sukisu-backend.md).

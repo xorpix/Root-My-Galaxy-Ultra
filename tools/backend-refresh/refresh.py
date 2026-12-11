@@ -100,6 +100,12 @@ REVIEWED_HISTORY_BRIDGES = {
     # requires review.
     ('kowsu', '17e851f110297141fba4813b47ee5f129d5c199f'):
         'cc15fe01543d6aedca1b381ed4e0f0fd07941bba',
+    # KowSU rewrote master after cc15fe01 (41 ahead, 30 behind). The trees
+    # outside manager/ are identical, including kernel, uapi and userspace.
+    # UAPI stays 6. Commit count rises 2783 -> 2794, so the driver version
+    # becomes 32794. Exact base/anchor only; another rewrite still needs review.
+    ('kowsu', 'cc15fe01543d6aedca1b381ed4e0f0fd07941bba'):
+        'c4c9385f1dbd1dd344eed1c5970417be8a1fe8d7',
 }
 
 

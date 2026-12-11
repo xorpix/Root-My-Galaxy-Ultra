@@ -29,7 +29,12 @@ SOURCE_GIT = {
 # the get_feature supported byte became zero-compatible flag bits (0 still means
 # unsupported). Reviewed for 1.2.24.
 # KowSU 6366f25b retains the UAPI 6 GET_INFO contract, fd magic and flags.
-REVIEWED_UAPIS = {'kernelsu': {5, 6}, 'kernelsu-next': {5, 6}, 'resukisu': {5, 6}, 'kowsu': {6}, 'sukisu': {6}}
+# KernelSU 7 and KernelSU-Next 7 add UID-policy snapshot and event-fd ioctls
+# (24 and 25). GET_INFO stays four __u32 fields, ioctl _IOR('K', 2), install
+# magic 0xDEADBEEF/0xCAFEBABE, and the existing flag bits. Next keeps its
+# downstream ioctls 98 and 99. The helper only compares the UAPI immediate,
+# and 7 still fits that CMP/MOVZ encoding. Reviewed 2026-12-11.
+REVIEWED_UAPIS = {'kernelsu': {5, 6, 7}, 'kernelsu-next': {5, 6, 7}, 'resukisu': {5, 6}, 'kowsu': {6}, 'sukisu': {6}}
 ASSETS = Path('app/src/main/assets')
 JNI = Path('app/src/main/jniLibs/arm64-v8a')
 JAVA = Path('app/src/main/java/dev/busung/s25uroot')
