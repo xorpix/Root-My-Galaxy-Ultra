@@ -149,11 +149,11 @@ The current source bundles these driver/daemon pairs:
 
 | Backend | Driver / UAPI | Manager sources |
 |---|---|---|
-| KernelSU | `32764 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/48707449998/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/48707449998) |
-| KernelSU-Next | `33762 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/48713808557/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/48713808557) |
-| BakaSU | `35307 / 6` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/48304846502/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/48304846502) |
-| KowSU | `32794 / 6` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/47329034161/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/47329034161) |
-| SukiSU Nova | `35175 / 6` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35175-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
+| KernelSU | `32769 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/48970396712/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/48970396712) |
+| KernelSU-Next | `33763 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/48713808557/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/48713808557) |
+| BakaSU | `35308 / 6` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/48902144481/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/48902144481) |
+| KowSU | `32797 / 7` | Verified download unavailable · [Official builds](https://github.com/KOWX712/KernelSU/actions/workflows/build-manager.yml) |
+| SukiSU Nova | `35189 / 7` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35189-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,
 choose the APK ending in `-arm64-v8a-release.apk` from the archive.

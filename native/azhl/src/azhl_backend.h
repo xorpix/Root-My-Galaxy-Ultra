@@ -4,11 +4,11 @@
 #include <string.h>
 struct azhl_backend { const char *id, *version_text, *manager; uint32_t version; };
 static const struct azhl_backend azhl_backends[] = {
-  {"kernelsu", "32764", "me.weishu.kernelsu", 32764},
-  {"kernelsu-next", "33762", "com.rifsxd.ksunext", 33762},
-  {"resukisu", "35307", "org.bakasu.bakasu", 35307},
-  {"kowsu", "32794", "com.kowx712.supermanager", 32794},
-  {"sukisu", "35175", "com.sukisu.nova", 35175},
+  {"kernelsu", "32769", "me.weishu.kernelsu", 32769},
+  {"kernelsu-next", "33763", "com.rifsxd.ksunext", 33763},
+  {"resukisu", "35308", "org.bakasu.bakasu", 35308},
+  {"kowsu", "32797", "com.kowx712.supermanager", 32797},
+  {"sukisu", "35189", "com.sukisu.nova", 35189},
 };
 static inline const struct azhl_backend *azhl_backend_find(const char *id, const char *version) {
   if (!id || !version) return NULL;

@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "created_utc": "2026-12-11",
-  "app_version": "1.4.17",
-  "app_base_commit": "bee96781ef0fe8e4ae12f0bdac65197dba394d44",
+  "created_utc": "2026-12-13",
+  "app_version": "1.4.18",
+  "app_base_commit": "806590b9edf02785721b5e735f54934dd8fd9fca",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
-  "upstream_commit": "24333d04015b1ff00cfca94da4d2273d35cb6490",
-  "previous_upstream_commit": "b810f4c6e78bbde8fba7a5f5d2d9c609634092ab",
-  "upstream_commit_count": 3762,
-  "driver_version": 33762,
+  "upstream_commit": "233dc619bd3af48e7007864228655d8cbe3f6458",
+  "previous_upstream_commit": "24333d04015b1ff00cfca94da4d2273d35cb6490",
+  "upstream_commit_count": 3763,
+  "driver_version": 33763,
   "uapi_version": 7,
-  "daemon_version": "3.4.2-407-g24333d04",
+  "daemon_version": "3.4.2-408-g233dc619",
   "source_provenance": "Existing complete Samsung compatibility patch rebased onto the pinned UAPI 5 upstream; late-load Rust hunks carried forward with current ScriptWait API.",
   "companion_patch": {
     "repository": "https://github.com/rushiranpise/Root-My-Galaxy-Payloads",
@@ -36,19 +36,19 @@
   "outputs": {
     "ksud": {
       "size": 4392144,
-      "sha256": "03d0a4332f50258e5d6b052e6ae7c20cd10dbecbc0b8cc3aaea7a9b539ffb4a9"
+      "sha256": "fa15ff4226cf972396810f7d2d949c817b9dc459e2cf12793cc7a161c0f58c59"
     },
     "kernelsu.ko": {
       "size": 584576,
-      "sha256": "c99412d945b395eb0163fd3d9a60ec1931f0ac05767711c39f0bb49bff92b88c"
+      "sha256": "2bea2b7eca21c3664fcd0885385b2a3b7052adb12c48401f38a16dd214571844"
     },
     "helper": {
       "size": 24232,
-      "sha256": "8495d5d3013d996f52b9a80a35f9d68caf5ee8e2705c44e077d6a3b8daa953fd"
+      "sha256": "e60859301653450f33bb2897206e1e816baba05adb6e6c8becf9a505f84c1ace"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-33762.patch",
+    "path": "samsung-compat-33763.patch",
     "size": 77739,
     "sha256": "abb79bd22c5998677675a64784004acc665a23d7f04ac9e218524aa89ef459f3"
   },

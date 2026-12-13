@@ -3,22 +3,22 @@
   "variants": {
     "kernelsu": {
       "library": "libm3qroot_kernelsu.so",
-      "driverVersion": 32764,
+      "driverVersion": 32769,
       "uapiVersion": 7,
       "size": 24232,
-      "sha256": "27ac3dd72b50ca723dad065f7b50dd2f7aec70d432ea8d078f04c99eaaf3791d",
+      "sha256": "345416d331b98b9433aebb5d3648093e7670066aacb1c450b29d1e0c7df410bd",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "528fff89"
+          "after": "52900029"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "528fff82"
+          "after": "52900022"
         },
         {
           "virtual_address": "0x6ca0",
@@ -36,22 +36,22 @@
     },
     "kernelsu-next": {
       "library": "libm3qroot_kernelsu_next.so",
-      "driverVersion": 33762,
+      "driverVersion": 33763,
       "uapiVersion": 7,
       "size": 24232,
-      "sha256": "8495d5d3013d996f52b9a80a35f9d68caf5ee8e2705c44e077d6a3b8daa953fd",
+      "sha256": "e60859301653450f33bb2897206e1e816baba05adb6e6c8becf9a505f84c1ace",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52907c49"
+          "after": "52907c69"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52907c42"
+          "after": "52907c62"
         },
         {
           "virtual_address": "0x6ca0",
@@ -75,22 +75,22 @@
     },
     "resukisu": {
       "library": "libm3qroot_resukisu.so",
-      "driverVersion": 35307,
+      "driverVersion": 35308,
       "uapiVersion": 6,
       "size": 24232,
-      "sha256": "4d5ee4ad4a07a90ee85780a494d6cab7c358ddfb4c766dcb441e2018162075dd",
+      "sha256": "de7de088220ceaf2a2db24fc3478812697a3357e46a92671e0aff845959bb5a9",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52913d69"
+          "after": "52913d89"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52913d62"
+          "after": "52913d82"
         },
         {
           "virtual_address": "0x6ca0",
@@ -114,34 +114,34 @@
     },
     "kowsu": {
       "library": "libm3qroot_kowsu.so",
-      "driverVersion": 32794,
-      "uapiVersion": 6,
+      "driverVersion": 32797,
+      "uapiVersion": 7,
       "size": 24232,
-      "sha256": "3c85eb9683c6c576be453c0d2200436aa11ec48c9dc19ead8770cde5ad519cb2",
+      "sha256": "f606f3505b3dc3e619a70b9904b14d65c947b379596703130d36ee247705ce14",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52900349"
+          "after": "529003a9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52900342"
+          "after": "529003a2"
         },
         {
           "virtual_address": "0x6ca0",
           "file_offset": 11424,
           "before": "710010df",
-          "after": "710018df"
+          "after": "71001cdf"
         },
         {
           "virtual_address": "0x6cd0",
           "file_offset": 11472,
           "before": "52800084",
-          "after": "528000c4"
+          "after": "528000e4"
         },
         {
           "virtual_address": "0x7234",
@@ -153,34 +153,34 @@
     },
     "sukisu": {
       "library": "libm3qroot_sukisu.so",
-      "driverVersion": 35175,
-      "uapiVersion": 6,
+      "driverVersion": 35189,
+      "uapiVersion": 7,
       "size": 24232,
-      "sha256": "72ce29a7499638dbe27bd85a4038169040b25277e3f150cba623b09d3ce3817c",
+      "sha256": "30d53f5da7e1203f70eff059d163cd3394e41a1dd5f70189d7256766e1bc8f3f",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52912ce9"
+          "after": "52912ea9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52912ce2"
+          "after": "52912ea2"
         },
         {
           "virtual_address": "0x6ca0",
           "file_offset": 11424,
           "before": "710010df",
-          "after": "710018df"
+          "after": "71001cdf"
         },
         {
           "virtual_address": "0x6cd0",
           "file_offset": 11472,
           "before": "52800084",
-          "after": "528000c4"
+          "after": "528000e4"
         },
         {
           "virtual_address": "0x7234",

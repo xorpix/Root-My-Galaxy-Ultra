@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index c0aba1f9aaaea50ac87836b41d6f700b13711689..6ef3f8467872d51eae4738b6cc4323de36b161ff 100644
+index 349662b47aea291fefdada1b45c7f7161669ca63..6f025319c3b19715ef97ca43fcaa8d95a4e26f20 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -1,5 +1,8 @@
@@ -11,7 +11,7 @@ index c0aba1f9aaaea50ac87836b41d6f700b13711689..6ef3f8467872d51eae4738b6cc4323de
  kernelsu-objs += feature/kernel_umount.o
  kernelsu-objs += feature/module_blacklist.o
  kernelsu-objs += feature/mount_hide.o
-@@ -86,6 +89,18 @@ endif
+@@ -87,6 +90,18 @@ endif
  ifeq ($(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER),y)
  ccflags-y += -DCONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=1
  endif
@@ -30,7 +30,7 @@ index c0aba1f9aaaea50ac87836b41d6f700b13711689..6ef3f8467872d51eae4738b6cc4323de
  endif
  
  ifeq ($(CONFIG_KPM),y)
-@@ -110,6 +125,7 @@ endif
+@@ -111,6 +126,7 @@ endif
  kernelsu-objs += extension/kpm.o
  
  ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
@@ -38,7 +38,7 @@ index c0aba1f9aaaea50ac87836b41d6f700b13711689..6ef3f8467872d51eae4738b6cc4323de
  ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
  
  ifneq ($(KBUILD_EXTMOD),)
-@@ -126,7 +142,7 @@ KSU_KERNEL_DIR := $(src)
+@@ -127,7 +143,7 @@ KSU_KERNEL_DIR := $(src)
  endif
  endif
  
@@ -47,7 +47,7 @@ index c0aba1f9aaaea50ac87836b41d6f700b13711689..6ef3f8467872d51eae4738b6cc4323de
  
  # preinit runner: a static nolibc binary embedded into kernelsu, see preinit/.
  # It is built against the installed UAPI headers of the target kernel
-@@ -194,7 +210,7 @@ git_short_sha    = $(shell cd $(KSU_SRC) && $(GIT_BIN) rev-parse --short=8 HEAD
+@@ -195,7 +211,7 @@ git_short_sha    = $(shell cd $(KSU_SRC) && $(GIT_BIN) rev-parse --short=8 HEAD
  # the literal "HEAD". Fall back to the ref the runner was triggered for, then to
  # any local/remote-tracking branch pointing at the checked-out commit.
  git_branch       = $(if $(strip $(KSU_BUILD_REF)),$(KSU_BUILD_REF),$(shell cd $(KSU_SRC) && b=$$($(GIT_BIN) rev-parse --abbrev-ref HEAD 2>/dev/null) || b=; if [ -z "$$b" ] || [ "$$b" = HEAD ]; then b=$${GITHUB_HEAD_REF:-$${GITHUB_REF_NAME:-$${CI_COMMIT_REF_NAME:-$${BRANCH_NAME:-}}}}; fi; if [ -z "$$b" ] || [ "$$b" = HEAD ]; then b=$$($(GIT_BIN) for-each-ref --points-at HEAD --format='%(refname:short)' refs/heads refs/remotes/origin 2>/dev/null | sed 's|^origin/||' | grep -v '^HEAD$$' | head -n1); fi; printf '%s' "$${b:-unknown}"))
@@ -56,7 +56,7 @@ index c0aba1f9aaaea50ac87836b41d6f700b13711689..6ef3f8467872d51eae4738b6cc4323de
  git_latest_tag   = $(shell cd $(KSU_SRC) && $(GIT_BIN) describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null | sed 's/^v//')
  
  $(shell cd $(KSU_SRC) 2>/dev/null && [ -f ../.git/shallow ] && $(GIT_BIN) fetch --unshallow 2>/dev/null)
-@@ -202,7 +218,7 @@ $(shell cd $(KSU_SRC) 2>/dev/null && [ -f ../.git/shallow ] && $(GIT_BIN) fetch
+@@ -203,7 +219,7 @@ $(shell cd $(KSU_SRC) 2>/dev/null && [ -f ../.git/shallow ] && $(GIT_BIN) fetch
  RELEASE_API_BASE := https://git.zako.shirkneko.top:20004/api/v1/repos/$(REPO_OWNER)/$(REPO_NAME)
  KSU_RELEASE_VER  := $(shell $(CURL_BIN) -s "$(RELEASE_API_BASE)/releases/latest" 2>/dev/null | grep -o '"tag_name":"[^"]*"' | head -1 | cut -d'"' -f4 | sed 's/^v//')
  RELEASE_COMMITS  := $(shell $(CURL_BIN) -s -D - -o /dev/null "$(RELEASE_API_BASE)/commits?sha=$(REPO_BRANCH)&limit=1" 2>/dev/null | tr -d '\r' | sed -n 's/^[Xx]-[Tt]otal-[Cc]ount:[[:space:]]*\([0-9]*\).*/\1/p')
