@@ -442,7 +442,7 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
                 common.reviewed_uapi(header.replace('__u32 flags;', '__u64 flags;'), name)
             with self.assertRaisesRegex(ValueError, 'ioctl'):
                 common.reviewed_uapi(header.replace("_IOR('K', 2", "_IOR('K', 3"), name)
-        accepted = {'kernelsu', 'kernelsu-next'}
+        accepted = {'kernelsu', 'kernelsu-next', 'kowsu', 'sukisu'}
         for name in common.REPOSITORIES:
             bumped = header.replace('= 6;', '= 7;')
             if name in accepted:

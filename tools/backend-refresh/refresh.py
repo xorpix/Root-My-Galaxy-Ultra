@@ -106,6 +106,14 @@ REVIEWED_HISTORY_BRIDGES = {
     # becomes 32794. Exact base/anchor only; another rewrite still needs review.
     ('kowsu', 'cc15fe01543d6aedca1b381ed4e0f0fd07941bba'):
         'c4c9385f1dbd1dd344eed1c5970417be8a1fe8d7',
+    # KowSU rewrote master again (31 behind, 34 ahead). UAPI rises 6 -> 7 with
+    # the UID-policy snapshot and event-fd ioctls already reviewed for KernelSU.
+    # GET_INFO, ioctl 2, install magic and flag bits are unchanged. The Samsung
+    # patch is rebased: module exit still restores sysfs, and the selinux-hide
+    # status-open helper unregisters the kprobe fallback before patch_text.
+    # Exact base/anchor only; another rewrite still needs review.
+    ('kowsu', 'c4c9385f1dbd1dd344eed1c5970417be8a1fe8d7'):
+        '4098c39088c9ca3720db97af2611ccc3d6a8800c',
 }
 
 

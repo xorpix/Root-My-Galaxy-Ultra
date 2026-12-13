@@ -189,11 +189,12 @@ the same way on 2026-10-24 for 1.2.24: its additions mirror the KernelSU 6
 symbol lookup command and preinit flag, every pre-existing downstream ioctl
 number and the GET_INFO layout stay as-is, and the get_feature supported byte
 became zero-compatible flag bits. KernelSU-Next follows the same reviewed UAPI 7.
-KowSU retains the UAPI 6 control contract and its own manager package and signer.
-Its 2026-12-11 history rewrite keeps the non-manager tree identical to cc15fe01.
-SukiSU Nova was reviewed the same way: UAPI 6, the same four-field GET_INFO
-layout, and a version of `30000 + commit count + 996`. Its manager package is
-`com.sukisu.nova`. See [its integration record](../../docs/sukisu-backend.md).
+KowSU and SukiSU Nova, reviewed on 2026-12-13, use that same UAPI 7. Their
+GET_INFO layout, ioctl 2, install-fd magic and existing flag bits are unchanged;
+ioctls 24 and 25 are the UID-policy snapshot and event fd. KowSU's Samsung patch
+is rebased onto 4098c390 after that history rewrite. SukiSU Nova's version remains
+`30000 + commit count + 996`, and its manager package is `com.sukisu.nova`.
+See [its integration record](../../docs/sukisu-backend.md).
 The generator patches each helper's expected UAPI and success
 message together, and the app requires that exact backend/API pair. Upstream UAPI
 headers remain unmodified. A new API number, control layout or GET_INFO ioctl
