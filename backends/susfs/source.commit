@@ -1,13 +1,11 @@
-tree aa36d4df5ddf13c40200e86a01bf36851535af7b
+tree 6413d7413f4ad5d4de00a798f7974b8386935a16
 parent 5aa17dbd8a5c6377d3ad1462ae5d79672b0603ff
-author RMGU <rmgu@localhost> 1796860800 +0100
-committer RMGU <rmgu@localhost> 1796860800 +0100
+author RMGU <rmgu@localhost> 1797236170 +0100
+committer RMGU <rmgu@localhost> 1797236170 +0100
 
-Hide recreated paths, refresh priority uids, and accept app su contexts
+Report SusFS 2.4.0: app kstat spoof and app-zygote umount
 
-A same-path rule now drops the previous inode, so a recreated file does not
-stay visible. The last priority package list is re-resolved every 15 seconds.
-SELinux setxattr, post_setxattr and setprocattr accept u:r:su, ksu, magisk and
-zygisk from app uids when KernelSU's hide flag or selinux_hide_force is set.
-The priority ABI check allows the timer and string imports and the new parameter.
-The shipped module binary is unchanged until the Android 16 DDK rebuild.
+kstat spoofs for every app uid, including su-granted apps, and holds 256
+rules. App-zygote isolated uids from 90000 are forced through the umount
+gate. The shipped module binary stays the previous build until the Android
+16 DDK rebuild.

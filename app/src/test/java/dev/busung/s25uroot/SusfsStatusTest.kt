@@ -9,7 +9,7 @@ class SusfsStatusTest {
     private fun reply(error: Int = 0, syscall: Long = 0, terminated: Boolean = true) =
         JSONObject().put("error", error).put("syscall", syscall).put("terminated", terminated)
     private fun live() = JSONObject().put("schema", 1).put("available", true)
-        .put("version", "v2.3.0").put("variant", "GKI")
+        .put("version", "v2.4.0").put("variant", "GKI")
         .put("features", JSONArray(requiredSusfsFeatures.toList()))
         .put("queries", JSONObject().put("version", reply()).put("variant", reply()).put("features", reply()))
     private fun unanswered(syscall: Long = -22L) = JSONObject().put("schema", 1).put("available", false)
@@ -59,7 +59,7 @@ class SusfsStatusTest {
     }
     @Test fun replyDataAlonePreventsAbsence() {
         val replies = listOf(
-            unanswered().put("version", "v2.3.0"),
+            unanswered().put("version", "v2.4.0"),
             unanswered().put("variant", "GKI"),
             unanswered().put("features", JSONArray(listOf("CONFIG_KSU_SUSFS_SUS_PATH"))),
         )

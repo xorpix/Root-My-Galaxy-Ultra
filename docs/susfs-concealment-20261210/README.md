@@ -12,3 +12,9 @@ workflow rebuilds `susfs_guard_lkm.ko` with the pinned Android 16 / 6.12 DDK.
 
 The shipped module binary stays the previous build until this workflow's bundle
 replaces it. No phone or long-uptime validation is claimed.
+
+## 2.4.0 behavior
+
+- kstat spoofs every app uid (`app id >= 10000`), including su-granted apps. The table holds 256 rules.
+- App-zygote isolated uids (90000-99999) are forced through the umount gate.
+- The shipped module binary stays the previous build until this workflow's bundle replaces it.

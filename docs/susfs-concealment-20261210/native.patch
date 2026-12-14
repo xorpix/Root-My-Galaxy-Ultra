@@ -11,6 +11,20 @@ index 3f4c304..76b032e 100644
               
  
  # 5.14+ replaced __flush_dcache_area/__flush_icache_range with
+diff --git a/kernel/ksu_umount_gate.h b/kernel/ksu_umount_gate.h
+index 472067e..2c97ae4 100644
+--- a/kernel/ksu_umount_gate.h
++++ b/kernel/ksu_umount_gate.h
+@@ -20,7 +20,8 @@ extern bool susfs_ksu_umount_gate_off;
+ bool susfs_ksu_umount_ask(uid_t uid);
+ 
+ #define SUSFS_PER_USER_RANGE		100000
+-#define SUSFS_FIRST_ISOLATED_UID	99000
++/* App-zygote isolated ids start at 90000. 99000 left those children off the forced umount path. */
++#define SUSFS_FIRST_ISOLATED_UID	90000
+ #define SUSFS_LAST_ISOLATED_UID		99999
+ 
+ static inline bool susfs_uid_is_isolated(uid_t uid)
 diff --git a/kernel/sus_path.c b/kernel/sus_path.c
 index 5700249..ac98910 100644
 --- a/kernel/sus_path.c
@@ -80,10 +94,68 @@ index cfc961d..901e4c9 100644
  int susfs_hide_syms_init(void);
  void susfs_hide_syms_exit(void);
  
+diff --git a/kernel/susfs_abi.h b/kernel/susfs_abi.h
+index 0f08a95..b0139cd 100644
+--- a/kernel/susfs_abi.h
++++ b/kernel/susfs_abi.h
+@@ -63,7 +63,7 @@
+ #define SUSFS_MAX_VERSION_BUFSIZE               16
+ #define SUSFS_MAX_VARIANT_BUFSIZE               16
+ 
+-#define SUSFS_VERSION_STR "v2.3.0"
++#define SUSFS_VERSION_STR "v2.4.0"
+ #define SUSFS_VARIANT_STR "GKI-LKM"
+ 
+ /* uid_scheme values of struct st_susfs_open_redirect (upstream enum UID_SCHEME, declared in
+diff --git a/kernel/susfs_kstat.c b/kernel/susfs_kstat.c
+index 0cc7f38..7b21f65 100644
+--- a/kernel/susfs_kstat.c
++++ b/kernel/susfs_kstat.c
+@@ -77,7 +77,7 @@
+ #define KSTAT_AUTO_SPOOF_FULL_CLONE (KSTAT_AUTO_SPOOF | \
+ 	KSTAT_SPOOF_NLINK | KSTAT_SPOOF_SIZE)
+ 
+-#define SUS_KSTAT_MAX 32
++#define SUS_KSTAT_MAX 256
+ /* Upstream's target_pathname is char[256]: a shorter buffer truncates a legal long path into a wrong rule. */
+ #define KSTAT_PATH_MAX 256
+ 
+@@ -178,18 +178,12 @@ static_assert(offsetof(struct stat, st_ctime) == ST_CTIME_OFF, "stat.st_ctime");
+ 
+ /* ---- the read gate ----
+  *
+- * Upstream gates every sus_kstat read on susfs_is_current_proc_umounted_app(), exactly
+- * (TIF_PROC_UMOUNTED && current_uid().val >= 10000).  KernelSU's setuid_hook sets that flag only
+- * when SUSFS integration is compiled into the kernel, and this device's kernel has none (zero susfs
+- * symbols in kallsyms) - and the gate now asks KernelSU directly: susfs_is_current_proc_umounted_app()
+- * resolves ksu_uid_should_umount() once at load (ksu_umount_gate.h, issue #34), so the old proxy no
+- * longer spoofs for the manager and su-granted apps; with the symbol unresolved it keeps that proxy,
+- * the same one sus_path keeps as its fallback.
+- * Without it the spoofing is visible to root too, wider than upstream.  Writers (supercall, /proc)
+- * are configuration and stay ungated. */
++ * 2.4 spoofs kstat for every app uid, including su-granted apps.  App id is
++ * uid % 100000, so secondary users count.  Root, system and shell stay
++ * visible.  Writers (supercall, /proc) stay ungated. */
+ static bool susfs_kstat_gate_ok(void)
+ {
+-	return susfs_is_current_proc_umounted_app();
++	return ((unsigned int)current_uid().val % 100000) >= 10000;
+ }
+ 
+ /* ---- table access ----
 diff --git a/kernel/susfs_main.c b/kernel/susfs_main.c
-index 4712a95..c7627d4 100644
+index 4712a95..166e239 100644
 --- a/kernel/susfs_main.c
 +++ b/kernel/susfs_main.c
+@@ -21,7 +21,7 @@
+  * host test models for this file do not provide. */
+ int ksu_patch_memory_init(void);
+ 
+-#define SUSFS_LKM_VERSION "2.3.0-gki"
++#define SUSFS_LKM_VERSION "2.4.0-gki"
+ /* The module's own name lives in susfs.h (SUSFS_LKM_MODULE_NAME / SUSFS_LKM_SYSFS_DIR):
+  * /sys/module's directory and the rules that hide it (susfs_hide_syms.c) must agree. */
+ 
 @@ -136,6 +136,9 @@ static struct {
      { "open_redirect",	susfs_open_redirect_init,	susfs_open_redirect_exit, false, false, SUSFS_FEAT_OPEN_REDIRECT },
      { "enable_log",	susfs_enable_log_init,		susfs_enable_log_exit,	false, true,  SUSFS_FEAT_ENABLE_LOG },
@@ -94,6 +166,12 @@ index 4712a95..c7627d4 100644
      { "hide_syms",	susfs_hide_syms_init,		susfs_hide_syms_exit,	false, true,  SUSFS_FEAT_HIDE_SYMS },
      /* Optional: no priority rule is accepted unless native AND compat hooks all armed. */
      { "priority_filter", susfs_priority_filter_init, susfs_priority_filter_exit,
+@@ -280,4 +283,4 @@ MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
+ #else
+ MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+ #endif
+-MODULE_DESCRIPTION("SUSFS guard LKM (susfs_guard_lkm) v2.3.0-gki");
++MODULE_DESCRIPTION("SUSFS guard LKM (susfs_guard_lkm) v2.4.0-gki");
 diff --git a/kernel/susfs_priority_filter.c b/kernel/susfs_priority_filter.c
 index 9d07f46..dd20123 100644
 --- a/kernel/susfs_priority_filter.c
@@ -435,6 +513,58 @@ index 7ca5094..13515d6 100644
  	/* hide_modules is not upstream's, so it is not listed here - the feature itself is unchanged. */
  };
  
+diff --git a/tests/audit_repairs/run.py b/tests/audit_repairs/run.py
+index 623c1c9..bd1a047 100644
+--- a/tests/audit_repairs/run.py
++++ b/tests/audit_repairs/run.py
+@@ -12,7 +12,7 @@ def fn(s,n):
+ mount=(root/'kernel/sus_mount.c').read_text()
+ syms=(root/'kernel/susfs_hide_syms.c').read_text()
+ stat=(root/'kernel/susfs_kstat.c').read_text()
+-fragment='#define SUS_KSTAT_MAX 32\n#define KSTAT_PATH_MAX 256\n'
++fragment='#define SUS_KSTAT_MAX 256\n#define KSTAT_PATH_MAX 256\n'
+ fragment+=stat[stat.index('struct sus_kstat_entry {'):stat.index('/* arm64 asm-generic struct stat offsets')]
+ fragment+=''.join(fn(stat,n) for n in ('susfs_kstat_gate_ok','susfs_kstat_table_empty','susfs_kstat_lookup'))
+ start=stat.index('struct kstat_call_counters {');fragment+=stat[start:stat.index('#define KSTAT_COUNTERS',start)]
+diff --git a/tests/audit_repairs/stat64-key.c b/tests/audit_repairs/stat64-key.c
+index 57b0d9a..ea0c1b9 100644
+--- a/tests/audit_repairs/stat64-key.c
++++ b/tests/audit_repairs/stat64-key.c
+@@ -9,6 +9,8 @@
+ #define spin_lock_irqsave(p,f) do { (void)(p); (f)=0; } while(0)
+ #define spin_unlock_irqrestore(p,f) do { (void)(p); (void)(f); } while(0)
+ static bool susfs_is_current_proc_umounted_app(void) { return true; }
++static struct { unsigned int val; } host_reader = {10362};
++#define current_uid() host_reader
+ static unsigned char buffer[104];
+ static void check_range(const void *p,size_t size) {
+     assert((uintptr_t)p>=(uintptr_t)buffer && size<=sizeof(buffer) &&
+diff --git a/tests/kstat_compat/run.py b/tests/kstat_compat/run.py
+index 574bb61..8baf9bf 100644
+--- a/tests/kstat_compat/run.py
++++ b/tests/kstat_compat/run.py
+@@ -8,7 +8,7 @@ def function(name):
+     m=re.search(r'^static [^\n]*\b'+name+r'\([^;{]*\)\n\{\n.*?^\}\n',text,re.M|re.S)
+     assert m,name
+     return m.group()
+-fragment='#define SUS_KSTAT_MAX 32\n#define KSTAT_PATH_MAX 256\n'
++fragment='#define SUS_KSTAT_MAX 256\n#define KSTAT_PATH_MAX 256\n'
+ fragment+=text[text.index('struct sus_kstat_entry {'):text.index('/* arm64 asm-generic struct stat offsets')]
+ for name in ('susfs_kstat_gate_ok','susfs_kstat_table_empty','susfs_kstat_lookup'): fragment+=function(name)
+ a=text.index('struct kstat_call_counters {');fragment+=text[a:text.index('#define KSTAT_COUNTERS',a)]
+diff --git a/tests/kstat_statx/run.py b/tests/kstat_statx/run.py
+index 426d429..7070eb8 100644
+--- a/tests/kstat_statx/run.py
++++ b/tests/kstat_statx/run.py
+@@ -27,7 +27,7 @@ def main():
+     here = Path(__file__).resolve().parent
+     source = args.source_dir.resolve() / 'kernel/susfs_kstat.c'
+     text = source.read_text()
+-    fragment = '#define SUS_KSTAT_MAX 32\n#define KSTAT_PATH_MAX 256\n'
++    fragment = '#define SUS_KSTAT_MAX 256\n#define KSTAT_PATH_MAX 256\n'
+     fragment += text[text.index('struct sus_kstat_entry {'):text.index('/* arm64 asm-generic struct stat offsets')]
+     for name in ('susfs_kstat_gate_ok', 'susfs_kstat_table_empty', 'susfs_kstat_lookup'):
+         fragment += function(text, name)
 diff --git a/tests/lifecycle/lifecycle_test.c b/tests/lifecycle/lifecycle_test.c
 index c2286c2..8a68aed 100644
 --- a/tests/lifecycle/lifecycle_test.c
@@ -457,7 +587,7 @@ index c2286c2..8a68aed 100644
  FEATURE(susfs_priority_filter, 12)
  /* fp_hook installs nothing itself (susfs_fp_init only resolves the sys_call_table), so
 diff --git a/tests/priority_filter/priority_test.c b/tests/priority_filter/priority_test.c
-index 918a065..5404b45 100644
+index 918a065..b548395 100644
 --- a/tests/priority_filter/priority_test.c
 +++ b/tests/priority_filter/priority_test.c
 @@ -103,6 +103,17 @@ static void *kzalloc(size_t n,int flags) {
@@ -491,6 +621,28 @@ index 918a065..5404b45 100644
  #include PRODUCTION
  
  static void as_root(void) {caller_uid=effective_uid=0;root_namespace=ksu_umount=true;}
+@@ -272,7 +289,7 @@ static void test_queries(void) {
+             assert(call(op,compat,op<PRIO_IOGET?PRIO_USER:IOPRIO_WHO_USER,10001,0)==-ESRCH);
+     }
+     as_app(20002);ksu_umount=false;assert(call(PRIO_GET,false,PRIO_USER,10001,0)==110);
+-    as_app(90002);ksu_umount=false;assert(call(PRIO_GET,false,PRIO_USER,10001,0)==110);
++    as_app(90002);ksu_umount=false;assert(call(PRIO_GET,false,PRIO_USER,10001,0)==-ESRCH); /* app-zygote isolated */
+     as_app(1010001);assert(call(PRIO_GET,false,PRIO_USER,10001,0)==110); /* same app across users */
+     as_app(99001);ksu_umount=false;assert(call(PRIO_GET,false,PRIO_USER,10001,0)==-ESRCH); /* isolated */
+     as_app(10002);ksu_umount=false;susfs_ksu_umount_gate_off=true;
+diff --git a/tests/userspace/status_test.c b/tests/userspace/status_test.c
+index b8d01e4..c92d42d 100644
+--- a/tests/userspace/status_test.c
++++ b/tests/userspace/status_test.c
+@@ -17,7 +17,7 @@ sysarg status_sys4(sysarg n, sysarg a, sysarg b, sysarg c, sysarg d)
+         if (mode == 4) memset(r->value, 'A', sizeof(r->value));
+     } else {
+         struct short_reply *r = (void *)d;
+-        strcpy(r->value, c == 0x555e1 ? "v2.3.0" : "GKI"); r->err = 0;
++        strcpy(r->value, c == 0x555e1 ? "v2.4.0" : "GKI"); r->err = 0;
+         if (mode == 5) strcpy(r->value, "GKI\"\\\n");
+     }
+     return 0;
 diff --git a/tools/check_priority_artifact.py b/tools/check_priority_artifact.py
 index e3e9855..344681d 100644
 --- a/tools/check_priority_artifact.py

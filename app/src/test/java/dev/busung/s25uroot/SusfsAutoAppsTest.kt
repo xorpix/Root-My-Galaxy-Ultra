@@ -154,7 +154,7 @@ class SusfsAutoAppsTest {
     }
 
     @Test fun bootRecordCannotCarryProtectionAcrossRebootsOrUidChanges() {
-        val text = """{"schema":1,"boot":"boot-a","appId":10123,"version":"v2.3.0","state":"Automatic"}"""
+        val text = """{"schema":1,"boot":"boot-a","appId":10123,"version":"v2.4.0","state":"Automatic"}"""
         assertEquals(SusfsAutoApps.State.Automatic, SusfsAutoApps.decodeRecord(text, "boot-a", 10123)!!.state)
         assertNull(SusfsAutoApps.decodeRecord(text, "boot-b", 10123))
         assertNull(SusfsAutoApps.decodeRecord(text, "boot-a", 10124))

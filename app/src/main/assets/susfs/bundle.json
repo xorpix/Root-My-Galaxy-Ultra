@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "96eaac16310f1b9c4b5efa8941b9b42537406cc8",
+  "sourceCommit": "9b7d8c9054c9b7da208a5eeb8280d116a233931a",
   "module": {
     "file": "susfs_guard_lkm.ko",
     "sha256": "f69615df11842085fc684382ef7043e279ce3b71f103da821bd058f17e2a2809",
