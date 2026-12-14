@@ -10,11 +10,11 @@ workflow rebuilds `susfs_guard_lkm.ko` with the pinned Android 16 / 6.12 DDK.
   is set, or `selinux_hide_force=1`. Root, system and shell are not matched.
   Missing the KernelSU flag leaves this layer off and does not refuse the module.
 
-The shipped module binary stays the previous build until this workflow's bundle
-replaces it. No phone or long-uptime validation is claimed.
+The shipped module is the Android 16 DDK rebuild of this source. No phone or
+long-uptime validation is claimed.
 
 ## 2.4.0 behavior
 
 - kstat spoofs every app uid (`app id >= 10000`), including su-granted apps. The table holds 256 rules.
 - App-zygote isolated uids (90000-99999) are forced through the umount gate.
-- The shipped module binary stays the previous build until this workflow's bundle replaces it.
+- The shipped module is the Android 16 DDK rebuild. No phone validation is claimed.

@@ -1,11 +1,11 @@
-tree 6413d7413f4ad5d4de00a798f7974b8386935a16
+tree 8c00ae1073a2411740989d171af2d1b38aabfb50
 parent 5aa17dbd8a5c6377d3ad1462ae5d79672b0603ff
-author RMGU <rmgu@localhost> 1797236170 +0100
-committer RMGU <rmgu@localhost> 1797236170 +0100
+author RMGU <rmgu@localhost> 1797237521 +0100
+committer RMGU <rmgu@localhost> 1797237521 +0100
 
 Report SusFS 2.4.0: app kstat spoof and app-zygote umount
 
 kstat spoofs for every app uid, including su-granted apps, and holds 256
 rules. App-zygote isolated uids from 90000 are forced through the umount
-gate. The shipped module binary stays the previous build until the Android
-16 DDK rebuild.
+gate. The module description version may change without a parameter change.
+The shipped module is rebuilt with the Android 16 DDK.

@@ -644,17 +644,27 @@ index b8d01e4..c92d42d 100644
      }
      return 0;
 diff --git a/tools/check_priority_artifact.py b/tools/check_priority_artifact.py
-index e3e9855..344681d 100644
+index e3e9855..d6224db 100644
 --- a/tools/check_priority_artifact.py
 +++ b/tools/check_priority_artifact.py
-@@ -51,8 +51,8 @@ checks={
+@@ -44,6 +44,9 @@ probe_words={n:candidate['types'].get(n) for n in probe_names}
+ kret_names=['cmdline_show_entry','cmdline_show_ret']
+ kret_words={n:candidate['types'].get(n) for n in kret_names}
+ added=sorted(set(candidate['imports'])-set(before['imports']));removed=sorted(set(before['imports'])-set(candidate['imports']))
++def comparable_modinfo(values):
++    # The version token in MODULE_DESCRIPTION is the only metadata allowed to move.
++    return sorted(re.sub(r'v\d+\.\d+\.\d+-gki', 'vVERSION-gki', v) if v.startswith('description=') else v for v in values)
+ checks={
+  '27_syscall_wrappers':len(wrappers)==27,
+  'all_incoming_kcfi_match_real_headers':all(v==word for v in words.values()),
+@@ -51,8 +54,8 @@ checks={
   'priority_probe_callbacks_match_real_headers':all(probe_words[n]==expected['types']['expected_post' if n.endswith('_post') else 'expected_pre'] for n in probe_names),
   'cmdline_return_callbacks_match_real_headers':expected['types'].get('expected_ret') is not None and all(kret_words[n]==expected['types']['expected_ret'] for n in kret_names),
   'baseline_imports_preserved':set(removed)==({'mas_find'} if a.baseline_is_audit else set()),
 - 'imports_match_expected_baseline':set(added)==({'deactivate_super'} if a.baseline_is_audit else (set() if a.baseline_is_priority else {'_ctype','strim','strsep','preempt_schedule'})),
 - 'module_metadata_matches_production_parameters':sorted(candidate['modinfo'])==sorted([v for v in before['modinfo'] if v != 'parmtype=fail_layer:int']+([] if a.baseline_is_priority or a.baseline_is_audit else ['parmtype=priority_auto_root:bool','parmtype=priority_appid:int'])),
 + 'imports_match_expected_baseline':set(added)==({'deactivate_super'} if a.baseline_is_audit else ({'init_timer_key','kstrdup'} if a.baseline_is_priority else {'_ctype','strim','strsep','preempt_schedule'})),
-+ 'module_metadata_matches_production_parameters':sorted(candidate['modinfo'])==sorted([v for v in before['modinfo'] if v != 'parmtype=fail_layer:int']+([] if a.baseline_is_audit else (['parmtype=selinux_hide_force:bool'] if a.baseline_is_priority else ['parmtype=priority_auto_root:bool','parmtype=priority_appid:int']))),
++ 'module_metadata_matches_production_parameters':comparable_modinfo(candidate['modinfo'])==comparable_modinfo([v for v in before['modinfo'] if v != 'parmtype=fail_layer:int']+([] if a.baseline_is_audit else (['parmtype=selinux_hide_force:bool'] if a.baseline_is_priority else ['parmtype=priority_auto_root:bool','parmtype=priority_appid:int']))),
   'version_table_shape_unchanged':candidate['version_section_sizes']==before['version_section_sizes'],
   'baseline_callback_types_preserved':all(candidate['types'].get(n)==v for n,v in before['types'].items() if n in candidate['types']),
  }
