@@ -192,7 +192,9 @@ became zero-compatible flag bits. KernelSU-Next follows the same reviewed UAPI 7
 KowSU and SukiSU Nova, reviewed on 2026-12-13, use that same UAPI 7. Their
 GET_INFO layout, ioctl 2, install-fd magic and existing flag bits are unchanged;
 ioctls 24 and 25 are the UID-policy snapshot and event fd. KowSU's Samsung patch
-is rebased onto 4098c390 after that history rewrite. SukiSU Nova's version remains
+still applies directly on `05fa1d8f` after the 2026-12-14 rewrite. That rewrite
+leaves the kernel and UAPI 7 unchanged; ksud's boot KMI parser adds an
+android17-6.18 generation suffix and does not change android16-6.12. SukiSU Nova's version remains
 `30000 + commit count + 996`, and its manager package is `com.sukisu.nova`.
 See [its integration record](../../docs/sukisu-backend.md).
 The generator patches each helper's expected UAPI and success

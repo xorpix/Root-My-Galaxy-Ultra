@@ -114,6 +114,16 @@ REVIEWED_HISTORY_BRIDGES = {
     # Exact base/anchor only; another rewrite still needs review.
     ('kowsu', 'c4c9385f1dbd1dd344eed1c5970417be8a1fe8d7'):
         '4098c39088c9ca3720db97af2611ccc3d6a8800c',
+    # KowSU rewrote master after 4098c390 (28 behind, 31 ahead). UAPI stays 7.
+    # Kernel and uapi trees are unchanged. The userspace delta is ksud's boot
+    # KMI parser: android17-6.18 gains a generation suffix (-kg5/-kg6), while
+    # android16-6.12 still resolves to android16-6.12. Build scripts follow the
+    # 20261202 DDK and those KMI names. Manager changes are markdown rendering
+    # and a translation squash. The Samsung patch applies directly. Commit count
+    # rises 2797 -> 2800, so the driver version becomes 32800. Exact base/anchor
+    # only; another rewrite still needs review.
+    ('kowsu', '4098c39088c9ca3720db97af2611ccc3d6a8800c'):
+        '05fa1d8f58f9f31146c317c2e3ecd92eddf8101e',
 }
 
 
