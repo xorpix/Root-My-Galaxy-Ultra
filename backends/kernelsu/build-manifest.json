@@ -22,15 +22,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-13",
-  "app_base_commit": "806590b9edf02785721b5e735f54934dd8fd9fca",
+  "created_utc": "2026-12-15",
+  "app_base_commit": "befdfb2f501695672566bf4786088ad5b55773fe",
   "upstream_repository": "https://github.com/tiann/KernelSU",
-  "upstream_commit": "bc3c423f98791c7c8e0932a9a7f2dd084351fd4d",
-  "upstream_commit_count": 2769,
-  "driver_version": 32769,
+  "upstream_commit": "861089b5a268567ea4fe5a611d2e258361e8d84e",
+  "upstream_commit_count": 2773,
+  "driver_version": 32773,
   "uapi_version": 7,
   "manager_required_uapi": 7,
-  "daemon_version": "3.3.2-2-gbc3c423f",
+  "daemon_version": "3.3.2-6-g861089b5",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -42,22 +42,22 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 5557024,
-      "sha256": "ab76887f0e45cf68ed886897950493fad6a131693820eec55f6c58ebc355fe95"
+      "size": 5558728,
+      "sha256": "ff3e602f1c302e115b6baa9b638c2830b1848c584616ff750c89f48ccb6ab5b3"
     },
     "kernelsu.ko": {
       "size": 474072,
-      "sha256": "36de8fc967c6f7b797d24888d054513aff01853fc49f1e66c51aa099e6f5f8d7"
+      "sha256": "0b8db092b3d5e7592291f4461b1c5cba8257d2640c5d8f09dd89907b1e2d9cca"
     },
     "helper": {
       "size": 24232,
-      "sha256": "345416d331b98b9433aebb5d3648093e7670066aacb1c450b29d1e0c7df410bd"
+      "sha256": "ee9b5bb44fad372e4389d9d4d1ca44a19cb04ec7db9ac0c8dfdb0f921c9170a1"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32769.patch",
+    "path": "samsung-compat-32773.patch",
     "size": 73276,
-    "sha256": "7760f071a29a311ecf2a303dbb4aa136bb5531c686f0651000a3c5bd0bd01135"
+    "sha256": "821fa9982956ada9254258429a126187f5b39a6d329a0146a817c96ed4de2d8d"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "e55012e832d5acb5f72590948ac9a2dd63b444b9321e751b65f0c517ba5c6bf0",
@@ -76,10 +76,10 @@
     "kernel/policy/app_profile.c": "ed726a7c12eb431389277efa02f4c65e1bda8d54c21742af40d990afb7834d49",
     "kernel/selinux/selinux.c": "8acc0e979b9d2f242dd16af856dda99bb866f9a62781f71b18cacb1995d43489",
     "userspace/ksud/src/late_load.rs": "9a0e6743a7b7cd260651bf215bd61203277e3b678abf115c31add44b9d2481e2",
-    "userspace/ksud/src/soft_reboot.rs": "3b4de8e7112f43240969ad16c0e4e6938713c814d77f832e7932d75e547af407",
+    "userspace/ksud/src/soft_reboot.rs": "894cbbd5c2a04718e8296efac6094568f3e8a46c993ea6090de99cd77048a7c8",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.4.18",
-  "previous_upstream_commit": "825a389b6880bfdd483ab80e2d5949d0456162e0",
+  "app_version": "1.4.19",
+  "previous_upstream_commit": "bc3c423f98791c7c8e0932a9a7f2dd084351fd4d",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

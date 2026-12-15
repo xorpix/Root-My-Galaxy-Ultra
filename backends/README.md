@@ -2,11 +2,11 @@
 
 | Backend | Driver / UAPI | Source | Daemon |
 |---|---|---|---|
-| KernelSU | 32769 / 7 | [bc3c423f](https://github.com/tiann/KernelSU/commit/bc3c423f98791c7c8e0932a9a7f2dd084351fd4d) | 3.3.2-2-gbc3c423f |
-| KernelSU-Next | 33763 / 7 | [233dc619](https://github.com/KernelSU-Next/KernelSU-Next/commit/233dc619bd3af48e7007864228655d8cbe3f6458) | 3.4.2-408-g233dc619 |
+| KernelSU | 32773 / 7 | [861089b5](https://github.com/tiann/KernelSU/commit/861089b5a268567ea4fe5a611d2e258361e8d84e) | 3.3.2-6-g861089b5 |
+| KernelSU-Next | 33765 / 7 | [9dce8be9](https://github.com/KernelSU-Next/KernelSU-Next/commit/9dce8be9f3e43d2fc4120fc5e952b91202f106df) | 3.4.2-410-g9dce8be9 |
 | BakaSU | 35308 / 6 | [ee6f4c6d](https://github.com/Baka-SU/BakaSU/commit/ee6f4c6d95aceb355856382e933b796e32df47d1) | 4.2.0-rc3-137-gee6f4c6d |
-| KowSU | 32797 / 7 | [4098c390](https://github.com/KOWX712/KernelSU/commit/4098c39088c9ca3720db97af2611ccc3d6a8800c) | 3.3.2-30-g4098c390 |
-| SukiSU Nova | 35189 / 7 | [2fdbb653](https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/commit/2fdbb653c467b3335d3a3d17c279a4fd750ff5d9) | manager-ci |
+| KowSU | 32800 / 7 | [05fa1d8f](https://github.com/KOWX712/KernelSU/commit/05fa1d8f58f9f31146c317c2e3ecd92eddf8101e) | 3.3.2-33-g05fa1d8f |
+| SukiSU Nova | 35192 / 7 | [4af42700](https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/commit/4af427006d570ab563d886fbe842a8ddeb1e890d) | manager-ci |
 
 Each folder contains the exact driver/daemon hashes and the complete Samsung
 compatibility patch for that revision. Keep these records in git: they are used

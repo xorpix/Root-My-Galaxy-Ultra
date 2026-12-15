@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "created_utc": "2026-12-13",
-  "app_version": "1.4.18",
-  "app_base_commit": "806590b9edf02785721b5e735f54934dd8fd9fca",
+  "created_utc": "2026-12-15",
+  "app_version": "1.4.19",
+  "app_base_commit": "befdfb2f501695672566bf4786088ad5b55773fe",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
-  "upstream_commit": "233dc619bd3af48e7007864228655d8cbe3f6458",
-  "previous_upstream_commit": "24333d04015b1ff00cfca94da4d2273d35cb6490",
-  "upstream_commit_count": 3763,
-  "driver_version": 33763,
+  "upstream_commit": "9dce8be9f3e43d2fc4120fc5e952b91202f106df",
+  "previous_upstream_commit": "233dc619bd3af48e7007864228655d8cbe3f6458",
+  "upstream_commit_count": 3765,
+  "driver_version": 33765,
   "uapi_version": 7,
-  "daemon_version": "3.4.2-408-g233dc619",
+  "daemon_version": "3.4.2-410-g9dce8be9",
   "source_provenance": "Existing complete Samsung compatibility patch rebased onto the pinned UAPI 5 upstream; late-load Rust hunks carried forward with current ScriptWait API.",
   "companion_patch": {
     "repository": "https://github.com/rushiranpise/Root-My-Galaxy-Payloads",
@@ -35,22 +35,22 @@
   },
   "outputs": {
     "ksud": {
-      "size": 4392144,
-      "sha256": "fa15ff4226cf972396810f7d2d949c817b9dc459e2cf12793cc7a161c0f58c59"
+      "size": 4393168,
+      "sha256": "aaf9b9ca2309c0ac0c3030f07acdd027fa9d798c52080e2c13d09777168157be"
     },
     "kernelsu.ko": {
       "size": 584576,
-      "sha256": "2bea2b7eca21c3664fcd0885385b2a3b7052adb12c48401f38a16dd214571844"
+      "sha256": "fcdd795d31b6e571f717317ebff96e0361319793429a549fc282c6052b7a4645"
     },
     "helper": {
       "size": 24232,
-      "sha256": "e60859301653450f33bb2897206e1e816baba05adb6e6c8becf9a505f84c1ace"
+      "sha256": "555d6d57f772426b2411e62e2255a3ff40a953a9525e2f12866860912c0fb1bd"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-33763.patch",
+    "path": "samsung-compat-33765.patch",
     "size": 77739,
-    "sha256": "abb79bd22c5998677675a64784004acc665a23d7f04ac9e218524aa89ef459f3"
+    "sha256": "ef4979e1ab2ad2d1a7071567e5a89f050c515dc1928049a33f474e6dc9d061a4"
   },
   "validation": {
     "kernel_build": "passed",
@@ -79,7 +79,7 @@
     "kernel/policy/app_profile.c": "e7da56b2cd85327b3f7d06f02e06aaca4ff64bff6132ffefd346c9124febf784",
     "kernel/selinux/selinux.c": "fb3f82179ad364ac50ac148e0c014d4f822bc586251f3efa5ee4422687a2c036",
     "userspace/ksud/src/late_load.rs": "e94de18bd1ea2972b4e1d467272da0826b8ce3e53b8e1dd8fc0655812ae03478",
-    "userspace/ksud/src/soft_reboot.rs": "f76c3603e9699758c340f983c150ebc20475697f847fff4c3a9758c0eb77fe32",
+    "userspace/ksud/src/soft_reboot.rs": "684ba64e97c2407fbf2a67b746df0e207ebcc9c72540c225fad579fa8d233b34",
     "userspace/ksud/src/susfsd.rs": "3c944df9030528ea786f83fea0b37f5148e7c90aa991708f495a2f57ff995e9e",
     "userspace/ksud/src/utils.rs": "19c1e30907bd278399aad343cab48bf3731051ec9397754be52aacdcc412ce00",
     "userspace/ksuinit/src/lib.rs": "7610f4340a5a2b2498554e8e0cd5886da24b7c17bcfb65c7aff5d3eb3c3f1c54"

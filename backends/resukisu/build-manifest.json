@@ -23,8 +23,8 @@
     "path": "kernelsu/patches/ReSukiSU-v4.2.0-rc3-samsung-kdp-rkp-defex.patch",
     "sha256": "6f4be33d5f558865f02e6d0010f40320f540c78f80c999ad6bf0b8f22275b4f4"
   },
-  "created_utc": "2026-12-13",
-  "app_base_commit": "806590b9edf02785721b5e735f54934dd8fd9fca",
+  "created_utc": "2026-12-15",
+  "app_base_commit": "befdfb2f501695672566bf4786088ad5b55773fe",
   "upstream_repository": "https://github.com/Baka-SU/BakaSU",
   "upstream_commit": "ee6f4c6d95aceb355856382e933b796e32df47d1",
   "upstream_commit_count": 4608,
@@ -44,7 +44,7 @@
   "outputs": {
     "ksud": {
       "size": 4519280,
-      "sha256": "6c8a29e28d1826323580995c49d617579fcf18a99e072b99c9006404645a0698"
+      "sha256": "9c7310aaf441e3af03582fe2b01404ea4223ebe2ac82bf28c7f5cd77dcf68490"
     },
     "kernelsu.ko": {
       "size": 525120,
@@ -84,7 +84,7 @@
     "userspace/ksud/src/android/utils.rs": "0199b78828aaf9fab2474c60d07b8c273b093e6911b7b1875c5078a3ba605e8a",
     "userspace/ksuinit/src/lib.rs": "44d21ff0c74a7fca0b043c3a1780a853d8c942a9eb2139ec59436b8aba9cdf5f"
   },
-  "app_version": "1.4.18",
-  "previous_upstream_commit": "dca70aefe5dc9e3abc09f2998ac643ffc83fd60f",
+  "app_version": "1.4.19",
+  "previous_upstream_commit": "ee6f4c6d95aceb355856382e933b796e32df47d1",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

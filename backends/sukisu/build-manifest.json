@@ -1,34 +1,34 @@
 {
-  "driver_version": 35189,
+  "driver_version": 35192,
   "uapi_version": 7,
-  "upstream_commit": "2fdbb653c467b3335d3a3d17c279a4fd750ff5d9",
+  "upstream_commit": "4af427006d570ab563d886fbe842a8ddeb1e890d",
   "rebased_patch": {
-    "path": "samsung-compat-35189.patch",
+    "path": "samsung-compat-35192.patch",
     "size": 74828,
     "sha256": "17942af64785877ee2752f01bd681df7ac7ae25cdd35fe94acf52fc01cd5deb9"
   },
   "outputs": {
     "ksud": {
-      "size": 6664696,
-      "sha256": "729cd0bf26df94b45313d851194df7d82086ff8fd3f68b9f9a985500fe12e54f"
+      "size": 6665504,
+      "sha256": "3b80ea4ae8ac90a74700b8c4929b9c14f7cd50c6cbad0e0498d60cee614314b5"
     },
     "kernelsu.ko": {
       "size": 634624,
-      "sha256": "022da64ba8d535e4e4069e6ec5f1c17d2bcb1fc353a7cfe53c262dc6abd2cc86"
+      "sha256": "371b60788f0a57d0ec1370b8376356f032f7490b2692ec32ed467839720237d9"
     },
     "helper": {
       "size": 24232,
-      "sha256": "30d53f5da7e1203f70eff059d163cd3394e41a1dd5f70189d7256766e1bc8f3f"
+      "sha256": "3dcd1203ff5623b43328e0c6e6ea20f70568a62e3527e0058f1658107c36e861"
     }
   },
   "toolchains": {
     "daemon_rust": "1.98.1"
   },
-  "created_utc": "2026-12-13",
-  "app_base_commit": "806590b9edf02785721b5e735f54934dd8fd9fca",
+  "created_utc": "2026-12-15",
+  "app_base_commit": "befdfb2f501695672566bf4786088ad5b55773fe",
   "upstream_repository": "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU",
-  "previous_upstream_commit": "d481f4d0965a418fbe5bb7d9986306d6f5d3735a",
-  "upstream_commit_count": 4193,
+  "previous_upstream_commit": "2fdbb653c467b3335d3a3d17c279a4fd750ff5d9",
+  "upstream_commit_count": 4196,
   "manager_required_uapi": 7,
   "daemon_version": "manager-ci",
   "validation": {
@@ -59,5 +59,5 @@
     "userspace/ksud/src/soft_reboot.rs": "7550112226eb681723272611d635789a47842007f068323059894e9a9c77c309",
     "userspace/ksud/src/utils.rs": "22bc085e31cce92a6ea2b1c42ee08c17eaed16402afff227ef70717dc3b4f37a"
   },
-  "app_version": "1.4.18"
+  "app_version": "1.4.19"
 }

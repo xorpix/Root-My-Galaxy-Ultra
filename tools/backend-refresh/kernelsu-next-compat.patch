@@ -1668,10 +1668,10 @@ index 96de2f8c2bc5922960d8b808c8b89ab6caf2234a..66dd4ab0659d2dba2c098252547cc066
      Ok(())
  }
 diff --git a/userspace/ksud/src/soft_reboot.rs b/userspace/ksud/src/soft_reboot.rs
-index d9eb492bf637ae36456fbd77577aa85c8a7ff122..1fb6ed45c923daba7660b812993f046462d2a174 100644
+index 832117b9fd60a7120a59f39893787811bcffbc50..795c613a7ba6a5aee0d3402bc58e99f5a2c0b03d 100644
 --- a/userspace/ksud/src/soft_reboot.rs
 +++ b/userspace/ksud/src/soft_reboot.rs
-@@ -204,6 +204,17 @@ pub fn soft_reboot() -> Result<()> {
+@@ -208,6 +208,17 @@ pub fn soft_reboot() -> Result<()> {
  
      info!("post-fs-data");
      on_post_fs_data()?;
@@ -1689,7 +1689,7 @@ index d9eb492bf637ae36456fbd77577aa85c8a7ff122..1fb6ed45c923daba7660b812993f0464
      info!("start");
      let status = Command::new("start").status().context("start failed")?;
      if !status.success() {
-@@ -220,3 +231,278 @@ pub fn soft_reboot() -> Result<()> {
+@@ -224,3 +235,278 @@ pub fn soft_reboot() -> Result<()> {
          _exit(0);
      }
  }
