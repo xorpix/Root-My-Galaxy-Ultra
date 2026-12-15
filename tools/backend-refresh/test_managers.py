@@ -194,7 +194,8 @@ class ManagerTests(unittest.TestCase):
         common.write_json(self.project / 'tools/backend-refresh/targets.json', self.config)
         self.client = FakeGitHub(self.config, self.readme)
         report = self.update()
-        self.assertEqual({'kernelsu': 6, 'kernelsu-next': 5, 'resukisu': 5, 'kowsu': 6, 'sukisu': 6}, report['required_uapi'])
+        self.assertEqual({name: target['uapi'] for name, target in self.config['backends'].items()},
+                         report['required_uapi'])
         for name, record in report['managers'].items():
             self.assertEqual('matched', record['status'])
             self.assertEqual(self.config['backends'][name]['uapi'], record['uapi'])
@@ -259,11 +260,12 @@ class ManagerTests(unittest.TestCase):
         version = self.config['backends']['sukisu']['version']
         filename = f'SukiSU_Nova_v3.0.0-r1_{version}-arm64-v8a-release.apk'
         apk = self.client.payloads[managers.FORGEJO_RELEASES['sukisu'][2] + filename]
-        record = managers.verify_manager_apk(apk, 'sukisu', 6, version, filename)
-        self.assertEqual(6, record['uapi'])
+        uapi = self.config['backends']['sukisu']['uapi']
+        record = managers.verify_manager_apk(apk, 'sukisu', uapi, version, filename)
+        self.assertEqual(uapi, record['uapi'])
         self.assertEqual(version, record['manager_version'])
-        with self.assertRaisesRegex(ValueError, 'UAPI 6'):
-            managers.verify_manager_apk(apk, 'sukisu', 5, version, filename)
+        with self.assertRaisesRegex(ValueError, f'UAPI {uapi}'):
+            managers.verify_manager_apk(apk, 'sukisu', uapi - 1, version, filename)
         report = self.update()
         self.assertEqual('matched', report['managers']['sukisu']['status'])
         self.assertTrue(report['managers']['sukisu']['download_url'].startswith(
