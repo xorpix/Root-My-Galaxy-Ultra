@@ -23,9 +23,9 @@ fun signingProperty(envName: String, propertyName: String): String? =
 // `$appVersionBase` and both workflows read this literal out of this file, so it has to stay a
 // plain string here rather than being assembled from somewhere else.
 //
-// Policy: major stays 1; minor grows per supported firmware generation
-// (1.1 = BZIG/OneUI 9); patch grows per fix on one generation (1.1.1, ...).
-val appVersionBase = "1.4.19"
+// Policy: major stays 1. A minor bump is a new root method or firmware generation
+// (1.5 = CVE-2026-99491; 1.1 = BZIG/One UI 9). Patch grows per fix on that line.
+val appVersionBase = "1.5.0"
 
 // An offset under the version code, not a version of its own: the code is this plus the clock, and the
 // only rule is that it may be raised and never lowered - lowering it would put a new build below an
