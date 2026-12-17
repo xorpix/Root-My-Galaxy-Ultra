@@ -158,6 +158,14 @@ class EarlyRootService : Service() {
             return
         }
         val snapshot = EarlyRootDevice.current(helper)
+        // A policy saved while DirtyFrag was the default must not spend this boot.
+        // December One UI 9 and Beta 3 both select CVE, which cannot run here.
+        if (cveIsTheDefaultMethod(snapshot.kernelRelease)) {
+            EarlyRootStore.record(this, bootToken, "skipped",
+                "This kernel uses CVE-2026-99491 after unlock", startedLocked, evidence = launchEvidence)
+            if (unlocked()) AutoRootService.start(this)
+            return
+        }
         val profile = DfCatalog.load(this, snapshot).singleOrNull { current.matches(snapshot, it) }
             ?: error("Firmware or bundled backend changed. Complete a manual root run and enable early root again.")
         check(DfCatalog.isDirtyFragPayload(profile)) {

@@ -22,7 +22,7 @@ class Cve99491CatalogTest {
         incremental = "test-regional-firmware",
     )
 
-    @Test fun betaDefaultsToCveAndStableKeepsDirtyFragWithBothAsExplicitAlternatives() {
+    @Test fun profiledPrebuiltsDefaultToCveAndKeepDirtyFragAsAnAlternative() {
         releases.forEach { (build, release) ->
             val snapshot = device.copy(
                 model = if (build.startsWith("S948B")) "SM-S948B" else "SM-S948U",
@@ -35,8 +35,7 @@ class Cve99491CatalogTest {
                 val cve = targets.single { it.matches(snapshot) && it.flavor == flavor && DfCatalog.isCve99491Payload(it) }
                 val dirty = targets.single { it.matches(snapshot) && it.flavor == flavor && DfCatalog.isDirtyFragPayload(it) }
                 val selected = requireNotNull(targets.resolveFor(snapshot, flavor))
-                val beta = build.endsWith("ZZLC")
-                assertEquals(if (beta) cve else dirty, selected)
+                assertEquals(cve, selected)
                 assertNotEquals(cve.profileId, dirty.profileId)
                 assertTrue(cve.profileId.startsWith("cve-s26-"))
 
@@ -157,10 +156,10 @@ class Cve99491CatalogTest {
             )
             val targets = DfCatalog.forDevice(catalog(), snapshot)
             val sorted = targets.sortedBy { it.displayName }
-            val beta = build.endsWith("ZZLC")
             KernelSuFlavor.entries.forEach { flavor ->
-                assertEquals(!beta, showsBeforeUnlockSwitch(snapshot, targets, flavor))
-                assertEquals(!beta, showsBeforeUnlockSwitch(snapshot, sorted, flavor))
+                assertFalse(showsBeforeUnlockSwitch(snapshot, targets, flavor))
+                assertFalse(showsBeforeUnlockSwitch(snapshot, sorted, flavor))
+                assertTrue(cveIsTheDefaultMethod(release))
             }
         }
         assertTrue(showsBeforeUnlockSwitch(device, emptyList(), KernelSuFlavor.KernelSu))
@@ -206,15 +205,13 @@ class Cve99491CatalogTest {
         val stableCve = stableTargets.single {
             it.matches(stable) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
         }
-        assertEquals(stableTargets.single {
-            it.matches(stable) && it.flavor == flavor && DfCatalog.isDirtyFragPayload(it)
-        }, stableTargets.resolveFor(stable, flavor))
+        assertEquals(stableCve, stableTargets.resolveFor(stable, flavor))
         assertEquals("S948BXXS7BZL3", Cve99491Catalog.profileFor(stableCve)?.build)
         assertEquals(stable.kernelRelease, stableCve.firmware?.kernelRelease)
         assertTrue(stableCve.displayName.contains("S948NKSS7BZL3"))
         assertFalse(stableCve.displayName.contains("S948BXXS7BZL3"))
         assertFalse(stableCve.displayName.contains("dirtyfrag", ignoreCase = true))
-        assertTrue(showsBeforeUnlockSwitch(stable, stableTargets, flavor))
+        assertFalse(showsBeforeUnlockSwitch(stable, stableTargets, flavor))
 
         listOf("SM-S948B/DS", "SM-S948U1", "SM-S9480", "SC-53G", "SCG37").forEach { model ->
             val snapshot = stable.copy(model = model)
@@ -222,7 +219,7 @@ class Cve99491CatalogTest {
             assertNotNull(targets.singleOrNull {
                 it.matches(snapshot) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
             })
-            assertTrue(DfCatalog.isDirtyFragPayload(requireNotNull(targets.resolveFor(snapshot, flavor))))
+            assertTrue(DfCatalog.isCve99491Payload(requireNotNull(targets.resolveFor(snapshot, flavor))))
         }
 
         val betaTargets = DfCatalog.forDevice(catalog(), beta)

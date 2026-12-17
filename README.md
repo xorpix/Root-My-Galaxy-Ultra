@@ -70,16 +70,17 @@ Japanese carrier models `SC-53G` and `SCG37`. All routes require **m3q**,
 |---|---|---|---|
 | SM-S948B / `S948BXXS4AZHL`, Android 16 / API 36 | Exact recorded AZHL kernel | M3Q / GhostLock | Yes, running as shell through wireless debugging |
 | S26 Ultra regional and carrier variants, Android API 36 or newer | `android16` / Linux `6.12` GKI family | DirtyFrag | No |
-| Four exact S948 profiles, including One UI 9.5 Beta 3 | Exact full `uname -r` in the [CVE profile guide](docs/cve-2026-99491.md) | CVE-2026-99491 alternative; default on Beta 3 | Yes, running as shell through wireless debugging |
+| December One UI 9.0 and One UI 9.5 Beta 3, plus family unames on the same GKI prebuilt | `p84ec37b` or `p79489ee` in the [CVE profile guide](docs/cve-2026-99491.md) | CVE-2026-99491 | Yes, running as shell through wireless debugging |
 
 DirtyFrag selects the shared helper and matched backend payloads by kernel family.
 It automatically creates profiles containing the phone's actual model, firmware,
 full kernel release, SDK, ABI and page size; a firmware whitelist is not required.
 The recorded BZIG and Canadian BZID entries keep their existing profile IDs.
 Four exact kernel releases offer [CVE-2026-99491](docs/cve-2026-99491.md)
-with Shizuku and RMGU's existing five backend daemons. It is the default on the
-two Beta 3 profiles and an explicit alternative on stable One UI 9.0; nearby or
-unknown kernels keep DirtyFrag. BZJA (`S948BXXU5BZJA`) root and SusFS have been
+with Shizuku and RMGU's existing five backend daemons. It is the default on
+December One UI 9.0 (`p84ec37b`) and One UI 9.5 Beta 3 (`p79489ee`), including
+other S26 Ultra unames that share that prebuilt. DirtyFrag remains an explicit
+alternative on those kernels. Nearby or unknown kernels keep DirtyFrag. BZJA (`S948BXXU5BZJA`) root and SusFS have been
 confirmed by the maintainer; users have also reported successful tests on other
 S26 Ultra variants.
 
@@ -152,10 +153,10 @@ Start from a full reboot. Start Shizuku through **wireless debugging** as shell
 UID 2000 and grant RMGU access. The app offers this route for the four tested
 releases in the [CVE guide](docs/cve-2026-99491.md), and for any other S26 Ultra
 variant whose GKI prebuilt id is the same (`p84ec37b` or `p79489ee`). A
-different prebuilt stays on DirtyFrag. Beta 3 selects CVE by default; stable
-One UI 9.0 keeps DirtyFrag unless CVE is chosen. The run uses the
+different prebuilt stays on DirtyFrag. December One UI 9.0 and Beta 3 select
+CVE by default. The run uses the
 same backend, module controls, verification and recovery flow as DirtyFrag.
-Before-first-unlock remains DirtyFrag-only.
+Before-first-unlock remains DirtyFrag-only and is hidden where CVE is the default.
 
 <a id="backends"></a>
 <a id="-backends-and-manager-apps"></a>

@@ -25,7 +25,7 @@ fun signingProperty(envName: String, propertyName: String): String? =
 //
 // Policy: major stays 1. A minor bump is a new root method or firmware generation
 // (1.5 = CVE-2026-99491; 1.1 = BZIG/One UI 9). Patch grows per fix on that line.
-val appVersionBase = "1.5.0"
+val appVersionBase = "1.5.1"
 
 // An offset under the version code, not a version of its own: the code is this plus the clock, and the
 // only rule is that it may be raised and never lowered - lowering it would put a new build below an

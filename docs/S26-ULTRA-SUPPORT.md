@@ -32,10 +32,10 @@ families and 16 KB pages need matching bridges and backend builds before use.
 The exact SM-S948B / S948BXXS4AZHL identity continues to select M3Q/GhostLock
 with Shizuku. [CVE-2026-99491](cve-2026-99491.md) is offered when `uname -r` is
 one of the four tested releases, or another family variant whose GKI prebuilt
-is the same (`p84ec37b` on stable One UI 9.0, `p79489ee` on One UI 9.5 Beta 3).
-The beta prebuilt selects CVE by default. The stable prebuilt keeps DirtyFrag
-and offers CVE as an alternative. Every other eligible identity, including a
-different GKI prebuilt, selects DirtyFrag only.
+is the same (`p84ec37b` on December One UI 9.0, `p79489ee` on One UI 9.5 Beta 3).
+Both of those prebuilts select CVE by default. DirtyFrag remains an explicit
+alternative there and is still the only method on every other eligible
+identity, including a different GKI prebuilt.
 
 For eligible DirtyFrag devices and the exact AZHL identity, the Install button
 opens the installer without the extra install confirmation. The backend

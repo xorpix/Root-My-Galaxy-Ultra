@@ -141,10 +141,10 @@ internal object DfCatalog {
                 routePolicy = Cve99491Catalog.route,
                 exploit = Cve99491Catalog.exploitArtifact,
             )
-            // Beta 3 is the reported DirtyFrag failure and selects CVE first.
-            // Stable One UI 9.0 keeps its proven no-Shizuku default; CVE is an
-            // explicit alternative through the existing target picker.
-            if (runtime.build.endsWith("ZZLC")) listOf(cve, profile) else listOf(profile, cve)
+            // DirtyFrag's page-cache patch fails on both tested prebuilts
+            // (December One UI 9.0 and One UI 9.5 Beta 3). CVE is the default.
+            // DirtyFrag stays selectable. A kernel with no CVE profile is unchanged.
+            listOf(cve, profile)
         }
     }
 

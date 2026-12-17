@@ -42,16 +42,20 @@ internal enum class EarlyRootAvailability {
  * That path only runs DirtyFrag. CVE-2026-99491 and GhostLock both need a live Shizuku shell, which
  * does not exist at the lock screen, so the switch is absent for them rather than shown as a control
  * that cannot succeed. On a kernel that offers both, the switch follows the method the app selects
- * by default: DirtyFrag on stable, CVE on One UI 9.5 Beta 3. List order does not matter, because the
- * target catalog is sorted for display and that sort must not hide the switch on a DirtyFrag phone.
+ * by default. Both tested GKI prebuilts select CVE, because DirtyFrag is patched there. List order
+ * does not matter: the target catalog is sorted for display and that sort must not hide the switch
+ * on a DirtyFrag-only phone.
  */
+internal fun cveIsTheDefaultMethod(kernelRelease: String): Boolean =
+    Cve99491Catalog.forKernel(kernelRelease) != null
+
 internal fun showsBeforeUnlockSwitch(
     snapshot: DeviceSnapshot,
     profiles: List<TargetProfile>,
     flavor: KernelSuFlavor,
 ): Boolean {
     if (AzhlPort.identity.matches(snapshot) || !DfPort.matches(snapshot)) return false
-    if (Cve99491Catalog.forKernel(snapshot.kernelRelease)?.build?.endsWith("ZZLC") == true) return false
+    if (cveIsTheDefaultMethod(snapshot.kernelRelease)) return false
     if (profiles.isEmpty()) return true
     val matched = profiles.filter { it.flavor == flavor && it.matches(snapshot) }
     if (matched.isEmpty()) return true
