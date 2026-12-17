@@ -582,13 +582,13 @@ object AppPreferences {
      * the whole interval. Every method honors it, including DirtyFrag. Separate from the
      * manual AZHL settle so tuning one does not rewrite the other.
      */
-    fun autoRootSettleSeconds(context: Context): Int = BootSettle.normalize(
+    fun autoRootSettleSeconds(context: Context): Int = BootSettle.clampAutoDelay(
         prefs(context).getInt(AUTO_ROOT_SETTLE_SECONDS, BootSettle.AUTO_ROOT_DEFAULT_SECONDS),
     )
 
     fun setAutoRootSettleSeconds(context: Context, seconds: Int) {
         prefs(context).edit()
-            .putInt(AUTO_ROOT_SETTLE_SECONDS, BootSettle.normalize(seconds))
+            .putInt(AUTO_ROOT_SETTLE_SECONDS, BootSettle.clampAutoDelay(seconds))
             .apply()
         EarlyRootStore.syncOptions(context)
     }

@@ -230,7 +230,10 @@
     <string name="shizuku_token_dialog_label">Ficha</string>
     <string name="shizuku_token_dialog_help">Coloque o token fornecido pela sua compilação Shizuku.</string>
     <string name="settings_autoroot_settle">Atraso do root na inicialização</string>
-    <string name="settings_autoroot_settle_summary">Por quanto tempo o root automático espera antes de começar. Métodos com Shizuku iniciam essa espera quando o Shizuku está pronto, não na inicialização.</string>
+    <string name="settings_autoroot_settle_summary">Toque para escolher qualquer espera, até uma hora. Métodos com Shizuku iniciam essa espera quando o Shizuku está pronto, não na inicialização.</string>
+    <string name="delay_clock_minutes">Minutos</string>
+    <string name="delay_clock_seconds">Segundos</string>
+    <string name="delay_clock_off">Desligado</string>
     <string name="settings_boot_settle">Espera após a inicialização</string>
     <string name="settings_boot_settle_summary">Quanto uma nova execução aguarda após a reinicialização antes de começar.</string>
     <string name="status_boot_settle">Aguardando que o dispositivo se instale: %1$s</string>

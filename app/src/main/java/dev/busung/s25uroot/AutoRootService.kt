@@ -242,10 +242,11 @@ class AutoRootService : Service() {
             }
             AutoRootDecision.Run -> Unit
         }
-        val wakeLock = acquireGateWakeLock()
         val settleSeconds = AutoRootSupport.bootPayloadSettleSeconds(this, retryArmedThisBoot)
+        val budget = GATE_LIMIT_MILLIS + settleSeconds * 1_000L
+        val wakeLock = acquireGateWakeLock(budget)
         try {
-            withTimeout(GATE_LIMIT_MILLIS + settleSeconds * 1_000L) {
+            withTimeout(budget) {
                 require(
                     AppPreferences.bootRootMode(this@AutoRootService) ||
                         AppPreferences.retryArmed(this@AutoRootService),
@@ -338,10 +339,10 @@ class AutoRootService : Service() {
      * own process*, which kills it: on a device that withholds the permission, an unattended boot would
      * never reach the run and the failure would surface only as the app crashing after a reboot.
      */
-    private fun acquireGateWakeLock(): PowerManager.WakeLock? = runCatching {
+    private fun acquireGateWakeLock(budgetMillis: Long): PowerManager.WakeLock? = runCatching {
         getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:AutoRootGate")
-            .also { it.acquire(GATE_LIMIT_MILLIS) }
+            .also { it.acquire(budgetMillis) }
     }.onFailure {
         AppLog.warn(
             AppLogTags.BOOT,

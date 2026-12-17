@@ -118,5 +118,18 @@ class BootSettleTest {
         assertEquals("2 min", BootSettle.label(120))
         assertEquals("5 min", BootSettle.label(300))
         assertEquals("10 min", BootSettle.label(600))
+        assertEquals("1 min 13 s", BootSettle.label(73))
+    }
+
+    @Test
+    fun `the root on boot delay keeps any whole second`() {
+        assertEquals(73, BootSettle.clampAutoDelay(73))
+        assertEquals(0, BootSettle.clampAutoDelay(-4))
+        assertEquals(BootSettle.AUTO_ROOT_MAX_SECONDS, BootSettle.clampAutoDelay(9_999))
+        assertEquals(73_000L, BootSettle.remainingAfterReadyMillis(73, 0L))
+        assertEquals(0, clockUnit(0f, -1f))
+        assertEquals(15, clockUnit(1f, 0f))
+        assertEquals(30, clockUnit(0f, 1f))
+        assertEquals(45, clockUnit(-1f, 0f))
     }
 }

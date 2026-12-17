@@ -71,7 +71,7 @@ internal fun bootPayloadNeedsShell(
 /** The root-on-boot delay the user picked. Every method honors it, including DirtyFrag. */
 @Suppress("UNUSED_PARAMETER")
 internal fun bootPayloadSettleSeconds(configured: Int, preferAttempted: Boolean,
-    attempted: CachedPayload?, cached: CachedPayload?): Int = BootSettle.normalize(configured)
+    attempted: CachedPayload?, cached: CachedPayload?): Int = BootSettle.clampAutoDelay(configured)
 
 /**
  * Whether taking back the install in front of you also takes back the retry this device has armed.

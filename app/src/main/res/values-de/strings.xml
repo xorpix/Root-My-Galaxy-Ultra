@@ -230,7 +230,10 @@
     <string name="shizuku_token_dialog_label">Ein Zeichen</string>
     <string name="shizuku_token_dialog_help">Füge den von deinem Shizuku-Build bereitgestellten Token ein.</string>
     <string name="settings_autoroot_settle">Verzögerung für Root beim Systemstart</string>
-    <string name="settings_autoroot_settle_summary">Wie lange das automatische Rooten vor dem Start wartet. Shizuku-Methoden beginnen diese Wartezeit, wenn Shizuku bereit ist, nicht beim Start.</string>
+    <string name="settings_autoroot_settle_summary">Tippen, um eine beliebige Wartezeit bis zu einer Stunde zu wählen. Shizuku-Methoden beginnen diese Wartezeit, wenn Shizuku bereit ist, nicht beim Start.</string>
+    <string name="delay_clock_minutes">Minuten</string>
+    <string name="delay_clock_seconds">Sekunden</string>
+    <string name="delay_clock_off">Aus</string>
     <string name="settings_boot_settle">Wartezeit nach dem Systemstart</string>
     <string name="settings_boot_settle_summary">Wie lange ein neuer Durchlauf nach einem Neustart wartet, bevor er beginnt.</string>
     <string name="status_boot_settle">Warten, bis sich das Gerät absetzt: %1$s</string>

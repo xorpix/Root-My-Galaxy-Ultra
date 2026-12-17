@@ -230,7 +230,10 @@
     <string name="shizuku_token_dialog_label">İşareti</string>
     <string name="shizuku_token_dialog_help">Shizuku yapımınız tarafından sağlanan simgeyi yapıştırın.</string>
     <string name="settings_autoroot_settle">Açılışta root gecikmesi</string>
-    <string name="settings_autoroot_settle_summary">Otomatik root başlamadan önce ne kadar bekler. Shizuku kullanan yöntemler bu beklemeye Shizuku hazır olunca başlar, açılışta değil.</string>
+    <string name="settings_autoroot_settle_summary">Bir saate kadar istediğiniz beklemeyi seçmek için dokunun. Shizuku kullanan yöntemler bu beklemeye Shizuku hazır olunca başlar, açılışta değil.</string>
+    <string name="delay_clock_minutes">Dakika</string>
+    <string name="delay_clock_seconds">Saniye</string>
+    <string name="delay_clock_off">Kapalı</string>
     <string name="settings_boot_settle">Açılış sonrası bekleme süresi</string>
     <string name="settings_boot_settle_summary">Yeniden başlatmanın ardından yeni bir çalıştırmanın başlamadan önce bekleyeceği süre.</string>
     <string name="status_boot_settle">Cihazın yerleşmesini bekliyorum: %1$s</string>

@@ -45,11 +45,28 @@ class EarlyRootService : Service() {
         android.os.Process.killProcess(android.os.Process.myPid())
     }
 
+    private var foregrounded = false
+
+    override fun onCreate() {
+        super.onCreate()
+        // The helper starts this with startForegroundService even when the app has
+        // already turned early root off. Returning before startForeground is the
+        // clear-cache dialog after unlock.
+        enterForeground()
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action != D2Protocol.EARLY_ROOT_ACTION) { stopSelf(startId); return START_NOT_STICKY }
-        if (!EarlyRootStore.requested(this)) { stopSelf(startId); return START_NOT_STICKY }
+        enterForeground()
+        if (intent?.action != D2Protocol.EARLY_ROOT_ACTION) {
+            refuseStart(startId)
+            return START_NOT_STICKY
+        }
+        if (!EarlyRootStore.requested(this)) {
+            refuseStart(startId)
+            return START_NOT_STICKY
+        }
         latestStartId = startId
         latestLaunch = Intent(intent)
         notifyProgress(getString(R.string.early_root_starting), start = true)
@@ -267,6 +284,45 @@ class EarlyRootService : Service() {
         runCatching { StagingSweep.sweepWhenQuiet(this) }
             .onFailure { AppLog.warn(AppLogTags.BOOT, "Cleanup after early root: ${it.message}") }
         EarlyRootStore.finalized(this)
+    }
+
+    private fun enterForeground() {
+        if (foregrounded) return
+        try {
+            notifyProgress(getString(R.string.early_root_starting), start = true)
+            foregrounded = true
+        } catch (error: Exception) {
+            try {
+                val manager = getSystemService(NotificationManager::class.java)
+                manager.createNotificationChannel(
+                    NotificationChannel(CHANNEL, "Root", NotificationManager.IMPORTANCE_LOW),
+                )
+                val notification = Notification.Builder(this, CHANNEL)
+                    .setSmallIcon(android.R.drawable.stat_notify_sync)
+                    .setOngoing(true)
+                    .build()
+                if (Build.VERSION.SDK_INT >= 34) {
+                    startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                } else {
+                    startForeground(NOTIFICATION, notification)
+                }
+                foregrounded = true
+            } catch (again: Exception) {
+                android.util.Log.w(
+                    "RMGUEarlyRoot",
+                    "Foreground start failed (${again.javaClass.simpleName}: ${again.message})",
+                )
+            }
+        }
+    }
+
+    /** Stop only after startForeground. stopSelf alone is the clear-cache dialog. */
+    private fun refuseStart(startId: Int) {
+        if (foregrounded) {
+            foregrounded = false
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
+        stopSelf(startId)
     }
 
     private fun notifyProgress(text: String, start: Boolean = false) {

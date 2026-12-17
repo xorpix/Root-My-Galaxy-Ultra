@@ -252,6 +252,17 @@ class AutoRootDecisionTest {
     }
 
     @Test
+    fun `a helper wake cannot refuse early root before it is in the foreground`() {
+        val service = source("src/main/java/dev/busung/s25uroot/EarlyRootService.kt")
+        val created = service.indexOf("override fun onCreate()")
+        val started = service.indexOf("override fun onStartCommand")
+        val body = service.substring(started, service.indexOf("private fun unlocked()"))
+        assertTrue(created in 0 until started)
+        assertTrue(service.substring(created, started).contains("enterForeground()"))
+        assertTrue(body.indexOf("enterForeground()") in 0 until body.indexOf("refuseStart("))
+    }
+
+    @Test
     fun `successful manual runs save boot identity before SusFS can override uname`() {
         val source = source("src/main/java/dev/busung/s25uroot/InstallViewModel.kt")
         val verified = source.indexOf("installKernelSu(payloads)")

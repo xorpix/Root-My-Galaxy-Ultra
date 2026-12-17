@@ -944,7 +944,13 @@ private fun RootApp(
     LaunchedEffect(showEarlyRoot) {
         if (showEarlyRoot) return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            if (EarlyRootStore.requested(context)) EarlyRootCoordinator.configure(context, false)
+            // The switch is gone on CVE, but a helper policy left over from DirtyFrag still
+            // starts EarlyRootService at unlock. Clear both copies.
+            if (EarlyRootStore.requested(context)) {
+                runCatching { EarlyRootCoordinator.configure(context, false) }
+            } else {
+                runCatching { D2Helper.setEarlyRoot(context, false) }
+            }
         }
     }
     // A presentation-only summary of the selected bundled profile.
@@ -3651,7 +3657,6 @@ private fun SettingsPage(
     var bootSettleMenuTop by remember { mutableStateOf(32.dp) }
     var showBootSettleDialog by remember { mutableStateOf(false) }
     var showRunLimitsDialog by remember { mutableStateOf(false) }
-    var autoRootSettleMenuTop by remember { mutableStateOf(32.dp) }
     var showAutoRootSettleDialog by remember { mutableStateOf(false) }
     var showShizukuTokenDialog by remember { mutableStateOf(false) }
     var tokenDraft by remember { mutableStateOf("") }
@@ -3993,16 +3998,13 @@ private fun SettingsPage(
     }
 
     if (showAutoRootSettleDialog) {
-        val settled = BootSettle.allowedSeconds
-        SideChoiceMenu(
-            choices = settled.map { BootSettle.label(it) },
-            selectedIndex = settled.indexOf(autoRootSettleSeconds).coerceAtLeast(0),
-            topOffset = autoRootSettleMenuTop,
-            onSelected = { index ->
-                showAutoRootSettleDialog = false
-                onAutoRootSettleChanged(settled[index])
-            },
+        DelayClockDialog(
+            seconds = autoRootSettleSeconds,
             onDismiss = { showAutoRootSettleDialog = false },
+            onConfirm = { seconds ->
+                showAutoRootSettleDialog = false
+                onAutoRootSettleChanged(seconds)
+            },
         )
     }
 
@@ -4863,10 +4865,6 @@ private fun SettingsPage(
                     },
                 )
                 SettingsCard(
-                    modifier = Modifier.onGloballyPositioned { coordinates ->
-                        autoRootSettleMenuTop =
-                            with(density) { coordinates.positionInWindow().y.toDp() }
-                    },
                     icon = Icons.Rounded.HourglassEmpty,
                     title = stringResource(R.string.settings_autoroot_settle),
                     description = stringResource(R.string.settings_autoroot_settle_summary),

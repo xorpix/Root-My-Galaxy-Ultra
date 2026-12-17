@@ -82,12 +82,18 @@ internal object BootSettle {
         }
 
     /**
-     * What the setting offers. Rounded to these rather than free-form: a value nobody tested is not a
-     * better one, and a round number is what makes the choice reviewable.
+     * What the manual settle chooser offers. The root-on-boot delay is not on this list:
+     * it is any whole second up to [AUTO_ROOT_MAX_SECONDS], chosen on the clock.
      */
     val allowedSeconds = listOf(0, 30, 60, 90, 120, 180, 300, 600)
 
-    /** The offered value nearest to [seconds], so a stored number is always one of them. */
+    /** The longest root-on-boot delay the clock can set: 59 minutes and 59 seconds. */
+    const val AUTO_ROOT_MAX_SECONDS = 59 * 60 + 59
+
+    /** Any whole second in range. Does not snap to [allowedSeconds]. */
+    fun clampAutoDelay(seconds: Int): Int = seconds.coerceIn(0, AUTO_ROOT_MAX_SECONDS)
+
+    /** The offered value nearest to [seconds], so a stored manual settle is always one of them. */
     fun normalize(seconds: Int): Int =
         allowedSeconds.minByOrNull { abs(it - seconds) } ?: DEFAULT_SECONDS
 
@@ -103,12 +109,11 @@ internal object BootSettle {
     /**
      * Milliseconds still to wait after Shizuku became ready.
      *
-     * Not [remainingMillis]. That one is measured from boot, so a phone that has already been up
-     * longer than the setting waits nothing. This delay starts when the shell is up, and a long
-     * uptime does not spend it.
+     * Not [remainingMillis]. That one is measured from boot and snaps to the manual
+     * choices. This delay is the exact root-on-boot setting, and a long uptime does not spend it.
      */
     fun remainingAfterReadyMillis(requiredSeconds: Int, elapsedSinceReadyMillis: Long): Long =
-        (normalize(requiredSeconds) * 1_000L - elapsedSinceReadyMillis.coerceAtLeast(0L)).coerceAtLeast(0L)
+        (clampAutoDelay(requiredSeconds) * 1_000L - elapsedSinceReadyMillis.coerceAtLeast(0L)).coerceAtLeast(0L)
 
     /** Time since boot, which is what the gate is measured against and what survives a deep sleep. */
     fun elapsedMillis(): Long = SystemClock.elapsedRealtime()
@@ -131,11 +136,11 @@ internal object BootSettle {
 
     /** The setting's own label for a value, as the chooser and the run plan show it. */
     fun label(seconds: Int): String {
-        val normalized = normalize(seconds)
-        val minutes = normalized / 60
-        val rest = normalized % 60
+        val value = seconds.coerceAtLeast(0)
+        val minutes = value / 60
+        val rest = value % 60
         return when {
-            normalized == 0 -> "Off"
+            value == 0 -> "Off"
             minutes == 0 -> "$rest s"
             rest == 0 -> "$minutes min"
             else -> "$minutes min $rest s"
