@@ -48,13 +48,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0 cmake;3.22.1'
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0 cmake;3.22.1 ndk;28.2.13676358'
           accept-android-sdk-licenses: true
-
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r28c
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -102,7 +97,7 @@ jobs:
 
       - name: Rebuild and qualify the CVE-2026-99491 payload
         run: |
-          python3 tools/build_cve99491.py
+          python3 tools/build_cve99491.py --ndk "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/28.2.13676358"
           git diff --exit-code -- app/src/main/assets/cve99491
           python3 tools/test_cve99491_host.py
 

@@ -90,6 +90,14 @@ def elf_checks(data: bytes) -> None:
             raise ValueError(f"Output does not contain the unchanged {flavor} bridge")
 
 
+def ndk_revision(ndk: Path) -> str:
+    props = ndk / "source.properties"
+    for line in props.read_text(encoding="utf-8").splitlines():
+        if line.startswith("Pkg.Revision"):
+            return line.split("=", 1)[1].strip()
+    raise FileNotFoundError(f"{props} has no Pkg.Revision")
+
+
 def find_ndk(argument: str | None) -> Path:
     candidates = []
     if argument:
@@ -99,11 +107,19 @@ def find_ndk(argument: str | None) -> Path:
             candidates.append(Path(os.environ[name]))
     if os.name == "nt":
         candidates.append(Path(os.environ["LOCALAPPDATA"]) / "Android/Sdk/ndk" / NDK_VERSION)
-    candidates.extend((Path("/opt/android-ndk-r28c"), ROOT.parent / "android-ndk-r28c"))
+    candidates.extend((
+        Path("/opt/android-ndk-r28c"),
+        ROOT.parent / "android-ndk-r28c",
+        Path(os.environ.get("ANDROID_SDK_ROOT", "")) / "ndk" / NDK_VERSION,
+        Path(os.environ.get("ANDROID_HOME", "")) / "ndk" / NDK_VERSION,
+    ))
     for candidate in candidates:
-        if (candidate / "source.properties").is_file():
+        if (candidate / "source.properties").is_file() and ndk_revision(candidate) == NDK_VERSION:
             return candidate.resolve()
-    raise FileNotFoundError("Android NDK r28c not found; pass --ndk")
+    raise FileNotFoundError(
+        f"Android NDK {NDK_VERSION} not found; pass --ndk. "
+        "Another compiler that still calls itself r28c does not reproduce this payload."
+    )
 
 
 def build(ndk: Path) -> bytes:
