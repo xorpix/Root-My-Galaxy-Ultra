@@ -12,7 +12,7 @@
       "daemon_version": "3.3.2-6-g861089b5",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "821fa9982956ada9254258429a126187f5b39a6d329a0146a817c96ed4de2d8d",
+      "compat_sha256": "2c5100c2d8b31e936f73f58acecc83a8e0d6b9fd9631709dfef5eabe29836686",
       "branch": "main",
       "version_offset": 30000,
       "uapi": 7
@@ -25,7 +25,7 @@
       "daemon_version": "3.4.2-410-g9dce8be9",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "ef4979e1ab2ad2d1a7071567e5a89f050c515dc1928049a33f474e6dc9d061a4",
+      "compat_sha256": "aa8a7ccecc2ae85bd547e13b493022a3a45bb8b53224d69d2208de5006a7a01c",
       "branch": "dev",
       "version_offset": 30000,
       "uapi": 7
