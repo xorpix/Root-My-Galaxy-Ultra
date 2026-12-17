@@ -801,7 +801,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 activeStage = RunStage.Target
                 setPhase(InstallPhase.Checking, "Checking the bundled $routeMethod profile")
                 require(dfDevice || (!withoutShizuku && AppPreferences.shizukuMode(app))) {
-                    "This AZHL build requires Shizuku started through wireless debugging (shell UID 2000)."
+                    "$routeMethod requires Shizuku started through wireless debugging (shell UID 2000)."
                 }
                 require(AppPreferences.loadKernelSu(app)) { "Loading the selected backend is part of rooting." }
                 val profile = if (selectionId == null) repository.resolveTarget(DeviceSnapshot.current(), requestedFlavor)

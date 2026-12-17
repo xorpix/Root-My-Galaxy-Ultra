@@ -22,7 +22,9 @@ internal object EarlyRootCoordinator {
         val cached = KnownGoodPayloadStore.profileFor(context, snapshot = snapshot)
         check(DfCatalog.isDirtyFragPayload(cached)) { "Early root currently requires the bundled DirtyFrag backend" }
         val profile = DfCatalog.load(context, snapshot).singleOrNull {
-            it.flavor == AppPreferences.kernelsuFlavor(context) && it.matches(snapshot) &&
+            // The CVE twin copies the same daemon, so a hash-only lookup matches both routes.
+            DfCatalog.isDirtyFragPayload(it) &&
+                it.flavor == AppPreferences.kernelsuFlavor(context) && it.matches(snapshot) &&
                 it.kernelSu.sha256 == cached.kernelSu.sha256 && it.flavor == cached.flavor
         } ?: error("Run the selected bundled backend on this firmware before enabling early root")
         val config = EarlyRootConfig(false, true, profile.flavor.id, snapshot.model, snapshot.device,

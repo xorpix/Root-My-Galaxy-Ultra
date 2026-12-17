@@ -50,6 +50,11 @@ class Cve99491CatalogTest {
                 assertNull(backendRunRefusal(cve, snapshot, flavor, null, false))
                 assertEquals(cve, DfCatalog.requireCurrent(catalog(), snapshot, cve))
 
+                assertEquals(dirty.kernelSu, cve.kernelSu)
+                assertEquals(dirty, targets.single {
+                    DfCatalog.isDirtyFragPayload(it) && it.flavor == flavor && it.matches(snapshot) &&
+                        it.kernelSu.sha256 == dirty.kernelSu.sha256
+                })
                 assertEquals(DfCatalog.route, dirty.routePolicy)
                 assertEquals(DfCatalog.DF_NATIVE_URL, dirty.exploit.url)
                 assertFalse(dirty.routePolicy.prefersShellTransport)

@@ -3573,6 +3573,7 @@ private fun SettingsPage(
     val isDfDevice = DfPort.matches(device)
     val isCveDevice = runPlan().methodLabel == "CVE-2026-99491"
     val isAppDfDevice = isDfDevice && !isCveDevice
+    val shellRequiredDevice = isAzhlDevice || isCveDevice
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showFlavorDialog by remember { mutableStateOf(false) }
     var showManagerVersionDialog by remember { mutableStateOf(false) }
@@ -4304,7 +4305,7 @@ private fun SettingsPage(
                         },
                     )
                 }
-                if (isAzhlDevice) {
+                if (shellRequiredDevice) {
                     SettingsCard(
                         modifier = Modifier.onGloballyPositioned { coordinates ->
                             bootSettleMenuTop = with(density) { coordinates.positionInWindow().y.toDp() }
@@ -4320,7 +4321,7 @@ private fun SettingsPage(
                         },
                     )
                 }
-                if (isAzhlDevice) {
+                if (shellRequiredDevice) {
                     SettingsCard(
                         icon = Icons.Rounded.Timer,
                         title = stringResource(R.string.settings_run_limits),
@@ -4359,7 +4360,7 @@ private fun SettingsPage(
         )
         if (SettingsSection.Shizuku in openSections) item {
             SettingsSectionBody {
-                if (isAzhlDevice) {
+                if (shellRequiredDevice) {
                     SettingsCard(
                         icon = Icons.Rounded.Terminal,
                         title = stringResource(R.string.settings_shizuku_required),
@@ -4409,7 +4410,7 @@ private fun SettingsPage(
                             stringResource(R.string.settings_shizuku_state_needs_permission)
                         else -> ""
                     },
-                    position = if (isAzhlDevice) SettingsCardPosition.Middle else SettingsCardPosition.Top,
+                    position = if (shellRequiredDevice) SettingsCardPosition.Middle else SettingsCardPosition.Top,
                     enabled = shizukuAvailability != ShizukuAvailability.Ready,
                     onClick = {
                         // Asked again here rather than trusting what was drawn: permission can be
