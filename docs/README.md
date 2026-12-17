@@ -10,7 +10,7 @@ to different revisions.
 | Topic | Reference |
 |---|---|
 | Device support and validation scope | [S26 Ultra support](S26-ULTRA-SUPPORT.md) |
-| Exact-profile CVE-2026-99491 route | [Integration, safety and validation](cve-2026-99491.md) |
+| CVE-2026-99491 route | [Integration, safety and validation](cve-2026-99491.md) |
 | Before-unlock setting | [Root before first unlock](root-before-unlock.md) |
 | Download Mode helper | [D2 helper guide](d2-fix.md) |
 | Translations | [Localization](localization.md) |

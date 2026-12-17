@@ -132,11 +132,12 @@ internal object DfCatalog {
             }
         }
         return expanded.flatMap { profile ->
-            val runtime = Cve99491Catalog.forKernel(profile.firmware?.kernelRelease ?: return@flatMap listOf(profile))
-                ?: return@flatMap listOf(profile)
+            val firmware = profile.firmware ?: return@flatMap listOf(profile)
+            val runtime = Cve99491Catalog.forKernel(firmware.kernelRelease) ?: return@flatMap listOf(profile)
+            val shown = firmware.incremental.ifBlank { runtime.build }
             val cve = profile.copy(
                 profileId = profile.profileId.replaceFirst(Regex("^df-"), "cve-"),
-                displayName = profile.displayName.replace(Regex("(?i)dirtyfrag"), "CVE-2026-99491 (${runtime.build})"),
+                displayName = profile.displayName.replace(Regex("(?i)dirtyfrag"), "CVE-2026-99491 ($shown)"),
                 routePolicy = Cve99491Catalog.route,
                 exploit = Cve99491Catalog.exploitArtifact,
             )

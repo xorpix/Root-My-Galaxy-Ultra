@@ -146,12 +146,14 @@ the AZHL three-minute settle requirement does not apply.
 Wait for the result, then confirm the backend is working in its manager.
 A failure or timeout needs a full reboot before another attempt.
 
-### Exact S948 profiles — CVE-2026-99491
+### S948 kernels on a tested GKI prebuilt — CVE-2026-99491
 
 Start from a full reboot. Start Shizuku through **wireless debugging** as shell
-UID 2000 and grant RMGU access. The app offers this route only for the four
-exact full kernel releases in the [CVE guide](docs/cve-2026-99491.md), by default
-on Beta 3 and as an explicit alternative on stable One UI 9.0. The run uses the
+UID 2000 and grant RMGU access. The app offers this route for the four tested
+releases in the [CVE guide](docs/cve-2026-99491.md), and for any other S26 Ultra
+variant whose GKI prebuilt id is the same (`p84ec37b` or `p79489ee`). A
+different prebuilt stays on DirtyFrag. Beta 3 selects CVE by default; stable
+One UI 9.0 keeps DirtyFrag unless CVE is chosen. The run uses the
 same backend, module controls, verification and recovery flow as DirtyFrag.
 Before-first-unlock remains DirtyFrag-only.
 

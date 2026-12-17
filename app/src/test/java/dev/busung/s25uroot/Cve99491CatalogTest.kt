@@ -189,4 +189,112 @@ class Cve99491CatalogTest {
             Cve99491Launch.environment(Cve99491Launch.REMOTE_PROFILE, "unknown")
         }.isFailure)
     }
+
+    @Test fun sameGkiPrebuiltLetsEveryS26UltraVariantUseThoseOffsets() {
+        val stable = device.copy(
+            model = "SM-S948N",
+            incremental = "S948NKSS7BZL3",
+            kernelRelease = "6.12.69-android16-6-p84ec37b-abogkiS948NKSS7BZL3-4k",
+        )
+        val beta = device.copy(
+            model = "SM-S948W",
+            incremental = "S948WVKU7ZZLC",
+            kernelRelease = "6.12.69-android16-6-p79489ee-abogkiS948WVKU7ZZLC-4k",
+        )
+        val flavor = KernelSuFlavor.KernelSu
+        val stableTargets = DfCatalog.forDevice(catalog(), stable)
+        val stableCve = stableTargets.single {
+            it.matches(stable) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+        }
+        assertEquals(stableTargets.single {
+            it.matches(stable) && it.flavor == flavor && DfCatalog.isDirtyFragPayload(it)
+        }, stableTargets.resolveFor(stable, flavor))
+        assertEquals("S948BXXS7BZL3", Cve99491Catalog.profileFor(stableCve)?.build)
+        assertEquals(stable.kernelRelease, stableCve.firmware?.kernelRelease)
+        assertTrue(stableCve.displayName.contains("S948NKSS7BZL3"))
+        assertFalse(stableCve.displayName.contains("S948BXXS7BZL3"))
+        assertFalse(stableCve.displayName.contains("dirtyfrag", ignoreCase = true))
+        assertTrue(showsBeforeUnlockSwitch(stable, stableTargets, flavor))
+
+        listOf("SM-S948B/DS", "SM-S948U1", "SM-S9480", "SC-53G", "SCG37").forEach { model ->
+            val snapshot = stable.copy(model = model)
+            val targets = DfCatalog.forDevice(catalog(), snapshot)
+            assertNotNull(targets.singleOrNull {
+                it.matches(snapshot) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+            })
+            assertTrue(DfCatalog.isDirtyFragPayload(requireNotNull(targets.resolveFor(snapshot, flavor))))
+        }
+
+        val betaTargets = DfCatalog.forDevice(catalog(), beta)
+        val betaCve = betaTargets.single {
+            it.matches(beta) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+        }
+        assertEquals(betaCve, betaTargets.resolveFor(beta, flavor))
+        assertEquals("S948BXXU7ZZLC", Cve99491Catalog.profileFor(betaCve)?.build)
+        assertTrue(betaCve.displayName.contains("S948WVKU7ZZLC"))
+        assertFalse(betaCve.displayName.contains("S948BXXU7ZZLC"))
+        assertFalse(showsBeforeUnlockSwitch(beta, betaTargets, flavor))
+    }
+
+    @Test fun aDifferentGkiPrebuiltStaysOnDirtyFrag() {
+        listOf(
+            "6.12.69-android16-6-p342046c-abogkiS948NKSS6BZK1-4k",
+            "6.12.69-android16-6-p84ec37b-abogkiS948NKSS7BZL3-16k",
+            "6.12.70-android16-6-p84ec37b-abogkiS948NKSS7BZL3-4k",
+            releases.getValue("S948BXXS7BZL3") + "-vendor",
+        ).forEach { release ->
+            val snapshot = device.copy(
+                model = "SM-S948N", incremental = "S948NKSS6BZK1", kernelRelease = release,
+            )
+            val targets = DfCatalog.forDevice(catalog(), snapshot)
+            assertTrue(targets.none { DfCatalog.isCve99491Payload(it) && it.matches(snapshot) })
+            assertTrue(DfCatalog.isDirtyFragPayload(requireNotNull(targets.resolveFor(snapshot))))
+        }
+    }
+
+    @Test fun regionalStagingRewritesOnlyTheReleaseLine() {
+        fun fields(build: String) = File("src/main/assets/cve99491/profiles/$build.profile").readLines()
+            .filter { "=" in it }
+            .associate { it.substringBefore("=") to it.substringAfter("=") }
+        val stableB = fields("S948BXXS7BZL3")
+        val stableU = fields("S948USQS7BZL5")
+        assertEquals(stableB.filterKeys { it != "release" }, stableU.filterKeys { it != "release" })
+        val betaB = fields("S948BXXU7ZZLC")
+        val betaU = fields("S948USQU7ZZLC")
+        betaB.filterKeys { it != "release" }.forEach { (key, value) ->
+            assertEquals(value, betaU.getValue(key))
+        }
+        assertNotEquals(stableB["site_slide_input"], betaB["site_slide_input"])
+        assertNotEquals(stableB["addr_creds_hash"], betaB["addr_creds_hash"])
+
+        listOf(
+            "S948BXXS7BZL3" to "6.12.69-android16-6-p84ec37b-abogkiS948NKSS7BZL3-4k",
+            "S948BXXU7ZZLC" to "6.12.69-android16-6-p79489ee-abogkiS948WVKU7ZZLC-4k",
+        ).forEach { (build, live) ->
+            val canonical = releases.getValue(build)
+            val text = File("src/main/assets/cve99491/profiles/$build.profile").readText()
+            val rewritten = Cve99491Catalog.profileTextForDevice(text, canonical, live)
+            assertEquals("release=$live", rewritten.lineSequence().single { it.startsWith("release=") })
+            assertFalse(rewritten.contains(canonical))
+            assertEquals(
+                text.lineSequence().filterNot { it.startsWith("release=") }.joinToString("\n"),
+                rewritten.lineSequence().filterNot { it.startsWith("release=") }.joinToString("\n"),
+            )
+        }
+        val canonical = File("src/main/assets/cve99491/profiles/S948BXXS7BZL3.profile").readText()
+        assertTrue(runCatching {
+            Cve99491Catalog.profileTextForDevice(
+                canonical,
+                releases.getValue("S948BXXS7BZL3"),
+                "6.12.69-android16-6-p342046c-abogkiS948NKSS6BZK1-4k",
+            )
+        }.isFailure)
+        assertTrue(runCatching {
+            Cve99491Catalog.profileTextForDevice(
+                canonical,
+                releases.getValue("S948BXXS7BZL3"),
+                releases.getValue("S948BXXS7BZL3") + "\n",
+            )
+        }.isFailure)
+    }
 }

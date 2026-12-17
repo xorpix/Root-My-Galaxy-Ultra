@@ -30,10 +30,12 @@ number alone must not select an android17 / Linux 6.18 blob. Other kernel
 families and 16 KB pages need matching bridges and backend builds before use.
 
 The exact SM-S948B / S948BXXS4AZHL identity continues to select M3Q/GhostLock
-with Shizuku. Four exact S948 kernel releases offer the
-[CVE-2026-99491 route](cve-2026-99491.md) with Shizuku: by default on Beta 3
-and as an explicit alternative on stable One UI 9.0. All other eligible
-identities select DirtyFrag directly.
+with Shizuku. [CVE-2026-99491](cve-2026-99491.md) is offered when `uname -r` is
+one of the four tested releases, or another family variant whose GKI prebuilt
+is the same (`p84ec37b` on stable One UI 9.0, `p79489ee` on One UI 9.5 Beta 3).
+The beta prebuilt selects CVE by default. The stable prebuilt keeps DirtyFrag
+and offers CVE as an alternative. Every other eligible identity, including a
+different GKI prebuilt, selects DirtyFrag only.
 
 For eligible DirtyFrag devices and the exact AZHL identity, the Install button
 opens the installer without the extra install confirmation. The backend
@@ -52,9 +54,12 @@ payload integrity checks.
   across launches and change when the firmware or kernel identity changes.
 - Generated profiles reuse the closed APK catalog's backend paths, versions,
   checksums, native marker and execution policy. Remote feeds cannot replace them.
-- The four exact CVE profiles substitute only the exploit artifact and route
-  policy. They retain the same selected daemon and DFRoot bridge; their native
-  executable and runtime offsets are independently hash-pinned.
+- CVE profiles substitute only the exploit artifact and route policy. An
+  exact release uses its pinned profile. Another family uname with the same
+  GKI prebuilt reuses that prebuilt's offsets and rewrites `release=` to the
+  phone's uname while staging. A different prebuilt does not receive these
+  offsets. The selected daemon and DFRoot bridge stay the same; the native
+  executable and canonical profile bytes stay hash-pinned.
 - Staging rebuilds the current profile and compares every field before writing
   the daemon. Cached selections from another model, firmware or kernel are refused;
   a fresh run resolves the new device identity.
@@ -68,14 +73,15 @@ new kernel family still requires matching native builds.
 
 ## Validation
 
-### CVE-2026-99491 exact profiles
+### CVE-2026-99491 profiles
 
 [Issue #91](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/91) links a
 community utility that reports One UI 9.5 Beta 3 working through
 CVE-2026-99491. RMGU ports that exploit with early kernel/profile validation,
 a null-credential guard and the existing five backend daemons. The
-[route guide](cve-2026-99491.md) lists all four accepted full kernel releases,
-the artifact hash and the remaining device-validation requirements.
+[route guide](cve-2026-99491.md) lists the four tested kernel releases, the
+GKI prebuilts other S26 Ultra variants may share, the artifact hash and the
+remaining device-validation requirements.
 
 This integration is source- and host-qualified separately from phone testing.
 The upstream utility's result does not prove RMGU's bridge or any RMGU backend

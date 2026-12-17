@@ -5,7 +5,13 @@ import android.system.Os
 import java.io.File
 import java.security.MessageDigest
 
-/** Exact-kernel CVE-2026-99491 profiles imported from 1Root-S26 v1.2. */
+/** CVE-2026-99491 profiles imported from 1Root-S26 v1.2.
+ *
+ * An exact uname uses that profile. Any other S26 Ultra uname with the same
+ * GKI prebuilt id shares that prebuilt's offsets. Staging rewrites only the
+ * `release=` line so the native check still sees the running kernel. A
+ * different prebuilt is refused rather than given these offsets.
+ */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
     const val EXPLOIT_SIZE = 541424L
@@ -55,21 +61,64 @@ internal object Cve99491Catalog {
         ),
     )
 
-    fun forKernel(release: String): RuntimeProfile? = profiles.singleOrNull { it.release == release }
+    /** `6.12.69-android16-<n>-p<hex>-abogki…-4k`, capturing the GKI prebuilt id. */
+    private val releaseShape = Regex("^6\\.12\\.69-android16-\\d+-p([0-9a-f]{7,16})-abogki\\S+-4k$")
+
+    fun forKernel(release: String): RuntimeProfile? {
+        profiles.singleOrNull { it.release == release }?.let { return it }
+        val prebuilt = gkiPrebuilt(release) ?: return null
+        return profiles.firstOrNull { gkiPrebuilt(it.release) == prebuilt }
+    }
 
     fun profileFor(profile: TargetProfile): RuntimeProfile? {
-        val runtime = forKernel(profile.firmware?.kernelRelease ?: return null) ?: return null
+        val firmware = profile.firmware ?: return null
+        val runtime = forKernel(firmware.kernelRelease) ?: return null
+        if (profile.routePolicy != route || profile.exploit != exploitArtifact) return null
+        if (firmware.kernelRelease == runtime.release) {
+            return runtime.takeIf { firmware.incremental == runtime.build }
+        }
+        val prebuilt = gkiPrebuilt(firmware.kernelRelease)
         return runtime.takeIf {
-            profile.firmware.incremental == runtime.build &&
-                profile.routePolicy == route && profile.exploit == exploitArtifact
+            firmware.incremental.isNotBlank() && prebuilt != null && prebuilt == gkiPrebuilt(runtime.release)
         }
     }
+
+    /**
+     * Copy a canonical profile for a sibling uname on the same GKI prebuilt.
+     * Every line except `release=` stays byte-for-byte, including offsets.
+     */
+    fun profileTextForDevice(canonicalText: String, canonicalRelease: String, deviceRelease: String): String {
+        require(deviceRelease.length in 1..255) { "Kernel release does not fit the CVE profile" }
+        require(deviceRelease.none { it == '\n' || it == '\r' || it == '=' || it.isWhitespace() }) {
+            "Kernel release is not a single uname token"
+        }
+        val canonicalPrebuilt = gkiPrebuilt(canonicalRelease)
+        val devicePrebuilt = gkiPrebuilt(deviceRelease)
+        require(canonicalPrebuilt != null && canonicalPrebuilt == devicePrebuilt) {
+            "Refusing to reuse CVE offsets on a different GKI prebuilt"
+        }
+        var replaced = 0
+        val updated = canonicalText.split('\n').map { line ->
+            val normalized = line.removeSuffix("\r")
+            if (normalized == "release=$canonicalRelease") {
+                replaced += 1
+                "release=$deviceRelease"
+            } else {
+                line
+            }
+        }
+        require(replaced == 1) { "CVE profile must contain exactly one release line" }
+        return updated.joinToString("\n")
+    }
+
+    private fun gkiPrebuilt(release: String): String? = releaseShape.matchEntire(release)?.groupValues?.get(1)
 
     /** Stage both immutable inputs beside DfCatalog's selected daemon. */
     fun stage(context: Context, profile: TargetProfile, onProgress: (String) -> Unit): File {
         val runtime = requireNotNull(profileFor(profile)) {
-            "The selected CVE-2026-99491 profile is not an exact bundled match for this kernel"
+            "The selected CVE-2026-99491 profile does not match this kernel"
         }
+        val liveRelease = requireNotNull(profile.firmware?.kernelRelease)
         val directory = requireNotNull(context.createDeviceProtectedStorageContext().filesDir.parentFile)
         check(directory.isDirectory || directory.mkdirs())
         val exploit = stageAsset(
@@ -88,8 +137,14 @@ internal object Cve99491Catalog {
             expectedSize = null,
             expectedSha256 = runtime.sha256,
             mode = 0b110100100,
+            afterVerified = if (liveRelease == runtime.release) null else { temporary ->
+                temporary.writeText(profileTextForDevice(temporary.readText(), runtime.release, liveRelease))
+            },
         )
-        onProgress("Verified CVE-2026-99491: exploit and ${runtime.build} profile")
+        onProgress(
+            if (liveRelease == runtime.release) "Verified CVE-2026-99491: exploit and ${runtime.build} profile"
+            else "Verified CVE-2026-99491: exploit and ${runtime.build} offsets for $liveRelease",
+        )
         return exploit
     }
 
@@ -100,6 +155,7 @@ internal object Cve99491Catalog {
         expectedSize: Long?,
         expectedSha256: String,
         mode: Int,
+        afterVerified: ((File) -> Unit)? = null,
     ): File {
         val temporary = File.createTempFile("stage-99491-", ".tmp", target.parentFile)
         try {
@@ -123,6 +179,10 @@ internal object Cve99491Catalog {
             }
             require((expectedSize == null || size == expectedSize) && digest.digest().toHex() == expectedSha256) {
                 "Bundled CVE-2026-99491 asset checksum or size mismatch: $asset"
+            }
+            afterVerified?.invoke(temporary)
+            if (afterVerified != null) {
+                java.io.FileOutputStream(temporary, true).use { it.fd.sync() }
             }
             Os.chmod(temporary.absolutePath, mode)
             Os.rename(temporary.absolutePath, target.absolutePath)
