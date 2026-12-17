@@ -146,6 +146,35 @@ class Cve99491CatalogTest {
         assertNotNull(dirtyConfig.afterVerifiedRun(dirtySnapshot, dirty))
     }
 
+    @Test fun beforeUnlockSwitchFollowsDirtyFragAndIgnoresCatalogSortOrder() {
+        releases.forEach { (build, release) ->
+            val snapshot = device.copy(
+                model = if (build.startsWith("S948B")) "SM-S948B" else "SM-S948U",
+                incremental = build,
+                kernelRelease = release,
+            )
+            val targets = DfCatalog.forDevice(catalog(), snapshot)
+            val sorted = targets.sortedBy { it.displayName }
+            val beta = build.endsWith("ZZLC")
+            KernelSuFlavor.entries.forEach { flavor ->
+                assertEquals(!beta, showsBeforeUnlockSwitch(snapshot, targets, flavor))
+                assertEquals(!beta, showsBeforeUnlockSwitch(snapshot, sorted, flavor))
+            }
+        }
+        assertTrue(showsBeforeUnlockSwitch(device, emptyList(), KernelSuFlavor.KernelSu))
+        val ghost = device.copy(
+            incremental = AzhlPort.identity.incremental,
+            kernelRelease = AzhlPort.identity.kernelRelease,
+            sdk = AzhlPort.identity.sdk,
+        )
+        assertFalse(showsBeforeUnlockSwitch(ghost, emptyList(), KernelSuFlavor.KernelSu))
+        assertFalse(showsBeforeUnlockSwitch(
+            device.copy(manufacturer = "Google", model = "Pixel 9"),
+            emptyList(),
+            KernelSuFlavor.KernelSu,
+        ))
+    }
+
     @Test fun launcherEnvironmentPinsTheStagedProfileAndSelectedBackend() {
         val environment = Cve99491Launch.environment(Cve99491Launch.REMOTE_PROFILE, "kernelsu-next")
         assertTrue(environment.contains("CVE99491_PROFILE=${Cve99491Launch.REMOTE_PROFILE}"))

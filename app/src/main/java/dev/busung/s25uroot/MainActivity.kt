@@ -940,6 +940,13 @@ private fun RootApp(
     LaunchedEffect(installState.phase) {
         cachedPayload = withContext(Dispatchers.IO) { KnownGoodPayloadStore.describe(context) }
     }
+    val showEarlyRoot = showsBeforeUnlockSwitch(device, targetCatalog.profiles, kernelsuFlavor)
+    LaunchedEffect(showEarlyRoot) {
+        if (showEarlyRoot) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            if (EarlyRootStore.requested(context)) EarlyRootCoordinator.configure(context, false)
+        }
+    }
     // A presentation-only summary of the selected bundled profile.
     val runPlan: () -> RunPlanDisplay = {
         val resolved = selectedProfile?.takeIf {
@@ -1272,6 +1279,7 @@ private fun RootApp(
                         startShizuku = startShizuku,
                         requestShizukuPermission = requestShizukuPermission,
                         runPlan = runPlan,
+                        showEarlyRoot = showEarlyRoot,
                         openTarget = settingsTarget,
                         onOpenTargetHandled = onSettingsTargetHandled,
                     )
@@ -3560,6 +3568,8 @@ private fun SettingsPage(
     /** Asks for this app's Shizuku grant, and answers whether it landed. */
     requestShizukuPermission: suspend () -> Boolean,
     runPlan: () -> RunPlanDisplay,
+    /** False for CVE-2026-99491 and GhostLock: before-unlock cannot run those methods. */
+    showEarlyRoot: Boolean,
     /** A card to open on, handed over by a screen that was told to open it, or null. */
     openTarget: String? = null,
     /** Called once the jump has been started, so nothing replays it. */
@@ -4834,7 +4844,9 @@ private fun SettingsPage(
                         onBootRootModeChanged(enabled)
                     },
                 )
-                EarlyRootSection(bootRootMode, loadKernelSu, position = SettingsCardPosition.Middle)
+                if (showEarlyRoot) {
+                    EarlyRootSection(bootRootMode, loadKernelSu, position = SettingsCardPosition.Middle)
+                }
                 // Follows the load decision for the same reason root on boot does: what it applies its
                 // modules to is the KernelSU a run loaded, and with loading off there is nothing to
                 // apply. It is not tied to root on boot - a manual run can load KernelSU with that off.
