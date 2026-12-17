@@ -956,11 +956,14 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
 
                 // Before the download, so the wait is the first thing the screen reports rather than
                 // something that appears after the payload is already staged.
-                // No settle floor for DirtyFrag: its page-cache primitive does not race
-                // the boot the way a slab race does, and everything it needs (IpSec
-                // service, apex binaries, vendor libs) is up with the framework. A run
-                // too early fails explicitly, not flakily.
-                if (!runUsesDirtyFrag) awaitBootSettle(maxOf(180, AppPreferences.bootSettleSeconds(app)))
+                // No settle floor for DirtyFrag or CVE-2026-99491. DirtyFrag's page-cache
+                // primitive does not race the boot the way AZHL's slab race does, and
+                // CVE-2026-99491 only needs Shizuku's shell. The three-minute floor stays
+                // on the AZHL route, which is the one that actually races the allocator.
+                val runUsesCve = DfCatalog.isCve99491Payload(profile)
+                if (!runUsesDirtyFrag && !runUsesCve) {
+                    awaitBootSettle(maxOf(180, AppPreferences.bootSettleSeconds(app)))
+                }
 
                 activeStage = RunStage.Download
                 setPhase(InstallPhase.Downloading, when {

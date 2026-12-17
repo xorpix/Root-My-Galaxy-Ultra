@@ -20,6 +20,15 @@ class BootPayloadTimingTest {
         }
     }
 
+    @Test fun cvePayloadsStartAsSoonAsTheShellIsUp() {
+        val cve = payload(false).copy(
+            exploit = RemoteArtifact(Cve99491Catalog.EXPLOIT_ASSET, 1),
+        )
+        for (seconds in BootSettle.allowedSeconds) {
+            assertEquals(0, bootPayloadSettleSeconds(seconds, false, null, cve))
+        }
+    }
+
     @Test fun retryTimingFollowsThePayloadActuallyBeingRetried() {
         assertEquals(0, bootPayloadSettleSeconds(120, true, payload(true), payload(false)))
         assertEquals(120, bootPayloadSettleSeconds(120, false, payload(true), payload(false)))

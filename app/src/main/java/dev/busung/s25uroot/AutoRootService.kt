@@ -292,7 +292,8 @@ class AutoRootService : Service() {
     }
 
     /**
-     * Keeps a settling floor only for payloads that need it; DirtyFrag starts immediately.
+     * Keeps a settling floor only for payloads that need it. DirtyFrag and
+     * CVE-2026-99491 start as soon as their transport is up; AZHL keeps the floor.
      *
      * It is a separate setting from the manual one because the two are waiting out different amounts.
      * By the time this service is running, `BOOT_COMPLETED` has already passed, so part of the boot is

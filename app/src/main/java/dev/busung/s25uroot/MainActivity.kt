@@ -981,7 +981,7 @@ private fun RootApp(
                 else -> R.string.settings_plan_method_unavailable
             }),
             partitionReadOnly = partitionReadOnly,
-            manualSettleSeconds = if (shellExploit) AppPreferences.bootSettleSeconds(context) else null,
+            manualSettleSeconds = if (azhl) AppPreferences.bootSettleSeconds(context) else null,
             ceilings = if (shellExploit) RunLimits.resolve(
                 AppPreferences.runLimits(context), resolved.requiresFreshP0Session,
             ) else null,
@@ -4315,7 +4315,7 @@ private fun SettingsPage(
                         },
                     )
                 }
-                if (shellRequiredDevice) {
+                if (isAzhlDevice && !isCveDevice) {
                     SettingsCard(
                         modifier = Modifier.onGloballyPositioned { coordinates ->
                             bootSettleMenuTop = with(density) { coordinates.positionInWindow().y.toDp() }
@@ -4870,9 +4870,9 @@ private fun SettingsPage(
                     icon = Icons.Rounded.HourglassEmpty,
                     title = stringResource(R.string.settings_autoroot_settle),
                     description = stringResource(R.string.settings_autoroot_settle_summary),
-                    value = BootSettle.label(BootSettle.automaticSeconds(autoRootSettleSeconds, isAppDfDevice)),
+                    value = BootSettle.label(BootSettle.automaticSeconds(autoRootSettleSeconds, isAppDfDevice || isCveDevice)),
                     position = SettingsCardPosition.Bottom,
-                    enabled = loadKernelSu && !isAppDfDevice,
+                    enabled = loadKernelSu && !isAppDfDevice && !isCveDevice,
                     onClick = {
                         clickHaptic(view)
                         showAutoRootSettleDialog = true

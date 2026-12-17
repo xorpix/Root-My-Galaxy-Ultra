@@ -72,7 +72,11 @@ internal fun bootPayloadNeedsShell(
 internal fun bootPayloadSettleSeconds(configured: Int, preferAttempted: Boolean,
     attempted: CachedPayload?, cached: CachedPayload?): Int {
     val selected = (if (preferAttempted) attempted else null) ?: cached
-    return BootSettle.automaticSeconds(configured, selected?.profile()?.let(DfCatalog::isDirtyFragPayload) == true)
+    val profile = selected?.profile()
+    val immediate = profile?.let {
+        DfCatalog.isDirtyFragPayload(it) || DfCatalog.isCve99491Payload(it)
+    } == true
+    return BootSettle.automaticSeconds(configured, immediate)
 }
 
 /**
