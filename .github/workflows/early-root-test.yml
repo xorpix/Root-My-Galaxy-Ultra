@@ -11,6 +11,12 @@ on:
       - 'app/src/main/java/dev/busung/s25uroot/*Payload*.kt'
       - 'app/src/main/java/dev/busung/s25uroot/SharedJsonFile.kt'
       - 'app/src/main/java/dev/busung/s25uroot/DfRunner.kt'
+      - 'app/src/main/java/dev/busung/s25uroot/DfCatalog.kt'
+      - 'app/src/main/java/dev/busung/s25uroot/Cve99491*.kt'
+      - 'app/src/main/cpp/cve99491/**'
+      - 'app/src/main/assets/cve99491/**'
+      - 'tools/build_cve99491.py'
+      - 'tools/test_cve99491_host.py'
       - 'app/src/main/java/dev/busung/s25uroot/RootReadyProbe.java'
       - 'app/src/main/java/dev/busung/s25uroot/BootSettle.kt'
       - 'tools/fixtures/ReadyProbeHarness.java'
@@ -88,6 +94,12 @@ jobs:
 
       - name: Check early Odin handoff and adaptive exploit wait
         run: python3 tools/test_early_root_speed.py
+
+      - name: Rebuild and qualify the CVE-2026-99491 payload
+        run: |
+          python3 tools/build_cve99491.py
+          git diff --exit-code -- app/src/main/assets/cve99491
+          python3 tools/test_cve99491_host.py
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon

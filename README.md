@@ -70,13 +70,18 @@ Japanese carrier models `SC-53G` and `SCG37`. All routes require **m3q**,
 |---|---|---|---|
 | SM-S948B / `S948BXXS4AZHL`, Android 16 / API 36 | Exact recorded AZHL kernel | M3Q / GhostLock | Yes, running as shell through wireless debugging |
 | S26 Ultra regional and carrier variants, Android API 36 or newer | `android16` / Linux `6.12` GKI family | DirtyFrag | No |
+| Four exact S948 profiles, including One UI 9.5 Beta 3 | Exact full `uname -r` in the [CVE profile guide](docs/cve-2026-99491.md) | CVE-2026-99491 alternative; default on Beta 3 | Yes, running as shell through wireless debugging |
 
 DirtyFrag selects the shared helper and matched backend payloads by kernel family.
 It automatically creates profiles containing the phone's actual model, firmware,
 full kernel release, SDK, ABI and page size; a firmware whitelist is not required.
 The recorded BZIG and Canadian BZID entries keep their existing profile IDs.
-BZJA (`S948BXXU5BZJA`) root and SusFS have been confirmed by the maintainer;
-users have also reported successful tests on other S26 Ultra variants.
+Four exact kernel releases offer [CVE-2026-99491](docs/cve-2026-99491.md)
+with Shizuku and RMGU's existing five backend daemons. It is the default on the
+two Beta 3 profiles and an explicit alternative on stable One UI 9.0; nearby or
+unknown kernels keep DirtyFrag. BZJA (`S948BXXU5BZJA`) root and SusFS have been
+confirmed by the maintainer; users have also reported successful tests on other
+S26 Ultra variants.
 
 November 2026 firmware, including BZK1, uses the same automatic family route
 across regional models; it needs no separate firmware profile. The maintainer
@@ -99,14 +104,15 @@ the RMGU APK version or establish SusFS and other-backend results.
 
 > [!IMPORTANT]
 > **Recognition is not a hardware-test result.** Patched firmware can block
-> DirtyFrag, and a compatible kernel family does not by itself verify Samsung
+> either exploit, and a compatible kernel family does not by itself verify Samsung
 > backend loading. Other kernel families and 16 KB pages need matching native
 > payloads before they can be enabled.
 
 See the [S26 Ultra support rules and validation](docs/S26-ULTRA-SUPPORT.md).
 Recorded identities and artifact checksums are in the
-[AZHL catalog](app/src/main/assets/azhl/catalog.json) and
-[DirtyFrag catalog](app/src/main/assets/df/catalog.json).
+[AZHL catalog](app/src/main/assets/azhl/catalog.json),
+[DirtyFrag catalog](app/src/main/assets/df/catalog.json) and
+[CVE payload provenance](app/src/main/assets/cve99491/provenance.json).
 
 <a id="-getting-started"></a>
 
@@ -139,6 +145,15 @@ the AZHL three-minute settle requirement does not apply.
 
 Wait for the result, then confirm the backend is working in its manager.
 A failure or timeout needs a full reboot before another attempt.
+
+### Exact S948 profiles — CVE-2026-99491
+
+Start from a full reboot. Start Shizuku through **wireless debugging** as shell
+UID 2000 and grant RMGU access. The app offers this route only for the four
+exact full kernel releases in the [CVE guide](docs/cve-2026-99491.md), by default
+on Beta 3 and as an explicit alternative on stable One UI 9.0. The run uses the
+same backend, module controls, verification and recovery flow as DirtyFrag.
+Before-first-unlock remains DirtyFrag-only.
 
 <a id="backends"></a>
 <a id="-backends-and-manager-apps"></a>
@@ -242,7 +257,7 @@ Useful controls in Settings:
 | Setting | Purpose |
 |---|---|
 | Disable KSU modules | Start with modules disabled when investigating a module problem. |
-| Reset all root state before loading | Destructive recovery option. AZHL clears the contents of `/data/adb`; DirtyFrag clears installed and pending modules. Leave it off for normal rooting. |
+| Reset all root state before loading | Destructive recovery option. AZHL clears the contents of `/data/adb`; the DirtyFrag/CVE bridge clears installed and pending modules. Leave it off for normal rooting. |
 | Protect image partitions | Enabled by default. Requests read-only protection for image partitions after root; it can block image flashing and boot-patching operations. |
 | Recovery Management | Module reload and framework/reboot actions for an already rooted session. A framework restart does not replace the full reboot required for a fresh attempt or backend change. |
 | Keep Odin reachable | Helps keep Download Mode available with a screen lock. An optional signed helper runs automatically after one-time root setup, independently of root on boot. [Setup guide](docs/d2-fix.md). |
@@ -394,6 +409,8 @@ AZHL screenshots from an earlier build; labels may differ in current releases.
   [helper variant metadata](app/src/main/assets/m3q/helper-variants.json).
 - [diabl0w / DFRoot](https://github.com/diabl0w/DFRoot) — DirtyFrag integration
   for eligible S26 Ultra variants. See [DirtyFrag provenance and licensing notes](app/src/main/cpp/dirtyfrag/DF_ORIGIN.md).
+- **woshigenm, gsmchen and jonrazta89** — CVE-2026-99491 research, Samsung port
+  and 1Root-S26 integration. See [RMGU's port provenance](app/src/main/cpp/cve99491/ORIGIN.md).
 - **SusFS contributors** — native module integration; [Samsung source and validation](docs/susfs-repairs-20261103/README.md) and [module licensing notices](app/src/main/assets/susfs/NOTICE.txt).
 - **KernelSU, KernelSU-Next, BakaSU, KowSU and SukiSU Nova contributors** — root backends;
   [source revisions and Samsung patches](backends/README.md).

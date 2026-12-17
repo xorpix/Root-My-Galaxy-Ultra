@@ -26,6 +26,10 @@ on:
       - 'tools/build_backend.py'
       - 'tools/provision_*.py'
       - 'tools/test_backend_bundle.py'
+      - 'tools/build_cve99491.py'
+      - 'tools/test_cve99491_host.py'
+      - 'app/src/main/cpp/cve99491/**'
+      - 'app/src/main/assets/cve99491/**'
       - 'backends/**'
       - 'docs/release-notes/*.md'
 
@@ -72,6 +76,7 @@ jobs:
           python3 -O tools/check_susfs_bundle.py
           python3 tools/test_susfs_verification.py
           python3 tools/test_m3q_host.py BundleTests
+          python3 tools/test_cve99491_host.py
           python3 tools/test_backend_bundle.py
           python3 tools/backend-refresh/test_refresh.py
           python3 tools/backend-refresh/test_samsung_composer.py

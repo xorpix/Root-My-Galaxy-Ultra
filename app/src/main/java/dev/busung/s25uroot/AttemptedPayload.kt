@@ -39,7 +39,7 @@ internal object AttemptedPayloadStore {
         require(profile.matches(DeviceSnapshot.current())) {
             "Only an attempt for this device can be recorded"
         }
-        val helper = KnownGoodPayloadStore.bundledRootHelper(context)
+        val helper = KnownGoodPayloadStore.bundledRootHelper(context, profile)
         val helperSha256 = helper.sha256
             ?: error("The bundled root helper could not be read, so an attempt cannot be recorded")
         val descriptor = CachedPayload(
@@ -97,7 +97,7 @@ internal object AttemptedPayloadStore {
     @Synchronized
     fun resolve(context: Context): Result<VerifiedPayloads>? {
         val descriptor = runCatching { descriptor(context) }.getOrNull() ?: return null
-        val helper = KnownGoodPayloadStore.bundledRootHelper(context)
+        val helper = KnownGoodPayloadStore.bundledRootHelper(context, descriptor.profile())
         val helperSha256 = helper.sha256
             ?: return Result.failure(
                 IllegalStateException("The root helper this app bundles could not be read"),

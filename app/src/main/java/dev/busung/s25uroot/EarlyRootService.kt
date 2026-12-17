@@ -143,6 +143,9 @@ class EarlyRootService : Service() {
         val snapshot = EarlyRootDevice.current(helper)
         val profile = DfCatalog.load(this, snapshot).singleOrNull { current.matches(snapshot, it) }
             ?: error("Firmware or bundled backend changed. Complete a manual root run and enable early root again.")
+        check(DfCatalog.isDirtyFragPayload(profile)) {
+            "Early root requires DirtyFrag; CVE-2026-99491 needs Shizuku after unlock"
+        }
         check(kernelBootToken() == bootToken) { "The kernel boot changed" }
         startedLocked = !unlocked()
         EarlyRootStore.record(this, bootToken, "running", "Starting ${profile.flavor.label}", startedLocked,

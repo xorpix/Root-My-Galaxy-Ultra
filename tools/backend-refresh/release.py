@@ -50,6 +50,8 @@ def verify_apk(apk, project, info):
         files = list((project / ASSETS / 'azhl').glob('*/ksud'))
         files += [project / ASSETS / f'{f}/catalog.json' for f in ('azhl', 'df')]
         files += list((project / ASSETS / 'm3q').glob('*.so'))
+        files += list((project / ASSETS / 'cve99491').rglob('*'))
+        files = [path for path in files if path.is_file()]
         files += list((project / JNI).glob('libm3q*.so'))
         for path in files:
             if ASSETS.as_posix() in path.as_posix():

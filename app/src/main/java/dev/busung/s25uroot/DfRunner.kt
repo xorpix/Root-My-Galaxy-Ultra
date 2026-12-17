@@ -42,12 +42,20 @@ internal sealed interface DfOutcome {
 
 private class GrantMissingException(message: String) : Exception(message)
 
+/** Alternate launch transport for the same DFRoot bridge and verification contract. */
+internal fun interface DfLaunch {
+    suspend fun run(payloads: VerifiedPayloads): Int
+}
+
 internal class DfRunner(
     private val context: Context,
     private val log: (String) -> Unit,
     private val stage: (RunStage) -> Unit,
     private val checkStop: () -> Unit,
     private val adaptiveWait: Boolean = false,
+    private val methodName: String = "DirtyFrag",
+    private val runTimeoutMillis: Long = DF_RUN_TIMEOUT_MS,
+    private val launch: DfLaunch? = null,
 ) {
     companion object {
         /** Patch loop plus sleeps plus the marker poll, with headroom. */
@@ -67,31 +75,31 @@ internal class DfRunner(
         val flavor = payloads.profile.flavor
         val library = payloads.exploit
         check(library.isFile && library.canRead()) {
-            "DirtyFrag native library missing from this build. Reinstall the app."
+            "$methodName native payload missing from this build. Reinstall the app."
         }
         check(!File(SUCCESS_MARKER).exists()) {
-            "A DirtyFrag success marker from earlier this boot is still present. Fully reboot before another attempt."
+            "A DFRoot success marker from earlier this boot is still present. Fully reboot before another attempt."
         }
         // Never reboot from inside the native flow: this app owns reboot timing
         // and reboots only after the result is persisted. The module chain has
         // no soft-reboot parameter, so nothing native can trigger one either.
         stage(RunStage.Exploit)
-        log("[*] DirtyFrag single exploit launch; backend ${flavor.label}")
+        log("[*] $methodName single exploit launch; backend ${flavor.label}")
         val reporter = object : DfReporter {
             override fun report(text: String) { log(text.trim()) }
             override fun rootReady(timeoutMillis: Long): Boolean =
                 adaptiveWait && RootReadyProbe.check(timeoutMillis) { File(SUCCESS_MARKER).exists() }
         }
         val rc = try {
-            withTimeout(DF_RUN_TIMEOUT_MS) {
-                withContext(Dispatchers.IO) {
+            withTimeout(runTimeoutMillis) {
+                launch?.run(payloads) ?: withContext(Dispatchers.IO) {
                     DfExploitRunner.runPrestaged(context, reporter, payloads.profile.flavor.id)
                 }
             }
         } catch (timeout: TimeoutCancellationException) {
-            error("DirtyFrag timed out after 5 minutes. Fully reboot before another attempt.")
+            error("$methodName timed out after ${runTimeoutMillis / 60000L} minutes. Fully reboot before another attempt.")
         }
-        check(rc == 0 || rc == 2) { dirtyFragFailure(rc) }
+        check(rc == 0 || (launch == null && rc == 2)) { dirtyFragFailure(rc) }
         stage(RunStage.Verify)
         // Pre-load image protection lands in kernel context before late-load,
         // so it is already done (or skipped by opt-out) when native returns.
@@ -109,15 +117,15 @@ internal class DfRunner(
             }
         }
         if (rc == 0 && File(SUCCESS_MARKER).exists()) {
-            log("[+] DirtyFrag daemon reported success (dfm0)")
-            return DfOutcome.Verified("DirtyFrag root verified (dfm0)")
+            log("[+] $methodName daemon reported success (dfm0)")
+            return DfOutcome.Verified("$methodName root verified (dfm0)")
         }
         // Grant-free fallback: the KO may have started ksud (Termux su works,
         // managers report Working) without touching dfm0 in time. The native
         // sysfs/modules reading needs no su grant and is seccomp-safe.
         if (runCatching { NativeProbe.isKernelSuActive() }.getOrDefault(false)) {
-            log("[+] DirtyFrag daemon active via native probe (no su grant needed)")
-            return DfOutcome.Verified("DirtyFrag root verified (native probe: kernelsu active)")
+            log("[+] $methodName daemon active via native probe (no su grant needed)")
+            return DfOutcome.Verified("$methodName root verified (native probe: kernelsu active)")
         }
         // Silent su attempt (never a dialog): with a persisted grant this
         // verifies and the run publishes the offline cache boot needs;
@@ -163,13 +171,17 @@ internal class DfRunner(
             throw GrantMissingException("Root is up but the backend did not report a version")
         }
         log("[+] Root verified through su; backend reports $reported")
-        return "DirtyFrag root verified through su (pre-authorized grant)"
+        return "$methodName root verified through su (pre-authorized grant)"
     }
 
     private fun dirtyFragFailure(rc: Int): String = when (rc) {
-        1 -> "DirtyFrag ksud failed to start (dfm1). Fully reboot before another attempt."
-        2 -> "DirtyFrag trigger timed out without daemon markers. Fully reboot before another attempt."
-        3 -> "DirtyFrag page-cache patching failed. Fully reboot before another attempt."
-        else -> "DirtyFrag finished with result $rc. Fully reboot before another attempt."
+        1 -> "$methodName ksud failed to start (dfm1). Fully reboot before another attempt."
+        2 -> "$methodName trigger timed out without daemon markers. Fully reboot before another attempt."
+        3 -> if (methodName == "DirtyFrag") {
+            "DirtyFrag page-cache patching failed. Fully reboot before another attempt."
+        } else {
+            "$methodName native exploit failed. Fully reboot before another attempt."
+        }
+        else -> "$methodName finished with result $rc. Fully reboot before another attempt."
     }
 }

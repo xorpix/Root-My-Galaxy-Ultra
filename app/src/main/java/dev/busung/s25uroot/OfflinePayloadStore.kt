@@ -124,7 +124,7 @@ internal object KnownGoodPayloadStore {
         require(fileMatchesArtifact(payloads.kernelSu, profile.kernelSu)) {
             "KernelSU failed verification again; refusing to cache it"
         }
-        val helper = bundledRootHelper(context)
+        val helper = bundledRootHelper(context, profile)
         val helperSha256 = helper.sha256 ?: error(
             "The bundled root helper could not be read, so a payload cannot be cached against it",
         )
@@ -170,7 +170,7 @@ internal object KnownGoodPayloadStore {
     }
 
     private fun validate(context: Context, cached: CachedPayload, requestedProfileId: String?, snapshot: DeviceSnapshot) {
-        val helper = bundledRootHelper(context)
+        val helper = bundledRootHelper(context, cached.profile())
         // A missing helper is its own refusal rather than a digest mismatch: the message for a
         // mismatch tells the user to run an online install, which would not help here.
         val helperSha256 = helper.sha256
@@ -193,7 +193,12 @@ internal object KnownGoodPayloadStore {
      * only works with the helper it was verified against, so an app update that ships a different one
      * must not be able to run either an old cache entry or an old attempt.
      */
-    internal fun bundledRootHelper(context: Context): RemoteArtifact {
+    internal fun bundledRootHelper(context: Context, profile: TargetProfile? = null): RemoteArtifact {
+        if (profile != null && DfCatalog.isCve99491Payload(profile)) {
+            // This family's executable is also the native input the cache must
+            // bind to. Other families retain their historical helper identity.
+            return Cve99491Catalog.exploitArtifact
+        }
         val file = File(context.applicationInfo.nativeLibraryDir, ROOT_HELPER_LIBRARY)
         if (!file.isFile) return RemoteArtifact(url = "", size = 0, verifySize = false)
         return RemoteArtifact(

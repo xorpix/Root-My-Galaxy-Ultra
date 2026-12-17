@@ -946,7 +946,9 @@ private fun RootApp(
             it.flavor == kernelsuFlavor && it.matches(device)
         } ?: targetCatalog.profiles.resolveFor(device, kernelsuFlavor)
         val azhl = resolved?.let { AzhlCatalog.isM3qPayload(it) } == true
-        val dirtyFrag = resolved?.let { DfCatalog.isDfPayload(it) } == true
+        val cve99491 = resolved?.let { DfCatalog.isCve99491Payload(it) } == true
+        val dirtyFrag = resolved?.let { DfCatalog.isDirtyFragPayload(it) } == true
+        val shellExploit = azhl || cve99491
         RunPlanDisplay(
             deviceLabel = device.model + " · " + device.kernelRelease,
             backendLabel = kernelsuFlavor.label,
@@ -957,20 +959,24 @@ private fun RootApp(
                 targetCatalog.error != null -> targetCatalog.error
                 else -> context.getString(R.string.run_plan_no_target)
             },
-            methodLabel = context.getString(when {
-                azhl -> R.string.settings_plan_method_azhl
-                dirtyFrag -> R.string.settings_plan_method_df
-                else -> R.string.settings_plan_method_unavailable
-            }),
+            methodLabel = if (cve99491) {
+                "CVE-2026-99491"
+            } else {
+                context.getString(when {
+                    azhl -> R.string.settings_plan_method_azhl
+                    dirtyFrag -> R.string.settings_plan_method_df
+                    else -> R.string.settings_plan_method_unavailable
+                })
+            },
             transportLabel = context.getString(when {
-                azhl -> R.string.settings_plan_transport_azhl
+                shellExploit -> R.string.settings_plan_transport_azhl
                 dirtyFrag -> R.string.settings_plan_transport_df
                 else -> R.string.settings_plan_method_unavailable
             }),
             partitionReadOnly = partitionReadOnly,
-            manualSettleSeconds = if (azhl) AppPreferences.bootSettleSeconds(context) else null,
-            ceilings = if (azhl) RunLimits.resolve(
-                AppPreferences.runLimits(context), resolved?.requiresFreshP0Session == true,
+            manualSettleSeconds = if (shellExploit) AppPreferences.bootSettleSeconds(context) else null,
+            ceilings = if (shellExploit) RunLimits.resolve(
+                AppPreferences.runLimits(context), resolved.requiresFreshP0Session,
             ) else null,
         )
     }
@@ -3565,6 +3571,8 @@ private fun SettingsPage(
     // Settings follow the existing firmware/method match, not the Android version label.
     val isAzhlDevice = AzhlPort.identity.matches(device)
     val isDfDevice = DfPort.matches(device)
+    val isCveDevice = runPlan().methodLabel == "CVE-2026-99491"
+    val isAppDfDevice = isDfDevice && !isCveDevice
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showFlavorDialog by remember { mutableStateOf(false) }
     var showManagerVersionDialog by remember { mutableStateOf(false) }
@@ -4473,8 +4481,8 @@ private fun SettingsPage(
                     icon = Icons.Rounded.Link,
                     title = stringResource(R.string.settings_wireless_adb),
                     description = stringResource(when {
-                        isDfDevice -> R.string.settings_wireless_adb_summary_df
-                        isAzhlDevice -> R.string.settings_wireless_adb_summary_azhl
+                        isAppDfDevice -> R.string.settings_wireless_adb_summary_df
+                        isCveDevice || isAzhlDevice -> R.string.settings_wireless_adb_summary_azhl
                         else -> R.string.settings_wireless_adb_summary
                     }),
                     value = if (snapshot == null) {
@@ -4849,9 +4857,9 @@ private fun SettingsPage(
                     icon = Icons.Rounded.HourglassEmpty,
                     title = stringResource(R.string.settings_autoroot_settle),
                     description = stringResource(R.string.settings_autoroot_settle_summary),
-                    value = BootSettle.label(BootSettle.automaticSeconds(autoRootSettleSeconds, DfPort.matches(device))),
+                    value = BootSettle.label(BootSettle.automaticSeconds(autoRootSettleSeconds, isAppDfDevice)),
                     position = SettingsCardPosition.Bottom,
-                    enabled = loadKernelSu && !DfPort.matches(device),
+                    enabled = loadKernelSu && !isAppDfDevice,
                     onClick = {
                         clickHaptic(view)
                         showAutoRootSettleDialog = true

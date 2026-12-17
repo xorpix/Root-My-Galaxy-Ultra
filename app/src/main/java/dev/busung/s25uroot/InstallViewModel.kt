@@ -718,7 +718,19 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         // question is.
         // The device family decides the exploit before anything gates on it: DirtyFrag
         // runs with no Shizuku at all, so the Shizuku requirements below do not apply to it.
-        val dfDevice = DfPort.matches(DeviceSnapshot.current())
+        val routeSnapshot = DeviceSnapshot.current()
+        val routeProfiles = repository.loadTargets(routeSnapshot)
+        val routeProfile = if (selectionId == null) {
+            routeProfiles.resolveFor(routeSnapshot, requestedFlavor)
+        } else {
+            routeProfiles.singleOrNull { it.selectionId == selectionId || it.profileId == selectionId }
+        }
+        val dfDevice = routeProfile?.let(DfCatalog::isDirtyFragPayload) == true
+        val routeMethod = when {
+            routeProfile?.let(DfCatalog::isCve99491Payload) == true -> "CVE-2026-99491"
+            dfDevice -> "DirtyFrag"
+            else -> "AZHL"
+        }
         if (shouldHoldForShizuku(
                 unattended = unattended,
                 requested = AppPreferences.shizukuMode(app),
@@ -787,7 +799,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             var stagingSwept = false
             try {
                 activeStage = RunStage.Target
-                setPhase(InstallPhase.Checking, if (dfDevice) "Checking the bundled DirtyFrag profile" else "Checking the bundled AZHL profile")
+                setPhase(InstallPhase.Checking, "Checking the bundled $routeMethod profile")
                 require(dfDevice || (!withoutShizuku && AppPreferences.shizukuMode(app))) {
                     "This AZHL build requires Shizuku started through wireless debugging (shell UID 2000)."
                 }
@@ -850,7 +862,10 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 // - staged on one reading and skipped on another.
                 val loadKernelSu = AppPreferences.loadKernelSu(app)
                 // The profile, not a setting, decides the exploit family from here on.
-                val runUsesDirtyFrag = DfCatalog.isDfPayload(profile)
+                // DirtyFrag is app-local; CVE-2026-99491 needs Shizuku's shell
+                // domain, and both then use the same DFRoot backend bridge.
+                val runUsesDirtyFrag = DfCatalog.isDirtyFragPayload(profile)
+                val runUsesDfBridge = DfCatalog.isDfPayload(profile)
                 // Off silences init's DirtyFrag trigger. Check before staging or patching anything,
                 // so changing the Developer option is enough to retry in this boot.
                 if (runUsesDirtyFrag) {
@@ -948,8 +963,12 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 if (!runUsesDirtyFrag) awaitBootSettle(maxOf(180, AppPreferences.bootSettleSeconds(app)))
 
                 activeStage = RunStage.Download
-                setPhase(InstallPhase.Downloading, if (runUsesDirtyFrag) "Verifying bundled DirtyFrag payloads" else "Verifying bundled AZHL payloads")
-                val payloads = if (runUsesDirtyFrag) DfCatalog.stage(app, profile) { appendLog("[*] $it") } else repository.download(profile) { appendLog("[*] $it") }
+                setPhase(InstallPhase.Downloading, when {
+                    DfCatalog.isCve99491Payload(profile) -> "Verifying bundled CVE-2026-99491 payloads"
+                    runUsesDirtyFrag -> "Verifying bundled DirtyFrag payloads"
+                    else -> "Verifying bundled AZHL payloads"
+                })
+                val payloads = if (runUsesDfBridge) DfCatalog.stage(app, profile) { appendLog("[*] $it") } else repository.download(profile) { appendLog("[*] $it") }
 
                 // Before the exploit, because the record exists for the runs that fail during it: a
                 // record written after would only ever describe runs that did not need one. Best-effort,
@@ -1459,6 +1478,17 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
     private var dfVerifiedInstall = false
 
     private suspend fun executeDfExploit(payloads: VerifiedPayloads) {
+        val cve = DfCatalog.isCve99491Payload(payloads.profile)
+        val method = if (cve) "CVE-2026-99491" else "DirtyFrag"
+        val launch = if (cve) Cve99491Launch(
+            ceilings = activeCeilings,
+            log = ::appendLog,
+            checkStop = ::stopIfAskedFromOutside,
+            onUncertainTermination = {
+                payloadTerminationUnconfirmed = true
+                appendLog(app.getString(R.string.log_payload_may_still_run))
+            },
+        ) else null
         val dfRunner = DfRunner(
             context = app,
             log = ::appendLog,
@@ -1470,6 +1500,9 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             },
             checkStop = ::stopIfAskedFromOutside,
             adaptiveWait = runIsUnattended,
+            methodName = method,
+            runTimeoutMillis = if (cve) activeCeilings.totalMillis else DfRunner.DF_RUN_TIMEOUT_MS,
+            launch = launch,
         )
         dfVerifiedInstall = false
         when (val outcome = dfRunner.execute(payloads, expectRoPreload = AppPreferences.partitionReadOnlyMode(app))) {
@@ -1483,7 +1516,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 if (runIsUnattended) {
                     error(message)
                 }
-                dfControlReport = "DirtyFrag trigger ran (unverified). $message"
+                dfControlReport = "$method trigger ran (unverified). $message"
             }
         }
         // Only with a proven grant (su-verified): protection itself must not

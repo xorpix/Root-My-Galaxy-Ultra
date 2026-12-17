@@ -1,0 +1,17 @@
+site_slide_input=0xffffffc080383294
+site_cred=0xffffffc08013c9b0
+site_paranoid=0xffffffc0826fb55c
+addr_selinux_state=0xffffffc0829aef18
+addr_kptr_restrict=0xffffffc08270c190
+addr_kdp_enable=0xffffffc081ade3b0
+addr_creds_hash=0xffffffc082a33a60
+input_dev_req=1592
+input_dev_alloc=2048
+cred_req=184
+cred_alloc=192
+signal_struct_size=1120
+release=6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLC-4k
+tested=1
+beta=Beta 3
+android=17
+oneui=One UI 9.5

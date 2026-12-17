@@ -17,3 +17,6 @@
 
 # Vendored DirtyFrag LKM sources are hashed byte-for-byte in provenance.json.
 /app/src/main/cpp/dirtyfrag/lkm/* text eol=lf
+# Runtime offsets are hashed byte-for-byte when the CVE payload is staged.
+/app/src/main/assets/cve99491/profiles/*.profile text eol=lf
+/app/src/main/assets/cve99491/exploit -text

@@ -501,7 +501,9 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
         with tempfile.TemporaryDirectory() as directory:
             source = clone_source(directory)
             protected = source / 'app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-resukisu.ko'
+            cve = source / 'app/src/main/assets/cve99491/exploit'
             before = protected.read_bytes()
+            before_cve = cve.read_bytes()
             config = plan_for(source)
             stage.main(source, Path(directory), config)
             common.baseline(source, clean=False)
@@ -512,6 +514,7 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
             config = plan_for(source)
             stage.main(source, Path(directory), config)
             self.assertEqual(before, protected.read_bytes())
+            self.assertEqual(before_cve, cve.read_bytes())
             common.baseline(source, clean=False)
 
     def test_artifact_cannot_modify_release_scripts(self):

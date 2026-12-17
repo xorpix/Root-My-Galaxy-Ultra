@@ -27,11 +27,11 @@ internal data class EarlyRootConfig(
     fun matches(snapshot: DeviceSnapshot, profile: TargetProfile): Boolean =
         model == snapshot.model && device == snapshot.device && incremental == snapshot.incremental &&
             kernel == snapshot.kernelRelease && flavor == profile.flavor.id &&
-            daemonHash == profile.kernelSu.sha256 && profile.matches(snapshot) && DfCatalog.isDfPayload(profile)
+            daemonHash == profile.kernelSu.sha256 && profile.matches(snapshot) && DfCatalog.isDirtyFragPayload(profile)
 
     /** Renew only an existing opt-in after this exact bundled backend has worked manually. */
     fun afterVerifiedRun(snapshot: DeviceSnapshot, profile: TargetProfile): EarlyRootConfig? {
-        if (!requested || flavor != profile.flavor.id || !DfCatalog.isDfPayload(profile) || !profile.matches(snapshot)) return null
+        if (!requested || flavor != profile.flavor.id || !DfCatalog.isDirtyFragPayload(profile) || !profile.matches(snapshot)) return null
         return copy(model = snapshot.model, device = snapshot.device, incremental = snapshot.incremental,
             kernel = snapshot.kernelRelease, daemonHash = requireNotNull(profile.kernelSu.sha256), settleSeconds = 0)
     }
@@ -91,7 +91,7 @@ internal object EarlyRootStore {
 
     fun refreshAfterVerifiedRun(context: Context, profile: TargetProfile) {
         val snapshot = DeviceSnapshot.current()
-        if (!DfCatalog.isDfPayload(profile)) return
+        if (!DfCatalog.isDirtyFragPayload(profile)) return
         context.assets.open("df/catalog.json").use { DfCatalog.requireCurrent(it.readBytes(), snapshot, profile) }
         file(context, "config").transaction { previous, save ->
             val current = previous?.let(EarlyRootConfig::parse) ?: return@transaction

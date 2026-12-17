@@ -1,0 +1,126 @@
+package dev.busung.s25uroot
+
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.InputStream
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+
+class Cve99491LaunchTest {
+    private class FakeProcess(
+        output: String,
+        private val code: Int,
+        initiallyAlive: Boolean = false,
+    ) : Process() {
+        private val stdout = ByteArrayInputStream(output.toByteArray())
+        private val stderr = ByteArrayInputStream(ByteArray(0))
+        private val stdin = ByteArrayOutputStream()
+        private var alive = initiallyAlive
+        var destroyed = false
+
+        override fun getOutputStream() = stdin
+        override fun getInputStream() = stdout
+        override fun getErrorStream() = stderr
+        override fun waitFor() = code
+        override fun exitValue(): Int {
+            check(!alive)
+            return code
+        }
+        override fun destroy() {
+            destroyed = true
+            alive = false
+        }
+        override fun isAlive() = alive
+    }
+
+    private fun payloads(directory: File): VerifiedPayloads {
+        val snapshot = DeviceSnapshot(
+            manufacturer = "samsung", model = "SM-S948B", device = "m3q",
+            kernelRelease = "6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLC-4k",
+            kernelVersionInfo = "#1 SMP PREEMPT", machine = "aarch64",
+            buildId = "S948BXXU7ZZLC", fingerprint = "samsung/m3q",
+            androidRelease = "17", sdk = 37, abi = "arm64-v8a", pageSize = 4096,
+            incremental = "S948BXXU7ZZLC",
+        )
+        val catalog = File("src/main/assets/df/catalog.json").readBytes()
+        val profile = requireNotNull(DfCatalog.forDevice(catalog, snapshot).resolveFor(snapshot))
+        val exploit = File(directory, "cve99491").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        File(directory, Cve99491Catalog.PROFILE_FILE_NAME).writeText("release=${snapshot.kernelRelease}\n")
+        val daemon = File(directory, "ksud").apply { writeBytes(byteArrayOf(4, 5, 6)) }
+        return VerifiedPayloads(profile, exploit, daemon, PayloadOrigin.Bundled)
+    }
+
+    private fun shell(command: String): ShizukuController.ShellResult = when (command) {
+        "id -u" -> ShizukuController.ShellResult(0, "2000")
+        else -> ShizukuController.ShellResult(0, "")
+    }
+
+    @Test fun successfulLaunchStagesOnceAndCleansRemoteFiles() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-success").toFile()
+        val staged = mutableMapOf<String, ByteArray>()
+        val commands = mutableListOf<String>()
+        var environment: Array<out String> = emptyArray()
+        var uncertain = false
+        val process = FakeProcess("[rmgu] ok\n", 0)
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = {},
+            checkStop = {},
+            onUncertainTermination = { uncertain = true },
+            clock = { 0L },
+            shell = { command -> commands += command; shell(command) },
+            stageFile = { path, _, input -> staged[path] = input.readBytes() },
+            exec = { _, env, _ -> environment = env.orEmpty(); process },
+        )
+        assertEquals(0, launch.run(payloads(directory)))
+        assertEquals(2, staged.size)
+        assertTrue(staged.containsKey(Cve99491Launch.REMOTE_EXPLOIT))
+        assertTrue(staged.containsKey(Cve99491Launch.REMOTE_PROFILE))
+        assertTrue(environment.contains("RMGU_FLAVOR=kernelsu"))
+        assertTrue(commands.any { it.startsWith("rm -f ${Cve99491Launch.REMOTE_EXPLOIT}") })
+        assertFalse(uncertain)
+        assertFalse(process.destroyed)
+    }
+
+    @Test fun nativeExitCodeIsReturnedWithoutClaimingSuccess() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-exit").toFile()
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = {}, checkStop = {}, onUncertainTermination = {},
+            clock = { 0L },
+            shell = ::shell,
+            stageFile = { _, _, input -> input.readBytes() },
+            exec = { _, _, _ -> FakeProcess("ROOT FAIL\n", 2) },
+        )
+        assertEquals(2, launch.run(payloads(directory)))
+    }
+
+    @Test fun stoppedLiveProcessIsUncertainAndItsFilesArePreserved() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-stop").toFile()
+        val commands = mutableListOf<String>()
+        var checks = 0
+        var uncertain = false
+        val process = FakeProcess("", 1, initiallyAlive = true)
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = {},
+            checkStop = {
+                checks++
+                if (checks == 2) throw CancellationException("stop")
+            },
+            onUncertainTermination = { uncertain = true },
+            clock = { 0L },
+            shell = { command -> commands += command; shell(command) },
+            stageFile = { _, _, input -> input.readBytes() },
+            exec = { _, _, _ -> process },
+        )
+        val stopped = runCatching { launch.run(payloads(directory)) }
+        assertTrue(stopped.exceptionOrNull() is CancellationException)
+        assertTrue(uncertain)
+        assertTrue(process.destroyed)
+        assertFalse(commands.any { it.startsWith("rm -f ${Cve99491Launch.REMOTE_EXPLOIT}") })
+    }
+}

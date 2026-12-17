@@ -244,7 +244,8 @@ def main(project, work, config=None):
             new.pop('kernelsu')
         if before != after:
             raise ValueError(f'Unexpected firmware/routing change: {family}')
-    protected = ['app/src/main/cpp/dirtyfrag', 'app/src/main/assets/m3q/libm3qpayload.so',
+    protected = ['app/src/main/cpp/dirtyfrag', 'app/src/main/cpp/cve99491',
+                 'app/src/main/assets/cve99491', 'app/src/main/assets/m3q/libm3qpayload.so',
                  'app/src/main/assets/m3q/libm3qroot.so',
                  'app/src/main/jniLibs/arm64-v8a/libm3qpayload.so']
     if git(project, 'diff', '--name-only', base, '--', *protected).strip():

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repository": "https://github.com/jonrazta89/1Root-S26",
+    "commit": "a569e377eaa0f7a361e12bfc75b4311d35ae624f",
+    "release": "v1.2",
+    "license": "MIT"
+  },
+  "toolchain": {
+    "ndk": "28.2.13676358",
+    "target": "aarch64-linux-android30",
+    "link": "static, stripped, no build id, 4096-byte maximum page size"
+  },
+  "sources": [
+    {
+      "path": "app/src/main/cpp/cve99491/exp.c",
+      "size": 68596,
+      "sha256": "909ec3372711eb4fd5fadd75ea0643c71dcf77b060586e01101fba5ee0501bd4"
+    },
+    {
+      "path": "app/src/main/cpp/cve99491/hold.c",
+      "size": 11184,
+      "sha256": "3c5f19f3d93d31b22349c2285a206a3a30b2c04a0616fc2fef99259b043613f1"
+    },
+    {
+      "path": "app/src/main/cpp/cve99491/s26u_constants.h",
+      "size": 1165,
+      "sha256": "efbf831569b3d713bb0abe02ab7d6edd0af8ddf1ddf5c338a09e6f81a6f010c3"
+    },
+    {
+      "path": "app/src/main/cpp/cve99491/s26u_profile.h",
+      "size": 6471,
+      "sha256": "73a651cb7e72814d23034587ab720feb4d0bd162615cd673f8e6ea8d3d2539a5"
+    },
+    {
+      "path": "app/src/main/cpp/cve99491/s26u_runtime.h",
+      "size": 2232,
+      "sha256": "4589441bf33b6297e7f3df2f9f8ae22b5d8c24ac76a141c423963470df9ac874"
+    },
+    {
+      "path": "app/src/main/cpp/cve99491/rmgu_endgame.c",
+      "size": 8219,
+      "sha256": "e81e221accb0d60983f37a5ad85a0af0eb6269af927cda21e5925178febf0833"
+    },
+    {
+      "path": "app/src/main/cpp/cve99491/ko_images.S",
+      "size": 772,
+      "sha256": "b026c45ba5ac17980bbd9ff91949d973f45479787bed990ac59d24f0c0911f78"
+    }
+  ],
+  "profiles": [
+    {
+      "path": "app/src/main/assets/cve99491/profiles/S948BXXS7BZL3.profile",
+      "size": 665,
+      "sha256": "a485cc6ffecc74e22827f9fd5fd819f67254422d745bbc8e979354c86ff00a73"
+    },
+    {
+      "path": "app/src/main/assets/cve99491/profiles/S948BXXU7ZZLC.profile",
+      "size": 445,
+      "sha256": "f1bb2a07a5af7e03739b1c2ea5f722bf9520816f916d1bdce2f132bfc64e60f0"
+    },
+    {
+      "path": "app/src/main/assets/cve99491/profiles/S948USQS7BZL5.profile",
+      "size": 665,
+      "sha256": "fee22e78445ef0503e611ba69d9922cf1f58d97b4467df8f5122fbaf165953e6"
+    },
+    {
+      "path": "app/src/main/assets/cve99491/profiles/S948USQU7ZZLC.profile",
+      "size": 671,
+      "sha256": "df628e361b707c4f86936bcb1df57e16f4ac67f367268f798d87b7c2cd2f37f0"
+    }
+  ],
+  "bridges": [
+    {
+      "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-kernelsu.ko",
+      "size": 12824,
+      "sha256": "273335808360deb4e2d2f84e1801e5c1c2ca56ebf837f390256b993dd286b218"
+    },
+    {
+      "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-kernelsu-next.ko",
+      "size": 12824,
+      "sha256": "a1f42c37ebf072f073ce722bdf49f16a587cfaeb0758b1ab140c4aaed5054c31"
+    },
+    {
+      "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-resukisu.ko",
+      "size": 12824,
+      "sha256": "5c7a3f976813c60713f25fa0579ca01aa5540d61f973435fd6bd78323545f4d4"
+    },
+    {
+      "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-kowsu.ko",
+      "size": 12824,
+      "sha256": "dee93d7fc9259d62fd06ad896a3912b3228e57cf18dc9fe5c0ec534a0327a3c5"
+    },
+    {
+      "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-sukisu.ko",
+      "size": 12824,
+      "sha256": "dee93d7fc9259d62fd06ad896a3912b3228e57cf18dc9fe5c0ec534a0327a3c5"
+    }
+  ],
+  "output": {
+    "path": "app/src/main/assets/cve99491/exploit",
+    "size": 540176,
+    "sha256": "ffe444f58a0aa6f26d4f26ac5ec197b35b53c5d68eab6a415886eb793ff11342"
+  }
+}

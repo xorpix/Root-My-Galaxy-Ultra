@@ -9,6 +9,10 @@ on:
       - 'tools/backend-refresh/**'
       - 'tools/prepare_m3q_helpers.py'
       - 'tools/prepare_df_backends.py'
+      - 'tools/build_cve99491.py'
+      - 'tools/test_cve99491_host.py'
+      - 'app/src/main/cpp/cve99491/**'
+      - 'app/src/main/assets/cve99491/**'
       - 'backends/**'
   schedule:
     # Runs before the Monday 03:17 UTC release check.
@@ -21,6 +25,10 @@ on:
       - 'tools/backend-refresh/**'
       - 'tools/prepare_m3q_helpers.py'
       - 'tools/prepare_df_backends.py'
+      - 'tools/build_cve99491.py'
+      - 'tools/test_cve99491_host.py'
+      - 'app/src/main/cpp/cve99491/**'
+      - 'app/src/main/assets/cve99491/**'
       - 'backends/**'
 
 permissions:
@@ -42,6 +50,7 @@ jobs:
       - name: Check bundle and automation guards
         run: |
           python3 tools/test_m3q_host.py BundleTests
+          python3 tools/test_cve99491_host.py
           python3 tools/test_backend_bundle.py
           python3 tools/backend-refresh/test_refresh.py
           python3 tools/backend-refresh/test_samsung_composer.py

@@ -96,32 +96,54 @@ internal object DfCatalog {
         }
     }
 
-    /**
-     * Whether this profile roots through DirtyFrag rather than a shell payload.
-     * Carried on the exploit marker, mirroring [AzhlCatalog.isM3qPayload].
-     */
-    fun isDfPayload(profile: TargetProfile): Boolean =
+    /** The original in-process DirtyFrag route. */
+    fun isDirtyFragPayload(profile: TargetProfile): Boolean =
         profile.exploit.url == DF_NATIVE_URL
+
+    /** The exact-profile shell-domain CVE route, sharing RMGU's backend bridge. */
+    fun isCve99491Payload(profile: TargetProfile): Boolean =
+        profile.exploit.url == Cve99491Catalog.EXPLOIT_ASSET
+
+    /** Whether this profile uses the bundled DFRoot bridge and staged daemon. */
+    fun isDfPayload(profile: TargetProfile): Boolean =
+        isDirtyFragPayload(profile) || isCve99491Payload(profile)
 
     /** Regional builds share verified payload bytes, while recording their own exact identity. */
     fun forDevice(bytes: ByteArray, snapshot: DeviceSnapshot): List<TargetProfile> {
         val bundled = parse(bytes)
         val firmware = DfPort.firmwareFor(snapshot) ?: return bundled
-        if (bundled.any { it.firmware == firmware }) return bundled
-        val identity = JSONArray(listOf(firmware.model, firmware.device, firmware.incremental,
-            firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize)).toString()
-        val identityHash = MessageDigest.getInstance("SHA-256")
-            .digest(identity.toByteArray(Charsets.UTF_8)).toHex()
-        val templates = bundled.filter { it.firmware == DfPort.firmwares.getValue("bzig") }
-        return bundled + templates.map { profile ->
-            profile.copy(
-                profileId = "df-s26-$identityHash-${profile.flavor.id}",
-                displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / ${profile.flavor.label}",
-                models = setOf(firmware.model),
-                kernelVersions = setOf(firmware.kernelRelease),
-                firmware = firmware,
-                sourceLabel = "S26 Ultra bundled payloads",
+        val expanded = if (bundled.any { it.firmware == firmware }) {
+            bundled
+        } else {
+            val identity = JSONArray(listOf(firmware.model, firmware.device, firmware.incremental,
+                firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize)).toString()
+            val identityHash = MessageDigest.getInstance("SHA-256")
+                .digest(identity.toByteArray(Charsets.UTF_8)).toHex()
+            val templates = bundled.filter { it.firmware == DfPort.firmwares.getValue("bzig") }
+            bundled + templates.map { profile ->
+                profile.copy(
+                    profileId = "df-s26-$identityHash-${profile.flavor.id}",
+                    displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / ${profile.flavor.label}",
+                    models = setOf(firmware.model),
+                    kernelVersions = setOf(firmware.kernelRelease),
+                    firmware = firmware,
+                    sourceLabel = "S26 Ultra bundled payloads",
+                )
+            }
+        }
+        return expanded.flatMap { profile ->
+            val runtime = Cve99491Catalog.forKernel(profile.firmware?.kernelRelease ?: return@flatMap listOf(profile))
+                ?: return@flatMap listOf(profile)
+            val cve = profile.copy(
+                profileId = profile.profileId.replaceFirst(Regex("^df-"), "cve-"),
+                displayName = profile.displayName.replace("DirtyFrag", "CVE-2026-99491 (${runtime.build})"),
+                routePolicy = Cve99491Catalog.route,
+                exploit = Cve99491Catalog.exploitArtifact,
             )
+            // Beta 3 is the reported DirtyFrag failure and selects CVE first.
+            // Stable One UI 9.0 keeps its proven no-Shizuku default; CVE is an
+            // explicit alternative through the existing target picker.
+            if (runtime.build.endsWith("ZZLC")) listOf(cve, profile) else listOf(profile, cve)
         }
     }
 
@@ -145,12 +167,14 @@ internal object DfCatalog {
         // Claim before touching the shared native handoff. A UI/boot race must not replace the
         // daemon or its flags underneath a different process's exploit.
         DfBootAttempt.claim(context)
-        onProgress("DirtyFrag target ${snapshot.model} / ${snapshot.incremental}; kernel ${snapshot.kernelRelease}")
+        val method = if (isCve99491Payload(profile)) "CVE-2026-99491" else "DirtyFrag"
+        onProgress("$method target ${snapshot.model} / ${snapshot.incremental}; kernel ${snapshot.kernelRelease}")
         val dest = File(context.createDeviceProtectedStorageContext().getFilesDir().getParentFile(), "ksud")
-        check(dest.parentFile.isDirectory || dest.parentFile.mkdirs())
+        val directory = requireNotNull(dest.parentFile)
+        check(directory.isDirectory || directory.mkdirs())
         val daemonArtifact = profile.kernelSu
         val target = dest
-        val temporary = File.createTempFile("stage-", ".tmp", target.parentFile)
+        val temporary = File.createTempFile("stage-", ".tmp", directory)
         try {
             val digest = MessageDigest.getInstance("SHA-256")
             var size = 0L
@@ -178,8 +202,13 @@ internal object DfCatalog {
         } finally {
             temporary.delete()
         }
-        val library = File(context.applicationInfo.nativeLibraryDir, DF_LIB_NAME)
-        require(library.isFile && library.canRead()) { "DirtyFrag native library missing from this build" }
+        val library = if (isCve99491Payload(profile)) {
+            Cve99491Catalog.stage(context, profile, onProgress)
+        } else {
+            File(context.applicationInfo.nativeLibraryDir, DF_LIB_NAME).also {
+                require(it.isFile && it.canRead()) { "DirtyFrag native library missing from this build" }
+            }
+        }
         if (options.wipeModules) {
             File(target.parentFile, WIPE_FLAG_NAME).writeText("1\n")
             onProgress("DirtyFrag wipe armed before loading (turn the reset switch off again after)")

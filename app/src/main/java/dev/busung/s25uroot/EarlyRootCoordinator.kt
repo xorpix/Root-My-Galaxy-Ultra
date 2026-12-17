@@ -20,7 +20,7 @@ internal object EarlyRootCoordinator {
         val snapshot = EarlyRootDevice.current(helper)
         check(AutoRootSupport.hasVerifiedInstall(context, snapshot)) { "Complete a verified root run before enabling early root" }
         val cached = KnownGoodPayloadStore.profileFor(context, snapshot = snapshot)
-        check(DfCatalog.isDfPayload(cached)) { "Early root currently requires the bundled DirtyFrag backend" }
+        check(DfCatalog.isDirtyFragPayload(cached)) { "Early root currently requires the bundled DirtyFrag backend" }
         val profile = DfCatalog.load(context, snapshot).singleOrNull {
             it.flavor == AppPreferences.kernelsuFlavor(context) && it.matches(snapshot) &&
                 it.kernelSu.sha256 == cached.kernelSu.sha256 && it.flavor == cached.flavor

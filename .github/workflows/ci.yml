@@ -45,7 +45,7 @@ jobs:
       - name: Setup NDK
         uses: nttld/setup-ndk@v1
         with:
-          ndk-version: r28
+          ndk-version: r28c
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -84,6 +84,12 @@ jobs:
 
       - name: Verify bundled SusFS provenance
         run: python3 tools/check_susfs_bundle.py
+
+      - name: Rebuild and qualify the CVE-2026-99491 payload
+        run: |
+          python3 tools/build_cve99491.py
+          git diff --exit-code -- app/src/main/assets/cve99491
+          python3 tools/test_cve99491_host.py
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
