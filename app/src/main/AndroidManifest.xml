@@ -21,6 +21,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE" />
     <!--
       Declared but not granted by default: only a rooted device (or `adb install -g`) can grant it,
       and it is what allows wireless debugging to be turned on for a run. Without it the transport
@@ -98,7 +99,7 @@
             android:name=".AutoRootService"
             android:exported="false"
             android:process=":autoroot_gate"
-            android:foregroundServiceType="specialUse"
+            android:foregroundServiceType="specialUse|shortService"
             android:stopWithTask="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -107,7 +108,7 @@
         <service
             android:name=".ShizukuBootService"
             android:exported="false"
-            android:foregroundServiceType="specialUse"
+            android:foregroundServiceType="specialUse|shortService"
             android:stopWithTask="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

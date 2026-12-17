@@ -230,7 +230,7 @@
     <string name="shizuku_token_dialog_label">Koʻrsatgich</string>
     <string name="shizuku_token_dialog_help">Shizuku versiyangiz tomonidan taqdim etilgan tokenni ilova qiling.</string>
     <string name="settings_autoroot_settle">Yuklanishda root olish kechikishi</string>
-    <string name="settings_autoroot_settle_summary">Shizuku tayyor bo‘lgandan keyin avtomatik root qancha kutadi. Kutish yuklanishdan emas, o‘sha paytdan boshlanadi.</string>
+    <string name="settings_autoroot_settle_summary">Avtomatik root boshlanishidan oldin qancha kutadi. Shizuku usullari bu kutishni yuklanishda emas, Shizuku tayyor bo‘lganda boshlaydi.</string>
     <string name="settings_boot_settle">Yuklanishdan keyingi kutish vaqti</string>
     <string name="settings_boot_settle_summary">Qayta yuklangandan keyin yangi ishga tushirish boshlanishidan oldingi kutish vaqti.</string>
     <string name="status_boot_settle">Qurilmani oʻrnatishni kutish: %1$s</string>

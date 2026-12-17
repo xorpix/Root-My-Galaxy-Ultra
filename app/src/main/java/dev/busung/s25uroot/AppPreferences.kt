@@ -575,11 +575,12 @@ object AppPreferences {
     }
 
     /**
-     * How long automatic rooting waits after Shizuku is ready.
+     * How long automatic rooting waits before it starts.
      *
-     * Not a boot-uptime floor. A phone that has already been up still waits this long, and DirtyFrag
-     * ignores it because that route never starts Shizuku. Separate from the manual AZHL settle so
-     * tuning one does not rewrite the other.
+     * Not a boot-uptime floor. The wait begins once the boot run is ready to root — for a
+     * Shizuku method, once Shizuku is up — and a phone that has already been up still waits
+     * the whole interval. Every method honors it, including DirtyFrag. Separate from the
+     * manual AZHL settle so tuning one does not rewrite the other.
      */
     fun autoRootSettleSeconds(context: Context): Int = BootSettle.normalize(
         prefs(context).getInt(AUTO_ROOT_SETTLE_SECONDS, BootSettle.AUTO_ROOT_DEFAULT_SECONDS),

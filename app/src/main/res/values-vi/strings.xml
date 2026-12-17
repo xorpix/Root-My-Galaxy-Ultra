@@ -230,7 +230,7 @@
     <string name="shizuku_token_dialog_label">Biểu tượng</string>
     <string name="shizuku_token_dialog_help">Đăng thẻ được cung cấp bởi bản Shizuku của bạn.</string>
     <string name="settings_autoroot_settle">Độ trễ lấy root khi khởi động</string>
-    <string name="settings_autoroot_settle_summary">Thời gian root tự động chờ sau khi Shizuku sẵn sàng. Thời gian chờ bắt đầu từ lúc đó, không phải từ khi khởi động.</string>
+    <string name="settings_autoroot_settle_summary">Thời gian root tự động chờ trước khi bắt đầu. Phương thức dùng Shizuku bắt đầu chờ khi Shizuku sẵn sàng, không phải lúc khởi động.</string>
     <string name="settings_boot_settle">Thời gian chờ sau khi khởi động</string>
     <string name="settings_boot_settle_summary">Thời gian một lần chạy mới chờ sau khi khởi động lại trước khi bắt đầu.</string>
     <string name="status_boot_settle">Chờ thiết bị định vị: %1$s</string>

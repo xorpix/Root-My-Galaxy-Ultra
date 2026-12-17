@@ -230,7 +230,7 @@
     <string name="shizuku_token_dialog_label">- Je vous en prie.</string>
     <string name="shizuku_token_dialog_help">Collez le jeton fourni par votre build Shizuku.</string>
     <string name="settings_autoroot_settle">Délai du root au démarrage</string>
-    <string name="settings_autoroot_settle_summary">Durée d’attente du root automatique une fois Shizuku prêt. L’attente commence à ce moment, pas au démarrage.</string>
+    <string name="settings_autoroot_settle_summary">Durée d’attente du root automatique avant qu’il commence. Les méthodes Shizuku commencent cette attente quand Shizuku est prêt, pas au démarrage.</string>
     <string name="settings_boot_settle">Délai après le démarrage</string>
     <string name="settings_boot_settle_summary">Temps d’attente après un redémarrage avant le début d’une nouvelle exécution.</string>
     <string name="status_boot_settle">En attente du réglage du dispositif: %1$s</string>

@@ -230,7 +230,7 @@
     <string name="shizuku_token_dialog_label">トークン</string>
     <string name="shizuku_token_dialog_help">Shizukuビルドで提供されたトークンを貼り付けます</string>
     <string name="settings_autoroot_settle">起動時 root 取得の遅延</string>
-    <string name="settings_autoroot_settle_summary">Shizuku の準備ができてから、自動 root 取得を待つ時間です。待機は起動時からではなく、その時点から始まります。</string>
+    <string name="settings_autoroot_settle_summary">自動 root が始まるまで待つ時間です。Shizuku を使う方法では、起動時ではなく Shizuku の準備ができた時点から待ちます。</string>
     <string name="settings_boot_settle">起動後の待機時間</string>
     <string name="settings_boot_settle_summary">再起動後、新しい処理を開始するまで待機する時間です。</string>
     <string name="status_boot_settle">装置の安定を待っています: %1$s</string>

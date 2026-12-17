@@ -239,6 +239,19 @@ class AutoRootDecisionTest {
     }
 
     @Test
+    fun `the boot gate is foreground before it asks the main process for Shizuku`() {
+        val app = source("src/main/java/dev/busung/s25uroot/RootMyGalaxyApplication.kt")
+        val gateReturn = app.indexOf("packageName + AutoRootService.PROCESS_SUFFIX) return")
+        val binder = app.indexOf("requestBinderForNonProviderProcess")
+        assertTrue("the gate process must return before any binder request", gateReturn in 0 until binder)
+        val service = source("src/main/java/dev/busung/s25uroot/AutoRootService.kt")
+        val onCreate = service.indexOf("override fun onCreate()")
+        val foreground = service.indexOf("startForegroundSafely(", onCreate)
+        val ask = service.indexOf("requestBinderForNonProviderProcess")
+        assertTrue(onCreate in 0 until foreground && foreground < ask)
+    }
+
+    @Test
     fun `successful manual runs save boot identity before SusFS can override uname`() {
         val source = source("src/main/java/dev/busung/s25uroot/InstallViewModel.kt")
         val verified = source.indexOf("installKernelSu(payloads)")

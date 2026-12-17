@@ -230,7 +230,7 @@
     <string name="shizuku_token_dialog_label">標誌</string>
     <string name="shizuku_token_dialog_help">貼上您的Shizuku構建所提供的代幣.</string>
     <string name="settings_autoroot_settle">開機獲取 root 的延遲</string>
-    <string name="settings_autoroot_settle_summary">Shizuku 就緒後，自動取得 root 還要等待多久。計時從那時開始，而不是從開機開始。</string>
+    <string name="settings_autoroot_settle_summary">自動取得 root 開始前要等待多久。使用 Shizuku 的方法從 Shizuku 就緒時開始計時，而不是從開機開始。</string>
     <string name="settings_boot_settle">開機後的等待時間</string>
     <string name="settings_boot_settle_summary">重新啟動後，新一次執行開始前需要等待的時間。</string>
     <string name="status_boot_settle">等待裝置安裝:%1$s</string>

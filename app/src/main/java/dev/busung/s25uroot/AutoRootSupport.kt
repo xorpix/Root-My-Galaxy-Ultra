@@ -68,13 +68,10 @@ internal fun bootPayloadNeedsShell(
     ?.prefersShellTransport
     ?: true
 
-/** Apply the timing rule to the same descriptor that the eventual boot run will resolve. */
+/** The root-on-boot delay the user picked. Every method honors it, including DirtyFrag. */
+@Suppress("UNUSED_PARAMETER")
 internal fun bootPayloadSettleSeconds(configured: Int, preferAttempted: Boolean,
-    attempted: CachedPayload?, cached: CachedPayload?): Int {
-    val selected = (if (preferAttempted) attempted else null) ?: cached
-    val immediate = selected?.profile()?.let(DfCatalog::isDirtyFragPayload) == true
-    return BootSettle.automaticSeconds(configured, immediate)
-}
+    attempted: CachedPayload?, cached: CachedPayload?): Int = BootSettle.normalize(configured)
 
 /**
  * Whether taking back the install in front of you also takes back the retry this device has armed.

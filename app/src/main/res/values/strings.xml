@@ -238,7 +238,7 @@
     <string name="shizuku_token_dialog_label">Token</string>
     <string name="shizuku_token_dialog_help">Paste the token provided by your Shizuku build.</string>
     <string name="settings_autoroot_settle">Root on boot Delay</string>
-    <string name="settings_autoroot_settle_summary">How long automatic rooting waits after Shizuku is ready. The wait starts then, not at boot.</string>
+    <string name="settings_autoroot_settle_summary">How long automatic rooting waits before it starts. Shizuku methods begin this wait when Shizuku is ready, not at boot.</string>
     <string name="settings_boot_settle">Boot settle time</string>
     <string name="settings_boot_settle_summary">How long a new run waits after a reboot before starting.</string>
     <string name="status_boot_settle">Waiting for the device to settle: %1$s</string>

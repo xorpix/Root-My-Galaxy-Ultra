@@ -4870,9 +4870,9 @@ private fun SettingsPage(
                     icon = Icons.Rounded.HourglassEmpty,
                     title = stringResource(R.string.settings_autoroot_settle),
                     description = stringResource(R.string.settings_autoroot_settle_summary),
-                    value = BootSettle.label(BootSettle.automaticSeconds(autoRootSettleSeconds, isAppDfDevice)),
+                    value = BootSettle.label(autoRootSettleSeconds),
                     position = SettingsCardPosition.Bottom,
-                    enabled = loadKernelSu && !isAppDfDevice,
+                    enabled = loadKernelSu,
                     onClick = {
                         clickHaptic(view)
                         showAutoRootSettleDialog = true

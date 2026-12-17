@@ -230,7 +230,7 @@
     <string name="shizuku_token_dialog_label">Токен</string>
     <string name="shizuku_token_dialog_help">Вставьте токен, предоставленный вашей сборкой Shizuku.</string>
     <string name="settings_autoroot_settle">Задержка получения root при загрузке</string>
-    <string name="settings_autoroot_settle_summary">Сколько автоматическое получение root ждёт после готовности Shizuku. Отсчёт начинается тогда, а не от загрузки.</string>
+    <string name="settings_autoroot_settle_summary">Сколько автоматическое получение root ждёт перед стартом. Способы через Shizuku начинают отсчёт, когда Shizuku готов, а не от загрузки.</string>
     <string name="settings_boot_settle">Ожидание после загрузки</string>
     <string name="settings_boot_settle_summary">Сколько времени должно пройти после перезагрузки, прежде чем можно начать новый запуск.</string>
     <string name="status_boot_settle">Ожидание готовности устройства: %1$s</string>

@@ -23,6 +23,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.collect
+import rikka.shizuku.ShizukuProvider
 
 /**
  * The automatic install after a reboot, in its own process.
@@ -72,46 +73,59 @@ class AutoRootService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        createChannel()
+        // Satisfy startForegroundService before anything else in this process can throw.
+        // A process that was started as a foreground service and never enters the
+        // foreground is killed, and Samsung shows that as the clear-cache dialog.
+        runCatching { createChannel() }
+        val notification = runCatching {
+            buildNotification(getString(R.string.autoroot_stabilizing), ongoing = true)
+        }.getOrElse { fallbackNotification() }
+        startForegroundSafely(NOTIFICATION_ID, notification)
+        if (!foregrounded) startForegroundSafely(NOTIFICATION_ID, fallbackNotification())
+        runCatching { AppLog.install(this) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_CANCEL) {
-            stopWithoutResult()
+        if (!foregrounded) {
+            startForegroundSafely(NOTIFICATION_ID, fallbackNotification())
+        }
+        if (!foregrounded) {
+            stopSelf()
             return START_NOT_STICKY
         }
-        if (gateJob?.isActive == true) return START_NOT_STICKY
-        // Read here rather than in the gate, because running the gate is what consumes the retry: by the
-        // time a run is starting there is none left to ask about.
-        retryArmedThisBoot = AutoRootSupport.currentBootToken()
-            ?.let { bootToken -> AppPreferences.retryPendingForBoot(this, bootToken) }
-            ?: false
-        startForegroundSafely(
-            NOTIFICATION_ID,
-            buildNotification(getString(R.string.autoroot_stabilizing), ongoing = true),
-        )
-        if (!foregrounded) return START_NOT_STICKY
-        gateJob = scope.launch {
-            try {
-                runGate()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Throwable) {
-                // The last line of defence, and the reason it is here rather than inside the gate's own
-                // try: everything the gate does *before* that try - reading the boot id, the decision,
-                // claiming the attempt - can throw too, and an uncaught throw here takes the process
-                // down. On this path that is a crash dialog after a reboot and no notification at all,
-                // which reads as the app being broken rather than the automatic install not happening.
-                AppLog.error(AppLogTags.BOOT, "Root on boot aborted before it could report", error)
-                runCatching {
-                    finish(
-                        getString(
-                            R.string.autoroot_failed,
-                            error.message ?: error.javaClass.simpleName,
-                        ),
-                    )
-                }.onFailure { teardownQuietly() }
+        try {
+            if (intent?.action == ACTION_CANCEL) {
+                stopWithoutResult()
+                return START_NOT_STICKY
             }
+            if (gateJob?.isActive == true) return START_NOT_STICKY
+            retryArmedThisBoot = AutoRootSupport.currentBootToken()
+                ?.let { bootToken -> AppPreferences.retryPendingForBoot(this, bootToken) }
+                ?: false
+            startForegroundSafely(
+                NOTIFICATION_ID,
+                buildNotification(getString(R.string.autoroot_stabilizing), ongoing = true),
+            )
+            gateJob = scope.launch {
+                try {
+                    runGate()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    AppLog.error(AppLogTags.BOOT, "Root on boot aborted before it could report", error)
+                    runCatching {
+                        finish(
+                            getString(
+                                R.string.autoroot_failed,
+                                error.message ?: error.javaClass.simpleName,
+                            ),
+                        )
+                    }.onFailure { teardownQuietly() }
+                }
+            }
+        } catch (error: Throwable) {
+            AppLog.error(AppLogTags.BOOT, "Root on boot could not start", error)
+            stopSelf()
         }
         return START_NOT_STICKY
     }
@@ -131,25 +145,53 @@ class AutoRootService : Service() {
      * and continuing without a successful startForeground is what makes the system kill
      * the process and show the clear-cache dialog.
      */
+    private fun fallbackNotification(): android.app.Notification =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setContentTitle(getString(R.string.settings_boot_root))
+            .setOngoing(true)
+            .build()
+
     private fun startForegroundSafely(id: Int, notification: android.app.Notification) {
-        try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-            } else {
+        if (Build.VERSION.SDK_INT < 34) {
+            try {
                 startForeground(id, notification)
+                foregrounded = true
+            } catch (error: Exception) {
+                foregrounded = false
+                android.util.Log.w(
+                    "RootMyGalaxyBoot",
+                    "Foreground start refused (${error.javaClass.simpleName}: ${error.message})",
+                )
             }
-            foregrounded = true
-        } catch (error: Exception) {
-            foregrounded = false
-            AppLog.warn(
-                AppLogTags.BOOT,
-                "Foreground start refused at boot (${error.javaClass.simpleName}: ${error.message}); stopping before the system kills the process",
-            )
-            stopSelf()
+            return
         }
+        // specialUse is what the before-unlock worker already uses. If OneUI still refuses
+        // it from BOOT_COMPLETED, shortService is on the same allow-list and still counts
+        // as startForeground — leaving that call unmet is the clear-cache dialog.
+        val types = intArrayOf(
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE,
+        )
+        for (type in types) {
+            try {
+                startForeground(id, notification, type)
+                foregrounded = true
+                return
+            } catch (error: Exception) {
+                android.util.Log.w(
+                    "RootMyGalaxyBoot",
+                    "Foreground type $type refused (${error.javaClass.simpleName}: ${error.message})",
+                )
+            }
+        }
+        foregrounded = false
     }
 
     private suspend fun runGate() {
+        // After startForeground. Asking the main process for the binder any earlier
+        // blocks this process on the same boot broadcast that started it.
+        runCatching { ShizukuProvider.requestBinderForNonProviderProcess(this) }
         val initialBootToken = AutoRootSupport.currentBootToken()
         if (initialBootToken == null) {
             AppLog.warn(AppLogTags.BOOT, "Root on boot skipped: the kernel boot id could not be read")
@@ -312,17 +354,17 @@ class AutoRootService : Service() {
     }
 
     /**
-     * Waits the root-on-boot delay after Shizuku is ready.
+     * Waits the root-on-boot delay the user picked.
      *
-     * DirtyFrag returns zero and starts immediately. Every other method waits the whole configured
-     * interval from this call, including when the phone has already been up longer than that. A
-     * boot-uptime floor would already be spent by the time Shizuku comes up.
+     * Called only after the Shizuku step has already returned. Shell routes have Shizuku
+     * ready at that point, so the wait starts then and not from boot uptime. A route with
+     * no shell, including DirtyFrag, reaches the same wait immediately and still honors it.
      */
     private suspend fun awaitDelayAfterShizuku() {
         val required = AutoRootSupport.bootPayloadSettleSeconds(this, retryArmedThisBoot)
         if (required <= 0) return
         val started = BootSettle.elapsedMillis()
-        AppLog.info(AppLogTags.BOOT, "Waiting $required s after Shizuku before rooting")
+        AppLog.info(AppLogTags.BOOT, "Waiting $required s before rooting")
         while (true) {
             val left = BootSettle.remainingAfterReadyMillis(required, BootSettle.elapsedMillis() - started)
             if (left <= 0L) return
@@ -829,6 +871,7 @@ class AutoRootService : Service() {
 
     companion object {
         const val ACTION_CANCEL = "dev.busung.s25uroot.action.CANCEL_AUTO_ROOT"
+        const val PROCESS_SUFFIX = ":autoroot_gate"
 
         private const val CHANNEL_ID = "auto_root"
         /** Also read by the notification's own action, so the offer can clear the result it acted on. */

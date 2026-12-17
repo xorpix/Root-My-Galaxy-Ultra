@@ -47,19 +47,38 @@ class ShizukuBootService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        createChannel()
-        try {
-            val notification = buildNotification(getString(R.string.status_shizuku_starting))
-            if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(notificationId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-            } else {
-                startForeground(notificationId, notification)
+        runCatching { createChannel() }
+        val notification = runCatching {
+            buildNotification(getString(R.string.status_shizuku_starting))
+        }.getOrElse {
+            NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.stat_sys_warning)
+                .setContentTitle("Shizuku")
+                .build()
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            val types = intArrayOf(
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE,
+            )
+            for (type in types) {
+                try {
+                    startForeground(notificationId, notification, type)
+                    foregrounded = true
+                    return
+                } catch (error: Exception) {
+                    Log.w(TAG, "Foreground type $type refused (${error.javaClass.simpleName})")
+                }
             }
-            foregrounded = true
-        } catch (error: Exception) {
             foregrounded = false
-            Log.w(TAG, "Foreground start refused at boot (${error.javaClass.simpleName}); stopping")
-            stopSelf()
+        } else {
+            try {
+                startForeground(notificationId, notification)
+                foregrounded = true
+            } catch (error: Exception) {
+                foregrounded = false
+                Log.w(TAG, "Foreground start refused (${error.javaClass.simpleName})")
+            }
         }
     }
 

@@ -230,7 +230,7 @@
     <string name="shizuku_token_dialog_label">토큰</string>
     <string name="shizuku_token_dialog_help">Shizuku 빌드에서 제공하는 토큰을 붙여주세요.</string>
     <string name="settings_autoroot_settle">부팅 시 root 획득 지연</string>
-    <string name="settings_autoroot_settle_summary">Shizuku가 준비된 뒤 자동 루트가 기다리는 시간입니다. 대기는 부팅이 아니라 그때부터 시작됩니다.</string>
+    <string name="settings_autoroot_settle_summary">자동 루트가 시작되기 전에 기다리는 시간입니다. Shizuku를 쓰는 방법은 부팅이 아니라 Shizuku가 준비된 뒤부터 기다립니다.</string>
     <string name="settings_boot_settle">부팅 후 대기 시간</string>
     <string name="settings_boot_settle_summary">재부팅 후 새 실행을 시작하기 전까지 기다리는 시간입니다.</string>
     <string name="status_boot_settle">장치가 정화될 때까지 기다립니다: %1$s</string>

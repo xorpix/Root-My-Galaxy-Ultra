@@ -38,13 +38,13 @@ class AutoRootBootReceiver : BroadcastReceiver() {
         // starts a process and waits on it. A wrong no here costs a wake-up, not an install - the
         // gate asks again, authoritatively, before it spends this boot's attempt.
         val rootActive = RootStatusProbe.isActiveQuick()
+        val bootRootMode = AppPreferences.bootRootMode(context)
+        val retryArmed = AppPreferences.retryArmed(context)
+        // The gate starts Shizuku itself. Starting a second foreground service
+        // from this broadcast is what was still killing the app at unlock.
+        val gateWillStart = !EarlyRootStore.requested(context) && !rootActive && (bootRootMode || retryArmed)
 
-        // Collected before the root checks rather than inside them, because Shizuku no longer needs
-        // root to be started: the app's own adb identity and a stored start token are each routes of
-        // their own, and a boot with one of those and no root is exactly the boot where starting
-        // Shizuku matters most. A boot with none of them is left alone instead of being told once per
-        // reboot that nothing can be done.
-        if (AppPreferences.shizukuBootMode(context)) {
+        if (AppPreferences.shizukuBootMode(context) && !gateWillStart) {
             val paired = AdbCredentialStore.hasStoredKey(context) && AppPreferences.adbPaired(context)
             val token = AppPreferences.shizukuAutomationToken(context).isNotBlank()
             if (shizukuBootStartWorthAttempting(
@@ -79,10 +79,6 @@ class AutoRootBootReceiver : BroadcastReceiver() {
             AppLog.info(AppLogTags.BOOT, "Root is already active, so no install is started")
             return
         }
-        // A one-shot retry armed from the run screen counts here too: those two are the only ways this
-        // boot can have been asked for an install, and the gate is where either one is carried out.
-        val bootRootMode = AppPreferences.bootRootMode(context)
-        val retryArmed = AppPreferences.retryArmed(context)
         if (!bootRootMode && !retryArmed) {
             AppLog.debug(
                 AppLogTags.BOOT,
