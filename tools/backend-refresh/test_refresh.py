@@ -468,6 +468,25 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
         self.assertTrue(snapshot['force_rebuild'])
         self.assertEqual(list(config['backends']), snapshot['changed'])
 
+    def test_unreachable_sukisu_keeps_its_pin_during_a_forced_rebuild(self):
+        config = common.load_config()
+        manifests = common.baseline(PROJECT)
+        for name, target in config['backends'].items():
+            target['compat_sha256'] = manifests[name]['rebased_patch']['sha256']
+
+        def resolve(url, ref):
+            if url == common.git_url(config['backends']['sukisu']):
+                raise subprocess.CalledProcessError(128, ['git', 'ls-remote', url, ref])
+            target = next(item for item in config['backends'].values() if common.git_url(item) == url)
+            return target['commit'] + '\t' + ref
+
+        with patch.object(probe, 'load_config', return_value=config), \
+                patch.object(probe, 'baseline', return_value=manifests):
+            snapshot = probe.probe(PROJECT, resolve, force_rebuild=True)
+        self.assertEqual(config['backends']['sukisu']['commit'], snapshot['heads']['sukisu'])
+        self.assertNotIn('sukisu', snapshot['changed'])
+        self.assertEqual([name for name in config['backends'] if name != 'sukisu'], snapshot['changed'])
+
     def test_incomplete_native_build_cannot_replace_assets(self):
         with tempfile.TemporaryDirectory() as directory:
             source = clone_source(directory)

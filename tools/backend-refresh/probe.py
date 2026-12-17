@@ -29,10 +29,22 @@ def probe(project, resolve=None, force_rebuild=False):
     config = load_config(project / 'tools/backend-refresh/targets.json')
     manifests = baseline(project, config)
     heads = {}
+    offline = set()
     for name, target in config['backends'].items():
         url = git_url(target)
         ref = 'refs/heads/' + target['branch']
-        answer = resolve(url, ref) if resolve else remote_head(url, ref)
+        try:
+            answer = resolve(url, ref) if resolve else remote_head(url, ref)
+        except subprocess.CalledProcessError:
+            # Nova's host can disappear without a GitHub fallback. Keep the
+            # reviewed pin and do not rebuild a tree we cannot clone.
+            if name != 'sukisu':
+                raise
+            print(f'Official {name} host did not answer; keeping pin {target["commit"][:12]}',
+                  flush=True)
+            heads[name] = target['commit']
+            offline.add(name)
+            continue
         fields = answer.split()
         if len(fields) != 2 or fields[1] != ref or not re.fullmatch(r'[0-9a-f]{40}', fields[0]):
             raise ValueError(f'Could not resolve the official branch head: {name}')
@@ -41,7 +53,8 @@ def probe(project, resolve=None, force_rebuild=False):
             'created_utc': datetime.now(timezone.utc).isoformat(), 'heads': heads,
             'force_rebuild': force_rebuild,
             'changed': [n for n, sha in heads.items()
-                        if force_rebuild or needs_rebuild(config['backends'][n], sha, manifests[n])]}
+                        if n not in offline and (
+                            force_rebuild or needs_rebuild(config['backends'][n], sha, manifests[n]))]}
 
 
 def needs_rebuild(target, upstream_sha, manifest):
