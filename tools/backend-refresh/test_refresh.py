@@ -487,6 +487,19 @@ static const __u32 KSU_IOCTL_GET_INFO = _IOR('K', 2, struct ksu_get_info_cmd);
         self.assertNotIn('sukisu', snapshot['changed'])
         self.assertEqual([name for name in config['backends'] if name != 'sukisu'], snapshot['changed'])
 
+    def test_discover_does_not_clone_a_backend_the_probe_left_out(self):
+        config = common.load_config()
+        snapshot = {
+            'schema': 1,
+            'app_base': common.capture(['git', 'rev-parse', 'HEAD'], PROJECT),
+            'force_rebuild': True,
+            'heads': {name: target['commit'] for name, target in config['backends'].items()},
+            'changed': [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            built = refresh.discover(PROJECT, Path(directory), snapshot)
+        self.assertTrue(all(not target['rebuild'] for target in built['backends'].values()))
+
     def test_incomplete_native_build_cannot_replace_assets(self):
         with tempfile.TemporaryDirectory() as directory:
             source = clone_source(directory)

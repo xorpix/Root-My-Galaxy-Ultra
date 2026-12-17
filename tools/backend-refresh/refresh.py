@@ -273,7 +273,13 @@ def discover(project, work, snapshot):
         if not re.fullmatch(r'[0-9a-f]{40}', sha):
             raise ValueError('Expected a full commit SHA in snapshot')
         source_changed = sha != target['commit']
-        target['rebuild'] = snapshot.get('force_rebuild') is True or needs_rebuild(target, sha, manifests[name])
+        # Probe already applied --force-rebuild and left an unreachable source
+        # out of this list. Do not clone that source anyway.
+        if 'changed' in snapshot:
+            target['rebuild'] = name in snapshot['changed']
+        else:
+            target['rebuild'] = (snapshot.get('force_rebuild') is True
+                                 or needs_rebuild(target, sha, manifests[name]))
         if not target['rebuild']:
             continue
         repo = work / name
