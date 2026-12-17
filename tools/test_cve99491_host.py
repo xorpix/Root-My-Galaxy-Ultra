@@ -163,6 +163,14 @@ class Cve99491HostTests(unittest.TestCase):
         main = self.exp[self.exp.index("int main(int argc, char **argv)"):]
         self.assertLess(main.index("ksu_materialize()"), main.index("exploit_main(argc, argv)"))
         self.assertIn("CVE99491_PROFILE is required", self.endgame)
+        self.assertLess(
+            self.endgame.index("s26u_profile_init();"),
+            self.endgame.index("incomplete or invalid CVE-2026-99491 runtime profile"),
+        )
+        self.assertIn("struct s26u_profile g_prof;", self.endgame)
+        header = (CVE / "s26u_profile.h").read_text()
+        self.assertIn("extern struct s26u_profile g_prof;", header)
+        self.assertNotIn("static struct s26u_profile g_prof", header)
         self.assertIn("strcmp(name.release, g_prof.release)", self.endgame)
         self.assertIn("valid_profile_layout", self.endgame)
         rootw = self.exp.index("if (getenv(\"ROOTW\"))")
@@ -172,6 +180,52 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertLess(condition, guard)
         self.assertLess(guard, defex)
         self.assertIn("(cred >> 48) != 0xffffULL", self.exp[condition:defex])
+
+    def test_loaded_profile_is_visible_to_the_endgame_unit(self):
+        import os
+        import tempfile
+        profile_text = (ASSETS / "profiles" / "S948BXXU7ZZLC.profile").read_text()
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            (work / "profile.txt").write_text(profile_text)
+            (work / "define.c").write_text(
+                '#include "s26u_runtime.h"\n'
+                "struct s26u_profile g_prof;\nint g_s26u_profile_ready;\n"
+            )
+            (work / "loader.c").write_text(
+                '#include "s26u_runtime.h"\n'
+                "void load_profile(void) { s26u_profile_init(); }\n"
+            )
+            (work / "reader.c").write_text(
+                '#include "s26u_runtime.h"\n'
+                "const char *seen_release(void) { return g_prof.release; }\n"
+                "unsigned long long seen_site(void) { return g_prof.site_slide_input; }\n"
+            )
+            (work / "main.c").write_text(
+                "#include <string.h>\n"
+                "void load_profile(void);\n"
+                "const char *seen_release(void);\n"
+                "unsigned long long seen_site(void);\n"
+                "int main(void) {\n"
+                "  load_profile();\n"
+                "  if (strcmp(seen_release(), "
+                "\"6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLC-4k\") != 0) return 2;\n"
+                "  return seen_site() == 0xffffffc080383294ULL ? 0 : 3;\n"
+                "}\n"
+            )
+            binary = work / "profile-share"
+            compile = subprocess.run(
+                ["gcc", "-Wall", "-Wextra", "-Werror", f"-I{CVE}", "-o", str(binary),
+                 str(work / "define.c"), str(work / "loader.c"),
+                 str(work / "reader.c"), str(work / "main.c")],
+                cwd=work, text=True, capture_output=True,
+            )
+            self.assertEqual(compile.returncode, 0, compile.stderr)
+            env = os.environ.copy()
+            env["CVE99491_PROFILE"] = str(work / "profile.txt")
+            run = subprocess.run([str(binary)], cwd=work, env=env, text=True, capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertIn("profile loaded", run.stdout)
 
     def test_no_onesu_module_install_or_reboot_endgame_was_linked(self):
         forbidden = (

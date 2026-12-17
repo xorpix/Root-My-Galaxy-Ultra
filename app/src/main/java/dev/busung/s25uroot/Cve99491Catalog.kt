@@ -8,8 +8,8 @@ import java.security.MessageDigest
 /** Exact-kernel CVE-2026-99491 profiles imported from 1Root-S26 v1.2. */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
-    const val EXPLOIT_SIZE = 540176L
-    const val EXPLOIT_SHA256 = "ffe444f58a0aa6f26d4f26ac5ec197b35b53c5d68eab6a415886eb793ff11342"
+    const val EXPLOIT_SIZE = 541424L
+    const val EXPLOIT_SHA256 = "f8cc95cd4315d38ee64b812bed2a93799720046a6c4dc1b73413db3568087d23"
     const val PROFILE_FILE_NAME = "cve99491.profile"
 
     val route = ExploitRoutePolicy(

@@ -35,35 +35,10 @@ struct s26u_profile {
     unsigned int cred_cap_amb;
 };
 
-static struct s26u_profile g_prof = {
-    .release = "",
-    .site_slide_input = 0,
-    .site_cred = 0,
-    .site_paranoid = 0,
-    .addr_selinux_state = 0,
-    .addr_kptr_restrict = 0,
-    .addr_kdp_enable = 0,
-    .addr_creds_hash = 0,
-    .input_dev_req = 1592ULL,
-    .input_dev_alloc = 2048ULL,
-    .cred_req = 184ULL,
-    .cred_alloc = 192ULL,
-    .signal_struct_size = 1120ULL,
-    .dev_evbit = 0x28,
-    .dev_swbit = 0xc8,
-    .dev_swstate = 0x1c0,
-    .dev_num = 0x5e0,
-    .dev_max = 0x5e4,
-    .dev_vals = 0x5e8,
-    .cred_uid = 0x8,
-    .cred_euid = 0x18,
-    .cred_fsuid = 0x20,
-    .cred_cap_inh = 0x30,
-    .cred_cap_prm = 0x38,
-    .cred_cap_eff = 0x40,
-    .cred_cap_bset = 0x48,
-    .cred_cap_amb = 0x50,
-};
+/* Shared by every translation unit. A static copy made exp.c load the file
+ * and rmgu_endgame.c validate a different, still-empty profile. */
+extern struct s26u_profile g_prof;
+extern int g_s26u_profile_ready;
 
 static inline void s26u_profile_set_defaults(void) {
     /* defaults from compiled header (current build) */

@@ -32,9 +32,8 @@
 #define CRED_CAP_AMB       (g_prof.cred_cap_amb)
 
 static inline void s26u_profile_init(void) {
-    static int inited = 0;
-    if (inited) return;
-    inited = 1;
+    if (g_s26u_profile_ready) return;
+    g_s26u_profile_ready = 1;
     s26u_profile_set_defaults();
     const char *p = getenv("CVE99491_PROFILE");
     const char *candidates[] = { p, "/data/local/tmp/cve99491/profile.txt", "./profile.txt", NULL };

@@ -27,6 +27,9 @@
 
 #include "s26u_runtime.h"
 
+struct s26u_profile g_prof;
+int g_s26u_profile_ready;
+
 #ifndef SYS_finit_module
 #define SYS_finit_module 273
 #endif
@@ -138,6 +141,7 @@ int ksu_materialize(void)
         puts("[-] CVE99491_PROFILE is required; refusing compiled fallback offsets");
         return -1;
     }
+    s26u_profile_init();
     if (!g_prof.release[0] || !valid_profile_layout()) {
         puts("[-] incomplete or invalid CVE-2026-99491 runtime profile");
         return -1;
