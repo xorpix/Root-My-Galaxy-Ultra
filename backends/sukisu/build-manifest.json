@@ -59,5 +59,5 @@
     "userspace/ksud/src/soft_reboot.rs": "7550112226eb681723272611d635789a47842007f068323059894e9a9c77c309",
     "userspace/ksud/src/utils.rs": "22bc085e31cce92a6ea2b1c42ee08c17eaed16402afff227ef70717dc3b4f37a"
   },
-  "app_version": "1.4.19"
+  "app_version": "1.5.1"
 }

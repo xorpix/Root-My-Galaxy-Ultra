@@ -23,15 +23,15 @@
     "path": "kernelsu/patches/ReSukiSU-v4.2.0-rc3-samsung-kdp-rkp-defex.patch",
     "sha256": "6f4be33d5f558865f02e6d0010f40320f540c78f80c999ad6bf0b8f22275b4f4"
   },
-  "created_utc": "2026-12-15",
-  "app_base_commit": "befdfb2f501695672566bf4786088ad5b55773fe",
+  "created_utc": "2026-12-17",
+  "app_base_commit": "798aab774c845a24163d1c388e77fb6fe1d7be20",
   "upstream_repository": "https://github.com/Baka-SU/BakaSU",
-  "upstream_commit": "ee6f4c6d95aceb355856382e933b796e32df47d1",
-  "upstream_commit_count": 4608,
-  "driver_version": 35308,
+  "upstream_commit": "963810b7a14406599ced98b8d64107921b01a951",
+  "upstream_commit_count": 4609,
+  "driver_version": 35309,
   "uapi_version": 6,
   "manager_required_uapi": 6,
-  "daemon_version": "4.2.0-rc3-137-gee6f4c6d",
+  "daemon_version": "4.2.0-rc3-138-g963810b7",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -44,19 +44,19 @@
   "outputs": {
     "ksud": {
       "size": 4519280,
-      "sha256": "9c7310aaf441e3af03582fe2b01404ea4223ebe2ac82bf28c7f5cd77dcf68490"
+      "sha256": "b143fdfcfcc41084df11aea2736223b7975b76bbd5927c84244599bb4724694f"
     },
     "kernelsu.ko": {
       "size": 525120,
-      "sha256": "b210c2664f658eac3c7f5a957b5d5a033e9e5ac14caa90d41ffbdfa97b1c12fc"
+      "sha256": "da44d4018b64bafee00bc1239708d8133555555da907712de0b758d41e384313"
     },
     "helper": {
       "size": 24232,
-      "sha256": "de7de088220ceaf2a2db24fc3478812697a3357e46a92671e0aff845959bb5a9"
+      "sha256": "4032ea75c9ae3a90f5e71b54879b4f66bf84641e6bd0dcfecdb072e084afcfb3"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-35308.patch",
+    "path": "samsung-compat-35309.patch",
     "size": 82346,
     "sha256": "55e58d2e458fbfced7754ae9c45c1b15b3ae0261bf35ea35b83db7cbcfa17678"
   },
@@ -84,7 +84,7 @@
     "userspace/ksud/src/android/utils.rs": "0199b78828aaf9fab2474c60d07b8c273b093e6911b7b1875c5078a3ba605e8a",
     "userspace/ksuinit/src/lib.rs": "44d21ff0c74a7fca0b043c3a1780a853d8c942a9eb2139ec59436b8aba9cdf5f"
   },
-  "app_version": "1.4.19",
+  "app_version": "1.5.1",
   "previous_upstream_commit": "ee6f4c6d95aceb355856382e933b796e32df47d1",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

@@ -35,8 +35,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/kernelsu/ksud",
-        "size": 5558728,
-        "sha256": "ff3e602f1c302e115b6baa9b638c2830b1848c584616ff750c89f48ccb6ab5b3",
+        "size": 5559880,
+        "sha256": "ad228021a61cb68df8eec94762d9ee3fe522e2417928204f766ea5222f6674c9",
         "version": "3.3.2"
       }
     },
@@ -74,8 +74,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/kernelsu-next/ksud",
-        "size": 4393168,
-        "sha256": "aaf9b9ca2309c0ac0c3030f07acdd027fa9d798c52080e2c13d09777168157be",
+        "size": 4394576,
+        "sha256": "fbe9122183817ef0da66d4126cd504098d26f8e31ef7b5f8a2f496b400a11e18",
         "version": "3.4.2"
       }
     },
@@ -114,7 +114,7 @@
       "kernelsu": {
         "url": "asset://azhl/resukisu/ksud",
         "size": 4519280,
-        "sha256": "9c7310aaf441e3af03582fe2b01404ea4223ebe2ac82bf28c7f5cd77dcf68490",
+        "sha256": "b143fdfcfcc41084df11aea2736223b7975b76bbd5927c84244599bb4724694f",
         "version": "4.2.0-rc3"
       }
     },
@@ -154,7 +154,7 @@
         "url": "asset://azhl/kowsu/ksud",
         "version": "3.3.2",
         "size": 5572024,
-        "sha256": "b6806359323965c722fc28a7dcc7eca16f6b2f93df1ccc4969af4cf5e6e433c2"
+        "sha256": "7e38e3083789252ea70da5c76b37d1112409fa92b577a5e04e477cedf8ae1a24"
       }
     },
     {
@@ -191,8 +191,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/kernelsu/ksud",
-        "size": 5558728,
-        "sha256": "ff3e602f1c302e115b6baa9b638c2830b1848c584616ff750c89f48ccb6ab5b3",
+        "size": 5559880,
+        "sha256": "ad228021a61cb68df8eec94762d9ee3fe522e2417928204f766ea5222f6674c9",
         "version": "3.3.2"
       }
     },
@@ -230,8 +230,8 @@
       },
       "kernelsu": {
         "url": "asset://azhl/kernelsu-next/ksud",
-        "size": 4393168,
-        "sha256": "aaf9b9ca2309c0ac0c3030f07acdd027fa9d798c52080e2c13d09777168157be",
+        "size": 4394576,
+        "sha256": "fbe9122183817ef0da66d4126cd504098d26f8e31ef7b5f8a2f496b400a11e18",
         "version": "3.4.2"
       }
     },
@@ -270,7 +270,7 @@
       "kernelsu": {
         "url": "asset://azhl/resukisu/ksud",
         "size": 4519280,
-        "sha256": "9c7310aaf441e3af03582fe2b01404ea4223ebe2ac82bf28c7f5cd77dcf68490",
+        "sha256": "b143fdfcfcc41084df11aea2736223b7975b76bbd5927c84244599bb4724694f",
         "version": "4.2.0-rc3"
       }
     },
@@ -310,7 +310,7 @@
         "url": "asset://azhl/kowsu/ksud",
         "version": "3.3.2",
         "size": 5572024,
-        "sha256": "b6806359323965c722fc28a7dcc7eca16f6b2f93df1ccc4969af4cf5e6e433c2"
+        "sha256": "7e38e3083789252ea70da5c76b37d1112409fa92b577a5e04e477cedf8ae1a24"
       }
     },
     {

@@ -1088,10 +1088,10 @@ index d4921bf9b988aa9e8dbc1cc5423a21603824ed96..5bb036ee9b809e1c815188de7c5c92cd
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index cf21fed88a7ae2704d2950b00295472f31b28674..1f5dd2289e37dd85a1c2cfd904b312622ac521e2 100644
+index fa0fb363da41adc9227adbeb0733272e0a143eda..4ff219735d873a5aef1e8a1c8c6a9f98ac90ac17 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
-@@ -5,6 +5,7 @@
+@@ -4,6 +4,7 @@
  #include <asm/syscall.h>
  #include <linux/ptrace.h>
  #include <linux/slab.h>
@@ -1460,15 +1460,17 @@ index cf21fed88a7ae2704d2950b00295472f31b28674..1f5dd2289e37dd85a1c2cfd904b31262
 +}
 +#endif
  
- #ifdef CONFIG_KRETPROBES
- 
-@@ -130,6 +487,23 @@ void __init ksu_syscall_hook_manager_init(void)
-     int ret;
+ #if defined(CONFIG_HAVE_SYSCALL_TRACEPOINTS) && defined(CONFIG_TRACEPOINTS)
+ // sys_enter handler: redirect hooked syscalls to the dispatcher
+@@ -238,6 +595,25 @@ void __init ksu_syscall_hook_manager_init(void)
+ {
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
 +    if (ksu_dispatcher_nr < 0) {
 +        pr_warn("hook_manager: dispatcher unavailable; syscall event hooks disabled\n");
 +#if defined(CONFIG_KSU_SAMSUNG_RKP) && defined(CONFIG_KRETPROBES) && defined(__aarch64__)
++        int ret;
++
 +        samsung_setresuid_hook_init();
 +        ret = samsung_sucompat_hook_init();
 +        if (ret)
@@ -1483,14 +1485,13 @@ index cf21fed88a7ae2704d2950b00295472f31b28674..1f5dd2289e37dd85a1c2cfd904b31262
 +
 +    syscall_hook_manager_initialized = true;
 +
- #ifdef CONFIG_KRETPROBES
-     syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
-     syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -162,6 +536,17 @@ void __init ksu_syscall_hook_manager_init(void)
+     // Register syscall hooks via dispatcher
+     ksu_register_syscall_hook(__NR_setresuid, ksu_hook_setresuid);
+     ksu_register_syscall_hook(__NR_execve, ksu_hook_execve);
+@@ -257,6 +633,15 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");
-+
 +    if (!syscall_hook_manager_initialized) {
 +#if defined(CONFIG_KSU_SAMSUNG_RKP) && defined(CONFIG_KRETPROBES) && defined(__aarch64__)
 +        samsung_sucompat_hook_exit();
@@ -1500,32 +1501,31 @@ index cf21fed88a7ae2704d2950b00295472f31b28674..1f5dd2289e37dd85a1c2cfd904b31262
 +        ksu_avc_spoof_exit();
 +        return;
 +    }
-+
- #ifdef CONFIG_HAVE_SYSCALL_TRACEPOINTS
-     unregister_trace_sys_enter(ksu_sys_enter_handler, NULL);
-     tracepoint_synchronize_unregister();
+ #if defined(CONFIG_HAVE_SYSCALL_TRACEPOINTS) && defined(CONFIG_TRACEPOINTS)
+     if (sys_enter_registered) {
+         remove_tp_probes();
 diff --git a/kernel/hook/tp_marker.c b/kernel/hook/tp_marker.c
-index 85f388b5bab940668a91836fed25d417808bf9a6..2cd58cc16e2d054d36f7335807c9db13ad4201ea 100644
+index 96eb6bc58747974b9c76d8ca633e9eab799794c3..97628236341eeef0765917cb7ca6b748ff81162d 100644
 --- a/kernel/hook/tp_marker.c
 +++ b/kernel/hook/tp_marker.c
-@@ -7,6 +7,8 @@
- #include <linux/sched/task.h>
+@@ -6,6 +6,8 @@
+ #include <linux/sched/signal.h>
  
  #include "policy/allowlist.h"
 +#include "ksu_samsung_kdp.h"
 +#include "klog.h" // IWYU pragma: keep
  #include "selinux/selinux.h"
  
- // Tracepoint registration count management
-@@ -96,7 +98,7 @@ void ksu_mark_running_process_locked(void)
-         } else {
-             ksu_clear_task_tracepoint_flag(t);
-         }
+ static DEFINE_SPINLOCK(tracepoint_reg_lock);
+@@ -115,7 +117,7 @@ void ksu_mark_running_process(void)
+         // before boot completed, we shall mark init for marking zygote
+         bool is_init = t->pid == 1;
+         ksu_mark_task(t, ksu_root_process || is_zygote_process || is_shell || is_init || ksu_is_allow_uid(uid));
 -        put_cred(cred);
 +        ksu_put_cred(cred);
      }
      read_unlock(&tasklist_lock);
- }
+     ksu_tp_marker_unlock(&flags);
 diff --git a/kernel/include/ksu_samsung_kdp.h b/kernel/include/ksu_samsung_kdp.h
 new file mode 100644
 index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c70514246a
@@ -1557,7 +1557,7 @@ index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c7
 +
 +#endif
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
-index 6336a2227f9b7ac3c05b07a41853af9f7f675254..8ecb073095fedc701f3855311ed30f103c3012b2 100644
+index 489475e66e1a43140ebe864a376b68f3500fd479..7a07c98c52014058c4567d8528ce86312d30b72c 100644
 --- a/kernel/policy/app_profile.c
 +++ b/kernel/policy/app_profile.c
 @@ -18,6 +18,8 @@
@@ -1583,7 +1583,7 @@ index 6336a2227f9b7ac3c05b07a41853af9f7f675254..8ecb073095fedc701f3855311ed30f10
  
      disable_seccomp();
  
-@@ -236,6 +243,7 @@ void escape_to_root_for_init(void)
+@@ -238,6 +245,7 @@ void escape_to_root_for_init(void)
  
      setup_selinux(KERNEL_SU_CONTEXT, cred);
      commit_creds(cred);

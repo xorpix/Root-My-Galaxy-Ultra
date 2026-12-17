@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index 17febd06..26459e22 100644
+index 17febd069ae43123347082fd515b16822c9da59f..26459e22d6ce14d796691007f1205a959df0d55f 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -1,5 +1,8 @@
@@ -44,7 +44,7 @@ index 17febd06..26459e22 100644
  # preinit runner: a static nolibc binary embedded into kernelsu, see preinit/.
  # It is built against the installed UAPI headers of the target kernel
 diff --git a/kernel/Kconfig b/kernel/Kconfig
-index 88e22811..6a65714b 100644
+index 88e228117f102e86708efbab11629f552671557c..6a65714b188d292e100f50f1a1764d3d2eb7be25 100644
 --- a/kernel/Kconfig
 +++ b/kernel/Kconfig
 @@ -43,4 +43,34 @@ config KSU_X86_PATCH_SYSCALL_DISPATCHER
@@ -84,7 +84,7 @@ index 88e22811..6a65714b 100644
  endmenu
 diff --git a/kernel/compat/samsung_defex.c b/kernel/compat/samsung_defex.c
 new file mode 100644
-index 00000000..a73ac302
+index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e03f9e2c3c
 --- /dev/null
 +++ b/kernel/compat/samsung_defex.c
 @@ -0,0 +1,124 @@
@@ -214,7 +214,7 @@ index 00000000..a73ac302
 +}
 diff --git a/kernel/compat/samsung_defex.h b/kernel/compat/samsung_defex.h
 new file mode 100644
-index 00000000..f635af65
+index 0000000000000000000000000000000000000000..f635af6581d3f89fe58dc8a951e1664407d0a1ed
 --- /dev/null
 +++ b/kernel/compat/samsung_defex.h
 @@ -0,0 +1,8 @@
@@ -228,7 +228,7 @@ index 00000000..f635af65
 +#endif
 diff --git a/kernel/compat/samsung_kdp.c b/kernel/compat/samsung_kdp.c
 new file mode 100644
-index 00000000..2104f2e9
+index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dcf02df7ab
 --- /dev/null
 +++ b/kernel/compat/samsung_kdp.c
 @@ -0,0 +1,210 @@
@@ -443,7 +443,7 @@ index 00000000..2104f2e9
 +#endif
 +}
 diff --git a/kernel/core/init.c b/kernel/core/init.c
-index 68e4c2da..2ab03338 100644
+index 68e4c2dad4222f287ecd2ad7a07031314568a57e..2ab033389675ccae73367b9089cdbbafd6aef710 100644
 --- a/kernel/core/init.c
 +++ b/kernel/core/init.c
 @@ -29,6 +29,13 @@
@@ -529,7 +529,7 @@ index 68e4c2da..2ab03338 100644
  
  #if NEED_OWN_STACKPROTECTOR
 diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c
-index 9d4dd6ff..49028394 100644
+index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3b6a4d78c 100644
 --- a/kernel/feature/selinux_hide.c
 +++ b/kernel/feature/selinux_hide.c
 @@ -21,6 +21,8 @@
@@ -957,7 +957,7 @@ index 9d4dd6ff..49028394 100644
          orig_sel_open_handle_status = NULL;
      }
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
-index 6274c47d..d579a676 100644
+index 6274c47dadf9d94081170a77f5fd70544dbcb16b..d579a676d12d4adcbd1bad30a158cefd972d4996 100644
 --- a/kernel/feature/sucompat.c
 +++ b/kernel/feature/sucompat.c
 @@ -269,7 +269,7 @@ void __init ksu_sucompat_init()
@@ -970,7 +970,7 @@ index 6274c47d..d579a676 100644
  	ksu_unregister_feature_handler(KSU_FEATURE_SU_COMPAT);
  }
 diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
-index 016d16f7..05e35b56 100644
+index 016d16f7515db4d59cece805064ca53614928d29..05e35b56e2d7ab66f9fbbf19bac4c896601eaf6a 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
 @@ -175,7 +175,11 @@ static int ksu_patch_text_cb(void *arg)
@@ -1000,7 +1000,7 @@ index 016d16f7..05e35b56 100644
  
  /*
 diff --git a/kernel/hook/arm64/syscall_hook.c b/kernel/hook/arm64/syscall_hook.c
-index 7bd6df06..aa7d4c9d 100644
+index 7bd6df06d6379420195e426feb6cd72a6692d05f..aa7d4c9d252c0ba9adfd7cf76d5ff0931a8c7737 100644
 --- a/kernel/hook/arm64/syscall_hook.c
 +++ b/kernel/hook/arm64/syscall_hook.c
 @@ -49,13 +49,15 @@ static int patch_syscall_table(int nr, syscall_fn_t fn)
@@ -1075,7 +1075,7 @@ index 7bd6df06..aa7d4c9d 100644
  }
  
 diff --git a/kernel/hook/syscall_hook.h b/kernel/hook/syscall_hook.h
-index d4921bf9..5bb036ee 100644
+index d4921bf9b988aa9e8dbc1cc5423a21603824ed96..5bb036ee9b809e1c815188de7c5c92cd6aeebe92 100644
 --- a/kernel/hook/syscall_hook.h
 +++ b/kernel/hook/syscall_hook.h
 @@ -39,7 +39,7 @@ bool ksu_has_syscall_hook(int nr);
@@ -1088,7 +1088,7 @@ index d4921bf9..5bb036ee 100644
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index fa0fb363..4ff21973 100644
+index fa0fb363da41adc9227adbeb0733272e0a143eda..4ff219735d873a5aef1e8a1c8c6a9f98ac90ac17 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -4,6 +4,7 @@
@@ -1505,7 +1505,7 @@ index fa0fb363..4ff21973 100644
      if (sys_enter_registered) {
          remove_tp_probes();
 diff --git a/kernel/hook/tp_marker.c b/kernel/hook/tp_marker.c
-index 96eb6bc5..97628236 100644
+index 96eb6bc58747974b9c76d8ca633e9eab799794c3..97628236341eeef0765917cb7ca6b748ff81162d 100644
 --- a/kernel/hook/tp_marker.c
 +++ b/kernel/hook/tp_marker.c
 @@ -6,6 +6,8 @@
@@ -1528,7 +1528,7 @@ index 96eb6bc5..97628236 100644
      ksu_tp_marker_unlock(&flags);
 diff --git a/kernel/include/ksu_samsung_kdp.h b/kernel/include/ksu_samsung_kdp.h
 new file mode 100644
-index 00000000..9cdbc812
+index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c70514246a
 --- /dev/null
 +++ b/kernel/include/ksu_samsung_kdp.h
 @@ -0,0 +1,24 @@
@@ -1557,7 +1557,7 @@ index 00000000..9cdbc812
 +
 +#endif
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
-index 489475e6..7a07c98c 100644
+index 489475e66e1a43140ebe864a376b68f3500fd479..7a07c98c52014058c4567d8528ce86312d30b72c 100644
 --- a/kernel/policy/app_profile.c
 +++ b/kernel/policy/app_profile.c
 @@ -18,6 +18,8 @@
@@ -1592,7 +1592,7 @@ index 489475e6..7a07c98c 100644
  
  void __init ksu_app_profile_init(void)
 diff --git a/kernel/selinux/selinux.c b/kernel/selinux/selinux.c
-index 1a76dbd7..7f8ed68a 100644
+index 1a76dbd784767c5a819bde5e8dc46d83152f4272..7f8ed68a8d3b00dfcb8093fe295a25217cc84b56 100644
 --- a/kernel/selinux/selinux.c
 +++ b/kernel/selinux/selinux.c
 @@ -5,6 +5,7 @@
@@ -1612,7 +1612,7 @@ index 1a76dbd7..7f8ed68a 100644
 +    ksu_samsung_defex_sync_current();
  }
 diff --git a/userspace/ksud/src/late_load.rs b/userspace/ksud/src/late_load.rs
-index 96de2f8c..66dd4ab0 100644
+index 96de2f8c2bc5922960d8b808c8b89ab6caf2234a..66dd4ab0659d2dba2c098252547cc066eba235d4 100644
 --- a/userspace/ksud/src/late_load.rs
 +++ b/userspace/ksud/src/late_load.rs
 @@ -1,7 +1,7 @@
@@ -1668,7 +1668,7 @@ index 96de2f8c..66dd4ab0 100644
      Ok(())
  }
 diff --git a/userspace/ksud/src/soft_reboot.rs b/userspace/ksud/src/soft_reboot.rs
-index 832117b9..795c613a 100644
+index 832117b9fd60a7120a59f39893787811bcffbc50..795c613a7ba6a5aee0d3402bc58e99f5a2c0b03d 100644
 --- a/userspace/ksud/src/soft_reboot.rs
 +++ b/userspace/ksud/src/soft_reboot.rs
 @@ -208,6 +208,17 @@ pub fn soft_reboot() -> Result<()> {
@@ -1969,7 +1969,7 @@ index 832117b9..795c613a 100644
 +    Ok(())
 +}
 diff --git a/userspace/ksud/src/susfsd.rs b/userspace/ksud/src/susfsd.rs
-index 6ecd033d..38ba81ce 100644
+index 6ecd033d5ff3e4375ce5bc692f3aad00b6c6cd11..38ba81ce2c92c221cbce8f1453dac03491083c97 100644
 --- a/userspace/ksud/src/susfsd.rs
 +++ b/userspace/ksud/src/susfsd.rs
 @@ -16,6 +16,9 @@ const SUSFS_MAX_VERSION_BUFSIZE: usize = 16;
@@ -2024,7 +2024,7 @@ index 6ecd033d..38ba81ce 100644
          .context("Failed to unload SUSFS guard LKM")?;
      println!("Unloaded SUSFS guard LKM");
 diff --git a/userspace/ksud/src/utils.rs b/userspace/ksud/src/utils.rs
-index 129d4262..55addae3 100644
+index 129d4262f270752fdaa7a993032f339443cf3685..55addae360abd84c2e48827baf9b45221715ea23 100644
 --- a/userspace/ksud/src/utils.rs
 +++ b/userspace/ksud/src/utils.rs
 @@ -1,7 +1,8 @@
@@ -2117,7 +2117,7 @@ index 129d4262..55addae3 100644
      create_daemon_with(use_init_pgrp, || Ok(()))
  }
 diff --git a/userspace/ksuinit/src/lib.rs b/userspace/ksuinit/src/lib.rs
-index 21ce82d1..51b98e4f 100644
+index 21ce82d15df78bc385d59751418affe224194a54..51b98e4f2b17ff43cf4ab953debe86bc3a3c0b63 100644
 --- a/userspace/ksuinit/src/lib.rs
 +++ b/userspace/ksuinit/src/lib.rs
 @@ -365,6 +365,9 @@ pub fn resolve_kallsyms(names: &[&str]) -> Result<Vec<Option<u64>>> {

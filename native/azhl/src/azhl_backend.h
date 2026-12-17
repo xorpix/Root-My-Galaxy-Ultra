@@ -4,9 +4,9 @@
 #include <string.h>
 struct azhl_backend { const char *id, *version_text, *manager; uint32_t version; };
 static const struct azhl_backend azhl_backends[] = {
-  {"kernelsu", "32773", "me.weishu.kernelsu", 32773},
-  {"kernelsu-next", "33765", "com.rifsxd.ksunext", 33765},
-  {"resukisu", "35308", "org.bakasu.bakasu", 35308},
+  {"kernelsu", "32774", "me.weishu.kernelsu", 32774},
+  {"kernelsu-next", "33766", "com.rifsxd.ksunext", 33766},
+  {"resukisu", "35309", "org.bakasu.bakasu", 35309},
   {"kowsu", "32800", "com.kowx712.supermanager", 32800},
   {"sukisu", "35192", "com.sukisu.nova", 35192},
 };
