@@ -45,6 +45,8 @@ class Cve99491CatalogTest {
                 assertEquals(Cve99491Catalog.exploitArtifact, cve.exploit)
                 assertEquals(build, Cve99491Catalog.profileFor(cve)?.build)
                 assertTrue(cve.displayName.contains(build))
+                assertFalse(cve.displayName.contains("dirtyfrag", ignoreCase = true))
+                assertFalse(cve.displayName.contains("DirtyFrag"))
                 assertTrue(cve.routePolicy.prefersShellTransport)
                 assertEquals(900, cve.routePolicy.attemptTimeoutSec)
                 assertNull(backendRunRefusal(cve, snapshot, flavor, null, false))

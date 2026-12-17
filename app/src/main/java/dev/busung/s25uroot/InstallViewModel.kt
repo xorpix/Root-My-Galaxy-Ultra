@@ -956,10 +956,10 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
 
                 // Before the download, so the wait is the first thing the screen reports rather than
                 // something that appears after the payload is already staged.
-                // No settle floor for DirtyFrag or CVE-2026-99491. DirtyFrag's page-cache
-                // primitive does not race the boot the way AZHL's slab race does, and
-                // CVE-2026-99491 only needs Shizuku's shell. The three-minute floor stays
-                // on the AZHL route, which is the one that actually races the allocator.
+                // The three-minute floor is the AZHL allocator race, measured from boot.
+                // DirtyFrag does not need it. CVE-2026-99491 does not either: its
+                // delay, when one is set, is the root-on-boot delay and starts
+                // after Shizuku is ready.
                 val runUsesCve = DfCatalog.isCve99491Payload(profile)
                 if (!runUsesDirtyFrag && !runUsesCve) {
                     awaitBootSettle(maxOf(180, AppPreferences.bootSettleSeconds(app)))

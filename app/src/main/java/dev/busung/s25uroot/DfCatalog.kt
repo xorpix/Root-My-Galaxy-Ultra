@@ -136,7 +136,7 @@ internal object DfCatalog {
                 ?: return@flatMap listOf(profile)
             val cve = profile.copy(
                 profileId = profile.profileId.replaceFirst(Regex("^df-"), "cve-"),
-                displayName = profile.displayName.replace("DirtyFrag", "CVE-2026-99491 (${runtime.build})"),
+                displayName = profile.displayName.replace(Regex("(?i)dirtyfrag"), "CVE-2026-99491 (${runtime.build})"),
                 routePolicy = Cve99491Catalog.route,
                 exploit = Cve99491Catalog.exploitArtifact,
             )
@@ -153,7 +153,7 @@ internal object DfCatalog {
     /** Recheck current firmware and the entire APK-owned profile before writing the staged daemon. */
     fun requireCurrent(bytes: ByteArray, snapshot: DeviceSnapshot, profile: TargetProfile): TargetProfile =
         requireNotNull(forDevice(bytes, snapshot).singleOrNull { it == profile && it.matches(snapshot) }) {
-            "The selected payload is not the current DirtyFrag bundle for this device. Select a bundled backend."
+            "The selected payload is not the current bundled profile for this device. Select a bundled backend."
         }
 
     fun stage(context: Context, profile: TargetProfile,
@@ -166,8 +166,8 @@ internal object DfCatalog {
         }
         // Claim before touching the shared native handoff. A UI/boot race must not replace the
         // daemon or its flags underneath a different process's exploit.
-        DfBootAttempt.claim(context)
         val method = if (isCve99491Payload(profile)) "CVE-2026-99491" else "DirtyFrag"
+        DfBootAttempt.claim(context, method)
         onProgress("$method target ${snapshot.model} / ${snapshot.incremental}; kernel ${snapshot.kernelRelease}")
         val dest = File(context.createDeviceProtectedStorageContext().getFilesDir().getParentFile(), "ksud")
         val directory = requireNotNull(dest.parentFile)
@@ -198,7 +198,7 @@ internal object DfCatalog {
             Os.chmod(temporary.absolutePath, 0b111101101)
             Os.rename(temporary.absolutePath, target.absolutePath)
             require(target.canExecute()) { "Staged backend is not executable" }
-            onProgress("Verified DirtyFrag: ksud")
+            onProgress("Verified $method: ksud")
         } finally {
             temporary.delete()
         }
@@ -211,7 +211,7 @@ internal object DfCatalog {
         }
         if (options.wipeModules) {
             File(target.parentFile, WIPE_FLAG_NAME).writeText("1\n")
-            onProgress("DirtyFrag wipe armed before loading (turn the reset switch off again after)")
+            onProgress("$method wipe armed before loading (turn the reset switch off again after)")
         } else {
             File(target.parentFile, WIPE_FLAG_NAME).delete()
         }

@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
@@ -37,9 +38,10 @@ class ShizukuBootService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val notificationId = 0x53484b5a
     /**
-     * Whether startForeground succeeded. BOOT_COMPLETED refuses some FGS
-     * types (ForegroundServiceStartNotAllowedException) — the starter then
-     * runs as an ordinary background service instead of crashing.
+     * Whether startForeground succeeded. OneUI refuses dataSync from
+     * BOOT_COMPLETED, and a service that was started with startForegroundService
+     * and never entered the foreground is killed — the clear-cache dialog.
+     * specialUse is the type the before-unlock worker already uses successfully.
      */
     private var foregrounded = false
 
@@ -47,15 +49,25 @@ class ShizukuBootService : Service() {
         super.onCreate()
         createChannel()
         try {
-            startForeground(notificationId, buildNotification(getString(R.string.status_shizuku_starting)))
+            val notification = buildNotification(getString(R.string.status_shizuku_starting))
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(notificationId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(notificationId, notification)
+            }
             foregrounded = true
-        } catch (denied: android.app.ForegroundServiceStartNotAllowedException) {
+        } catch (error: Exception) {
             foregrounded = false
-            android.util.Log.w(TAG, "Foreground start refused at boot; running as a background service")
+            Log.w(TAG, "Foreground start refused at boot (${error.javaClass.simpleName}); stopping")
+            stopSelf()
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!foregrounded) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         scope.launch {
             // A cold boot is a busy moment for the system, and a root shell asked for too early
             // fails for reasons that have nothing to do with KernelSU.
@@ -170,10 +182,14 @@ class ShizukuBootService : Service() {
 
         fun start(context: Context) {
             val intent = Intent(context, ShizukuBootService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not start Shizuku at boot (${error.javaClass.simpleName}: ${error.message})")
             }
         }
     }

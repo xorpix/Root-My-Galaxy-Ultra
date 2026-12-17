@@ -11,11 +11,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!--
-      Held by the boot gate while it waits out the settle floor and runs the install, so the device
+      Held by the boot gate while it waits out the delay and runs the install, so the device
       cannot drop back into suspend mid-run. Missing this is a hard crash, not a degraded run.
     -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Needed to reach the device's own adbd on loopback and to discover its port.-->
@@ -99,13 +98,21 @@
             android:name=".AutoRootService"
             android:exported="false"
             android:process=":autoroot_gate"
-            android:foregroundServiceType="dataSync"
-            android:stopWithTask="false" />
+            android:foregroundServiceType="specialUse"
+            android:stopWithTask="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="automatic root after unlock" />
+        </service>
         <service
             android:name=".ShizukuBootService"
             android:exported="false"
-            android:foregroundServiceType="dataSync"
-            android:stopWithTask="false" />
+            android:foregroundServiceType="specialUse"
+            android:stopWithTask="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="starts Shizuku after unlock" />
+        </service>
         <service android:name=".SusfsAutoAppsJob" android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".SusfsAutoAppsReceiver" android:exported="false">

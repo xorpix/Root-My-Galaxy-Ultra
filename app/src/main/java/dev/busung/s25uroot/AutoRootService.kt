@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -44,10 +45,11 @@ class AutoRootService : Service() {
     private var stopping = false
     private var viewModel: InstallViewModel? = null
     /**
-     * Whether startForeground succeeded. OneUI/Samsung refuse FGS dataSync
-     * from BOOT_COMPLETED (ForegroundServiceStartNotAllowedException) — the
-     * gate then runs as an ordinary background service instead of crashing.
-     * Teardown must not call stopForeground when it never started.
+     * Whether startForeground succeeded. OneUI refuses a dataSync foreground
+     * service from BOOT_COMPLETED, and the two-argument startForeground then
+     * throws on targetSdk 34 and takes the process down — the clear-cache
+     * dialog after unlock. specialUse is the type this phone already allows
+     * for the before-unlock worker. A denial must not escape this method.
      */
     private var foregrounded = false
 
@@ -88,6 +90,7 @@ class AutoRootService : Service() {
             NOTIFICATION_ID,
             buildNotification(getString(R.string.autoroot_stabilizing), ongoing = true),
         )
+        if (!foregrounded) return START_NOT_STICKY
         gateJob = scope.launch {
             try {
                 runGate()
@@ -124,20 +127,25 @@ class AutoRootService : Service() {
     }
 
     /**
-     * Foreground when the system allows it, background otherwise. A denial
-     * here used to crash the boot run outright; the gate holds its own wake
-     * lock and reports through the notification either way.
+     * specialUse, the type OneUI already allows from BOOT_COMPLETED. dataSync is refused,
+     * and continuing without a successful startForeground is what makes the system kill
+     * the process and show the clear-cache dialog.
      */
     private fun startForegroundSafely(id: Int, notification: android.app.Notification) {
         try {
-            startForeground(id, notification)
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(id, notification)
+            }
             foregrounded = true
-        } catch (denied: android.app.ForegroundServiceStartNotAllowedException) {
+        } catch (error: Exception) {
             foregrounded = false
             AppLog.warn(
                 AppLogTags.BOOT,
-                "Foreground start refused at boot (${denied.javaClass.simpleName}); running as a background service",
+                "Foreground start refused at boot (${error.javaClass.simpleName}: ${error.message}); stopping before the system kills the process",
             )
+            stopSelf()
         }
     }
 
@@ -193,9 +201,9 @@ class AutoRootService : Service() {
             AutoRootDecision.Run -> Unit
         }
         val wakeLock = acquireGateWakeLock()
+        val settleSeconds = AutoRootSupport.bootPayloadSettleSeconds(this, retryArmedThisBoot)
         try {
-            withTimeout(GATE_LIMIT_MILLIS) {
-                awaitSettledFloor()
+            withTimeout(GATE_LIMIT_MILLIS + settleSeconds * 1_000L) {
                 require(
                     AppPreferences.bootRootMode(this@AutoRootService) ||
                         AppPreferences.retryArmed(this@AutoRootService),
@@ -237,6 +245,18 @@ class AutoRootService : Service() {
                         return@withTimeout
                     }
                     is ShizukuStep.Run -> {
+                        // The configured delay starts here, once Shizuku is up, not from boot uptime.
+                        awaitDelayAfterShizuku()
+                        if (RootStatusProbe.isActive()) {
+                            AutoRootSupport.markVerifiedForBoot(this@AutoRootService, bootToken)
+                            AppLog.info(AppLogTags.BOOT, "Root on boot skipped after the delay: KernelSU is active")
+                            return@withTimeout
+                        }
+                        if (RunInFlight.holder(this@AutoRootService) != null) {
+                            AppLog.warn(AppLogTags.BOOT, "Root on boot stood down after the delay: a run was in flight")
+                            finish(getString(R.string.autoroot_run_in_flight))
+                            return@withTimeout
+                        }
                         if (!AppPreferences.bootRootMode(this@AutoRootService) &&
                             !AppPreferences.retryPendingForBoot(this@AutoRootService, bootToken)) {
                             stopWithoutResult()
@@ -292,22 +312,22 @@ class AutoRootService : Service() {
     }
 
     /**
-     * Keeps a settling floor only for payloads that need it. DirtyFrag and
-     * CVE-2026-99491 start as soon as their transport is up; AZHL keeps the floor.
+     * Waits the root-on-boot delay after Shizuku is ready.
      *
-     * It is a separate setting from the manual one because the two are waiting out different amounts.
-     * By the time this service is running, `BOOT_COMPLETED` has already passed, so part of the boot is
-     * spent and the remaining wait is shorter; a person who tunes the automatic floor is deciding how
-     * much unattended risk to take, not how long a manual run pauses. Reading one setting for both
-     * would make the second decision silently rewrite the first.
+     * DirtyFrag returns zero and starts immediately. Every other method waits the whole configured
+     * interval from this call, including when the phone has already been up longer than that. A
+     * boot-uptime floor would already be spent by the time Shizuku comes up.
      */
-    private suspend fun awaitSettledFloor() {
+    private suspend fun awaitDelayAfterShizuku() {
         val required = AutoRootSupport.bootPayloadSettleSeconds(this, retryArmedThisBoot)
+        if (required <= 0) return
+        val started = BootSettle.elapsedMillis()
+        AppLog.info(AppLogTags.BOOT, "Waiting $required s after Shizuku before rooting")
         while (true) {
-            val left = BootSettle.remainingMillis(required, BootSettle.elapsedMillis())
+            val left = BootSettle.remainingAfterReadyMillis(required, BootSettle.elapsedMillis() - started)
             if (left <= 0L) return
-            notifyOngoing(getString(R.string.status_boot_settle, BootSettle.formatRemaining(left)))
-            delay(SETTLE_TICK_MILLIS)
+            notifyOngoing(getString(R.string.status_shizuku_delay, BootSettle.formatRemaining(left)))
+            delay(minOf(SETTLE_TICK_MILLIS, left))
         }
     }
 
@@ -835,10 +855,17 @@ class AutoRootService : Service() {
 
         fun start(context: Context) {
             val intent = Intent(context, AutoRootService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (error: Exception) {
+                AppLog.warn(
+                    AppLogTags.BOOT,
+                    "Could not start root on boot (${error.javaClass.simpleName}: ${error.message})",
+                )
             }
         }
 

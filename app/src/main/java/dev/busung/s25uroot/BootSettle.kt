@@ -39,7 +39,7 @@ internal object BootSettle {
     // Used only by payloads with a settling stage; DirtyFrag automatic runs use automaticSeconds().
     const val AUTO_ROOT_DEFAULT_SECONDS = 60
 
-    /** DirtyFrag has no allocator-settling gate; old saved delays must not hold its boot path. */
+    /** DirtyFrag has no post-Shizuku delay; old saved delays must not hold its boot path. */
     fun automaticSeconds(configuredSeconds: Int, dirtyFrag: Boolean): Int =
         if (dirtyFrag) 0 else normalize(configuredSeconds)
 
@@ -99,6 +99,16 @@ internal object BootSettle {
      */
     fun remainingMillis(requiredSeconds: Int, elapsedRealtimeMillis: Long): Long =
         (normalize(requiredSeconds) * 1_000L - elapsedRealtimeMillis).coerceAtLeast(0L)
+
+    /**
+     * Milliseconds still to wait after Shizuku became ready.
+     *
+     * Not [remainingMillis]. That one is measured from boot, so a phone that has already been up
+     * longer than the setting waits nothing. This delay starts when the shell is up, and a long
+     * uptime does not spend it.
+     */
+    fun remainingAfterReadyMillis(requiredSeconds: Int, elapsedSinceReadyMillis: Long): Long =
+        (normalize(requiredSeconds) * 1_000L - elapsedSinceReadyMillis.coerceAtLeast(0L)).coerceAtLeast(0L)
 
     /** Time since boot, which is what the gate is measured against and what survives a deep sleep. */
     fun elapsedMillis(): Long = SystemClock.elapsedRealtime()

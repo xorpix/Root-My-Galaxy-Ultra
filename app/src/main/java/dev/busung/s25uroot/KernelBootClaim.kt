@@ -48,10 +48,10 @@ internal object DfBootAttempt {
 
     fun claimed(context: Context, token: String): Boolean = file(context, token).claimed(token)
 
-    fun claim(context: Context) {
+    fun claim(context: Context, method: String) {
         val token = requireNotNull(kernelBootToken()) { "Cannot identify this kernel boot; root was not started" }
         check(file(context, token).claim(token)) {
-            "A DirtyFrag attempt has already started in this kernel boot. Fully reboot before another attempt."
+            "A $method attempt has already started in this kernel boot. Fully reboot before another attempt."
         }
         // Old claims never gate a new kernel, including a damaged record from a previous boot.
         val keep = java.security.MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).toHex()

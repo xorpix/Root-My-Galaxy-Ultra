@@ -24,7 +24,16 @@ import kotlinx.coroutines.launch
 class AutoRootBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        try {
+            onBootCompleted(context)
+        } catch (error: Throwable) {
+            // An exception here is the app process, not the gate. Samsung then shows the
+            // clear-cache dialog as soon as the phone is unlocked.
+            AppLog.error(AppLogTags.BOOT, "Boot completed handler crashed", error)
+        }
+    }
 
+    private fun onBootCompleted(context: Context) {
         // The quick reading only: this runs inside the framework's boot broadcast, and the fallback
         // starts a process and waits on it. A wrong no here costs a wake-up, not an install - the
         // gate asks again, authoritatively, before it spends this boot's attempt.

@@ -20,13 +20,17 @@ class BootPayloadTimingTest {
         }
     }
 
-    @Test fun cvePayloadsStartAsSoonAsTheShellIsUp() {
+    @Test fun cvePayloadsHonorTheDelayChosenForAfterShizuku() {
         val cve = payload(false).copy(
             exploit = RemoteArtifact(Cve99491Catalog.EXPLOIT_ASSET, 1),
         )
         for (seconds in BootSettle.allowedSeconds) {
-            assertEquals(0, bootPayloadSettleSeconds(seconds, false, null, cve))
+            assertEquals(seconds, bootPayloadSettleSeconds(seconds, false, null, cve))
         }
+        // A phone that has already been up for ten minutes still waits the whole delay.
+        assertEquals(60_000L, BootSettle.remainingAfterReadyMillis(60, 0L))
+        assertEquals(0L, BootSettle.remainingMillis(60, 600_000L))
+        assertEquals(30_000L, BootSettle.remainingAfterReadyMillis(60, 30_000L))
     }
 
     @Test fun retryTimingFollowsThePayloadActuallyBeingRetried() {
