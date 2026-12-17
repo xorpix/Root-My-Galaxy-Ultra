@@ -224,14 +224,15 @@ class AutoRootDecisionTest {
     }
 
     @Test
-    fun `boot preparation keeps retry armed until immediately before the run`() {
+    fun `boot preparation waits after Shizuku and claims immediately before the run`() {
         val service = source("src/main/java/dev/busung/s25uroot/AutoRootService.kt")
-        val wait = service.indexOf("awaitSettledFloor()")
         val transport = service.indexOf("when (val step = shizukuStep(payloadNeedsShell))")
+        val wait = service.indexOf("awaitDelayAfterShizuku()")
         val claim = service.indexOf("AutoRootSupport.claimAttempt(")
         val run = service.indexOf("runInstall(bootToken, withoutShell = step.withoutShell)")
-        assertTrue(wait in 0 until transport)
-        assertTrue(transport < claim && claim < run)
+        assertTrue("the delay starts after Shizuku is ready, not from boot uptime", transport in 0 until wait)
+        assertFalse(service.contains("awaitSettledFloor()"))
+        assertTrue(wait < claim && claim < run)
         val receiver = source("src/main/java/dev/busung/s25uroot/AutoRootBootReceiver.kt")
             .substringBefore("class AutoRootActionReceiver")
         assertFalse("Repeated boot broadcasts must not cancel the active gate", receiver.contains("AutoRootService.stop"))
