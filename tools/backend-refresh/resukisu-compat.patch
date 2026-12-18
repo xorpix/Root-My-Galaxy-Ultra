@@ -1268,16 +1268,16 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde
 +
 +static void samsung_sucompat_balance_fchownat(void)
 +{
-+    unsigned int i;
-+    unsigned long ticks = 0;
++    unsigned long start, now;
 +
-+    /* faccessat(-1, NULL, -1) returns before a path walk, so this sample
-+     * never reaches SusFS. Its kprobe is still a few CNTVCT ticks ahead of
-+     * fchownat, and the rank test flags faccessat when that lead stays above
-+     * one tick. These barriers close it. */
-+    for (i = 0; i < 16; i++)
-+        asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(ticks));
-+    asm volatile("" :: "r"(ticks));
++    /* Null-path probe only. Sixteen ISBs were a few ticks on a fast core
++     * and lost the lead after the mount-id SusFS load. CNTVCT is 19.2 MHz,
++     * so 512 ticks is about 27 us. The rank test is one-sided: extra
++     * fchownat time cannot create a positive. Real paths never enter. */
++    asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(start)::"memory");
++    do
++        asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(now)::"memory");
++    while ((long)(now - start) < 512);
 +}
 +
 +static int samsung_sucompat_fchownat_pre_handler(struct kprobe *probe, struct pt_regs *regs)
