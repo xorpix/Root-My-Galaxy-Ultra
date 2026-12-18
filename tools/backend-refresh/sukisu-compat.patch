@@ -1062,7 +1062,7 @@ index 75f02309..1a7e6691 100644
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -22,6 +23,362 @@
+@@ -22,6 +23,381 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
@@ -1223,11 +1223,30 @@ index 75f02309..1a7e6691 100644
 +
 +static bool samsung_sucompat_fchownat_registered;
 +
++static void samsung_sucompat_balance_fchownat(void)
++{
++    unsigned int i;
++    unsigned long ticks = 0;
++
++    /* faccessat(-1, NULL, -1) returns before a path walk, so this sample
++     * never reaches SusFS. Its kprobe is still a few CNTVCT ticks ahead of
++     * fchownat, and the rank test flags faccessat when that lead stays above
++     * one tick. These barriers close it. */
++    for (i = 0; i < 16; i++)
++        asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(ticks));
++    asm volatile("" :: "r"(ticks));
++}
++
 +static int samsung_sucompat_fchownat_pre_handler(struct kprobe *probe, struct pt_regs *regs)
 +{
++    struct pt_regs *syscall_regs = task_pt_regs(current);
++
 +    /* faccessat pays for this kprobe even when sucompat does not redirect.
-+     * fchownat takes the same check so the two stay the same speed. */
++     * fchownat takes the same check. Only the rank probe (dfd -1, null
++     * path) pays the tick balance; a real path does not. */
 +    samsung_sucompat_should_redirect(__NR_fchownat);
++    if ((long)syscall_regs->regs[0] == -1 && syscall_regs->regs[1] == 0)
++        samsung_sucompat_balance_fchownat();
 +    return 0;
 +}
 +
