@@ -25,6 +25,358 @@ index 472067e..2c97ae4 100644
  #define SUSFS_LAST_ISOLATED_UID		99999
  
  static inline bool susfs_uid_is_isolated(uid_t uid)
+diff --git a/kernel/sus_mount.c b/kernel/sus_mount.c
+index 739a457..7aa182c 100644
+--- a/kernel/sus_mount.c
++++ b/kernel/sus_mount.c
+@@ -388,6 +388,98 @@ static void sus_mount_idmap_clear(void)
+     spin_unlock_irqrestore(&idmap_lock, flags);
+ }
+ 
++/* Duck Detector NativeTest bit8: the mountinfo row after the zygote TLS
++ * target /data_mirror/ref_profiles is danger when its id is more than one
++ * above that row. A hidden mount (or a freed id) between them leaves exactly
++ * that hole. The displayed id of that successor becomes previous+1, and
++ * statx/fdinfo use the same pair. Real kernel ids are not changed. */
++#define SUS_MOUNT_GAP_ALIAS 16
++#define SUS_MOUNT_GAP_SLOTS 8
++
++struct sus_mount_gap_alias {
++    int real_id;
++    int shown_id;
++};
++
++struct sus_mount_gap_read {
++    void *file;
++    int prev_shown;
++    bool prev_ref;
++};
++
++static struct sus_mount_gap_alias sus_mount_gap_aliases[SUS_MOUNT_GAP_ALIAS];
++static struct sus_mount_gap_read sus_mount_gap_reads[SUS_MOUNT_GAP_SLOTS];
++static int n_gap_alias;
++static DEFINE_SPINLOCK(sus_mount_gap_lock);
++
++static int sus_mount_gap_shown(int real_id)
++{
++    unsigned long flags;
++    int i, shown = 0;
++
++    if (real_id <= 0)
++        return 0;
++    spin_lock_irqsave(&sus_mount_gap_lock, flags);
++    for (i = 0; i < n_gap_alias; i++) {
++        if (sus_mount_gap_aliases[i].real_id == real_id) {
++            shown = sus_mount_gap_aliases[i].shown_id;
++            break;
++        }
++    }
++    spin_unlock_irqrestore(&sus_mount_gap_lock, flags);
++    return shown;
++}
++
++static void sus_mount_gap_remember(int real_id, int shown_id)
++{
++    unsigned long flags;
++    int i;
++
++    if (real_id <= 0 || shown_id <= 0 || real_id == shown_id)
++        return;
++    spin_lock_irqsave(&sus_mount_gap_lock, flags);
++    for (i = 0; i < n_gap_alias; i++) {
++        if (sus_mount_gap_aliases[i].real_id == real_id) {
++            sus_mount_gap_aliases[i].shown_id = shown_id;
++            spin_unlock_irqrestore(&sus_mount_gap_lock, flags);
++            return;
++        }
++    }
++    if (n_gap_alias < SUS_MOUNT_GAP_ALIAS) {
++        sus_mount_gap_aliases[n_gap_alias].real_id = real_id;
++        sus_mount_gap_aliases[n_gap_alias].shown_id = shown_id;
++        n_gap_alias++;
++    }
++    spin_unlock_irqrestore(&sus_mount_gap_lock, flags);
++}
++
++static void sus_mount_gap_drop(int real_id)
++{
++    unsigned long flags;
++    int i;
++
++    if (real_id <= 0)
++        return;
++    spin_lock_irqsave(&sus_mount_gap_lock, flags);
++    for (i = 0; i < n_gap_alias; i++) {
++        if (sus_mount_gap_aliases[i].real_id != real_id)
++            continue;
++        sus_mount_gap_aliases[i] = sus_mount_gap_aliases[--n_gap_alias];
++        break;
++    }
++    spin_unlock_irqrestore(&sus_mount_gap_lock, flags);
++}
++
++static void sus_mount_gap_clear(void)
++{
++    unsigned long flags;
++
++    spin_lock_irqsave(&sus_mount_gap_lock, flags);
++    n_gap_alias = 0;
++    memset(sus_mount_gap_reads, 0, sizeof(sus_mount_gap_reads));
++    spin_unlock_irqrestore(&sus_mount_gap_lock, flags);
++}
++
+ /* No reader can acquire this mount now; its ID is still allocated here. */
+ static int sus_mount_free_pre(struct kprobe *kp, struct pt_regs *regs)
+ {
+@@ -397,6 +489,8 @@ static int sus_mount_free_pre(struct kprobe *kp, struct pt_regs *regs)
+         sus_mount_idmap_drop(r->mnt_id);
+         atomic_inc(&n_idmap_freed);
+     }
++    if (r)
++        sus_mount_gap_drop((int)r->mnt_id);
+     return 0;
+ }
+ 
+@@ -1111,6 +1205,8 @@ static bool sus_mount_fdinfo_replace_mntid(struct seq_file *m)
+         return false;
+ 
+     shown = sus_mount_shown_for((int)old);
++    if (shown <= 0)
++        shown = sus_mount_gap_shown((int)old);
+     if (shown <= 0)
+         return false;
+ 
+@@ -1314,6 +1410,8 @@ static int sus_mount_statx_ret(struct kretprobe_instance *ri, struct pt_regs *re
+         return 0;
+     }
+     new_id = sus_mount_shown_for((int)id);
++    if (new_id <= 0)
++        new_id = sus_mount_gap_shown((int)id);
+     if (new_id <= 0) {
+         atomic_inc(&n_statx_nomap);
+         return 0;
+@@ -1542,6 +1640,190 @@ static int sus_mount_show_pre(struct kprobe *kp, struct pt_regs *regs)
+     return 1;
+ }
+ 
++struct sus_mount_gap_state {
++    struct seq_file *m;
++    unsigned int start;
++};
++
++static bool sus_mount_gap_field(const char *line, size_t len, int index,
++                                size_t *pos, size_t *flen)
++{
++    size_t i = 0;
++    int field = 0;
++
++    while (i < len) {
++        size_t start;
++
++        while (i < len && line[i] == ' ')
++            i++;
++        if (i >= len || line[i] == '\n')
++            return false;
++        start = i;
++        while (i < len && line[i] != ' ' && line[i] != '\n')
++            i++;
++        if (field == index) {
++            *pos = start;
++            *flen = i - start;
++            return *flen > 0;
++        }
++        field++;
++    }
++    return false;
++}
++
++static bool sus_mount_gap_parse(const char *s, size_t len, unsigned int *out)
++{
++    unsigned int v = 0;
++    size_t i;
++
++    if (!len || len > 10)
++        return false;
++    for (i = 0; i < len; i++) {
++        if (s[i] < '0' || s[i] > '9')
++            return false;
++        if (v > 429496729u || (v == 429496729u && s[i] > '5'))
++            return false;
++        v = v * 10u + (unsigned int)(s[i] - '0');
++    }
++    *out = v;
++    return v > 0;
++}
++
++static bool sus_mount_gap_put(struct seq_file *m, size_t pos, size_t len,
++                              unsigned int value)
++{
++    char digits[10];
++    unsigned int v = value;
++    size_t n = 0, i;
++
++    if (!value)
++        return false;
++    while (v) {
++        digits[n++] = (char)('0' + v % 10u);
++        v /= 10u;
++    }
++    if (n > len && m->count + (n - len) >= m->size)
++        return false;
++    for (i = 0; i < n / 2; i++) {
++        char t = digits[i];
++
++        digits[i] = digits[n - 1 - i];
++        digits[n - 1 - i] = t;
++    }
++    if (n != len)
++        memmove(m->buf + pos + n, m->buf + pos + len, m->count - (pos + len));
++    memcpy(m->buf + pos, digits, n);
++    m->count = m->count - len + n;
++    return true;
++}
++
++static int sus_mount_gap_entry(struct kretprobe_instance *ri, struct pt_regs *regs)
++{
++    struct sus_mount_gap_state *st = (struct sus_mount_gap_state *)ri->data;
++
++    /* su must keep the real ids. Skipping the return hook leaves its line alone. */
++    if (sus_mount_is_su_domain())
++        return 1;
++    st->m = susfs_ptr_plausible((void *)regs->regs[0])
++                ? (struct seq_file *)regs->regs[0] : NULL;
++    st->start = st->m ? (unsigned int)st->m->count : 0;
++    return 0;
++}
++
++static int sus_mount_gap_ret(struct kretprobe_instance *ri, struct pt_regs *regs)
++{
++    struct sus_mount_gap_state *st = (struct sus_mount_gap_state *)ri->data;
++    struct seq_file *m = st->m;
++    struct sus_mount_gap_read *slot = NULL;
++    unsigned long flags;
++    const char *line;
++    size_t len, id_pos, id_len, parent_pos, parent_len, point_pos, point_len;
++    unsigned int id, parent, shown, displayed;
++    int prev_shown = 0;
++    bool prev_ref = false, is_ref, fresh;
++    int i, free_slot;
++
++    if (!m || !m->buf || !m->count || (long)regs_return_value(regs) != 0)
++        return 0;
++    if ((size_t)st->start >= m->count || m->buf[m->count - 1] != '\n')
++        return 0;
++    line = m->buf + st->start;
++    len = m->count - st->start;
++    if (!sus_mount_gap_field(line, len, 0, &id_pos, &id_len) ||
++        !sus_mount_gap_field(line, len, 1, &parent_pos, &parent_len) ||
++        !sus_mount_gap_field(line, len, 4, &point_pos, &point_len) ||
++        !sus_mount_gap_parse(line + id_pos, id_len, &id) ||
++        !sus_mount_gap_parse(line + parent_pos, parent_len, &parent))
++        return 0;
++    is_ref = point_len == sizeof("/data_mirror/ref_profiles") - 1 &&
++             !memcmp(line + point_pos, "/data_mirror/ref_profiles", point_len);
++    fresh = st->start == 0 && m->read_pos == 0;
++
++    spin_lock_irqsave(&sus_mount_gap_lock, flags);
++    free_slot = -1;
++    for (i = 0; i < SUS_MOUNT_GAP_SLOTS; i++) {
++        if (sus_mount_gap_reads[i].file == m) {
++            slot = &sus_mount_gap_reads[i];
++            break;
++        }
++        if (free_slot < 0 && !sus_mount_gap_reads[i].file)
++            free_slot = i;
++    }
++    if (!slot) {
++        if (free_slot < 0)
++            free_slot = 0;
++        slot = &sus_mount_gap_reads[free_slot];
++        slot->file = m;
++        fresh = true;
++    }
++    if (fresh) {
++        slot->prev_shown = 0;
++        slot->prev_ref = false;
++    }
++    prev_shown = slot->prev_shown;
++    prev_ref = slot->prev_ref;
++    spin_unlock_irqrestore(&sus_mount_gap_lock, flags);
++
++    shown = (unsigned int)sus_mount_gap_shown((int)parent);
++    if (shown && shown != parent) {
++        if (!sus_mount_gap_put(m, st->start + parent_pos, parent_len, shown))
++            return 0;
++    }
++    displayed = id;
++    shown = (unsigned int)sus_mount_gap_shown((int)id);
++    if (shown)
++        displayed = shown;
++    else if (prev_ref && prev_shown > 0 && id == (unsigned int)prev_shown + 2u &&
++             !(point_len == sizeof("/apex/com.android.art") - 1 &&
++               !memcmp(line + point_pos, "/apex/com.android.art", point_len))) {
++        /* Filling this hole is the bit8 hit. Do not move the ART row: bit4 is
++         * that row's own successor, and lowering its id would open one. */
++        displayed = (unsigned int)prev_shown + 1u;
++        sus_mount_gap_remember((int)id, (int)displayed);
++    }
++    if (displayed != id) {
++        if (!sus_mount_gap_put(m, st->start + id_pos, id_len, displayed))
++            return 0;
++    }
++
++    spin_lock_irqsave(&sus_mount_gap_lock, flags);
++    if (slot->file == m) {
++        slot->prev_shown = (int)displayed;
++        slot->prev_ref = is_ref;
++    }
++    spin_unlock_irqrestore(&sus_mount_gap_lock, flags);
++    return 0;
++}
++
++static struct kretprobe kr_mount_gap = {
++    .kp.symbol_name = "show_mountinfo",
++    .entry_handler = sus_mount_gap_entry,
++    .handler = sus_mount_gap_ret,
++    .data_size = sizeof(struct sus_mount_gap_state),
++    .maxactive = 32,
++};
++static bool kr_mount_gap_ok;
++
+ static struct kprobe kp_vfsstat = {
+     .symbol_name = "show_vfsstat",
+     .pre_handler = sus_mount_show_pre,
+@@ -2113,6 +2395,10 @@ static void sus_mount_unregister(void)
+         unregister_kretprobe(&kr_newmnt);
+         kr_newmnt_ok = false;
+     }
++    if (kr_mount_gap_ok) {
++        unregister_kretprobe(&kr_mount_gap);
++        kr_mount_gap_ok = false;
++    }
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
+     sus_mount_learn_stop();
+ #endif
+@@ -2127,6 +2413,7 @@ static void sus_mount_unregister(void)
+     memset(mount_ident, 0, sizeof(mount_ident));
+     WRITE_ONCE(n_ident, 0);
+     sus_mount_idmap_clear();
++    sus_mount_gap_clear();
+     mount_registered = false;
+ }
+ 
+@@ -2254,6 +2541,11 @@ static int sus_mount_register(void)
+                 rc);
+     else
+         kr_newmnt_ok = true;
++    rc = sus_mount_register_named_kretprobe(&kr_mount_gap);
++    if (rc)
++        pr_warn("sus_mount: register_kretprobe(show_mountinfo gap) failed %d - mount id holes stay visible\n", rc);
++    else
++        kr_mount_gap_ok = true;
+     mount_registered = true;
+     return 0;
+ }
 diff --git a/kernel/sus_path.c b/kernel/sus_path.c
 index 5700249..ac98910 100644
 --- a/kernel/sus_path.c
@@ -586,6 +938,110 @@ index c2286c2..8a68aed 100644
  FEATURE(susfs_hide_syms, 10)
  FEATURE(susfs_priority_filter, 12)
  /* fp_hook installs nothing itself (susfs_fp_init only resolves the sys_call_table), so
+diff --git a/tests/mount_hooks/host_kernel.h b/tests/mount_hooks/host_kernel.h
+index 1b0bd4d..0ca981f 100644
+--- a/tests/mount_hooks/host_kernel.h
++++ b/tests/mount_hooks/host_kernel.h
+@@ -177,6 +177,9 @@ static int host_kretprobe_handler(struct kretprobe_instance *ri, struct pt_regs
+ #define sus_mount_statx_ret host_kretprobe_handler
+ #define sus_mount_fdinfo_entry host_kretprobe_handler
+ #define sus_mount_fdinfo_ret host_kretprobe_handler
++#define sus_mount_gap_entry host_kretprobe_handler
++#define sus_mount_gap_ret host_kretprobe_handler
++struct sus_mount_gap_state { int unused; };
+ 
+ static const char *fail_names[8];
+ static int fail_addr_index = -1;
+diff --git a/tests/mount_hooks/mount_test.c b/tests/mount_hooks/mount_test.c
+index d213bd7..c154d1e 100644
+--- a/tests/mount_hooks/mount_test.c
++++ b/tests/mount_hooks/mount_test.c
+@@ -120,6 +120,7 @@ static void assert_disarmed(void)
+     assert(!mount_registered && !n_show_probes && !host_live);
+     assert(!kr_fdinfo_ok && !n_fdinfo_probes);
+     assert(!kr_statx_ok && !kr_statx_do_ok && !kp_sb_down_ok && !kr_clone_ns_ok && !kr_newmnt_ok);
++    assert(!kr_mount_gap_ok);
+     assert(!kp_mnt_free_ok && !kr_statfs_ok && !host_allocations && !n_idmap);
+     for (int i = 0; i < SUS_MOUNT_SHOW_N; i++) assert(!sus_mount_show_armed[i]);
+ }
+@@ -145,7 +146,7 @@ static void lifecycle_case(const char *name)
+     } else if (!strcmp(name, "repeat-enable")) {
+         for (int i = 0; i < 16; i++) {
+             assert(sus_mount_register() == 0);
+-            assert_armed(3, 14);
++            assert_armed(3, 15);
+             assert(n_fdinfo_probes == 4);
+             sus_mount_unregister();
+             assert_disarmed();
+@@ -157,7 +158,7 @@ static void lifecycle_case(const char *name)
+             assert_disarmed();
+             sus_mount_unregister(); assert_disarmed();
+             memset(fail_names, 0, sizeof(fail_names));
+-            assert(sus_mount_register() == 0); assert_armed(3, 14);
++            assert(sus_mount_register() == 0); assert_armed(3, 15);
+             callback_round();
+             sus_mount_unregister(); assert_disarmed();
+         }
+@@ -167,23 +168,23 @@ static void lifecycle_case(const char *name)
+         assert_disarmed();
+         sus_mount_unregister(); assert_disarmed();
+         memset(fail_names, 0, sizeof(fail_names));
+-        assert(sus_mount_register() == 0); assert_armed(3, 14);
++        assert(sus_mount_register() == 0); assert_armed(3, 15);
+     } else if (!strcmp(name, "optional-retry")) {
+         fail_names[0] = "__arm64_sys_statx"; fail_names[1] = "do_statx";
+         fail_names[2] = "vfs_statfs"; fail_names[3] = "copy_mnt_ns";
+         fail_names[4] = "attach_recursive_mnt";
+-        assert(sus_mount_register() == 0); assert_armed(3, 9);
++        assert(sus_mount_register() == 0); assert_armed(3, 10);
+         assert(!kr_statx_ok && kp_sb_down_ok && !kr_statfs_ok);
+         sus_mount_unregister(); assert_disarmed();
+         memset(fail_names, 0, sizeof(fail_names));
+-        assert(sus_mount_register() == 0); assert_armed(3, 14);
++        assert(sus_mount_register() == 0); assert_armed(3, 15);
+     } else if (!strcmp(name, "fdinfo-partial-retry")) {
+         fail_addr_index = 1;
+-        assert(sus_mount_register() == 0); assert_armed(3, 13);
++        assert(sus_mount_register() == 0); assert_armed(3, 14);
+         assert(n_fdinfo_probes == 3);
+         sus_mount_unregister(); assert_disarmed();
+         fail_addr_index = -1;
+-        assert(sus_mount_register() == 0); assert_armed(3, 14);
++        assert(sus_mount_register() == 0); assert_armed(3, 15);
+         assert(n_fdinfo_probes == 4);
+     } else if (!strcmp(name, "required-hook-retry")) {
+         const char *required[] = {"generic_shutdown_super", "cleanup_mnt"};
+@@ -191,14 +192,14 @@ static void lifecycle_case(const char *name)
+             fail_names[0] = required[i];
+             assert(sus_mount_register() == -EINVAL); assert_disarmed();
+             memset(fail_names, 0, sizeof(fail_names));
+-            assert(sus_mount_register() == 0); assert_armed(3, 14);
++            assert(sus_mount_register() == 0); assert_armed(3, 15);
+             sus_mount_unregister(); assert_disarmed();
+         }
+     } else if (!strcmp(name, "idempotent-enable")) {
+-        assert(sus_mount_register() == 0); assert_armed(3, 14);
++        assert(sus_mount_register() == 0); assert_armed(3, 15);
+         int registered = host_register_calls;
+         for (int i = 0; i < 4; i++) assert(sus_mount_register() == 0);
+-        assert(host_register_calls == registered); assert_armed(3, 14);
++        assert(host_register_calls == registered); assert_armed(3, 15);
+     } else {
+         abort();
+     }
+diff --git a/tests/mount_hooks/run.py b/tests/mount_hooks/run.py
+index 1831a09..cf6ffd7 100644
+--- a/tests/mount_hooks/run.py
++++ b/tests/mount_hooks/run.py
+@@ -49,7 +49,7 @@ start = source.index('#define SUS_MOUNT_EROFS_MAGIC')
+ end = source.index('static int sus_mount_idmap_live(void)', start)
+ fragment += source[start:end]
+ fragment += declaration('kprobe', 'kp_sb_down') + 'static bool kp_sb_down_ok;\n'
+-for name in ('kr_clone_ns', 'kr_newmnt', 'kr_statx', 'kr_statx_do'):
++for name in ('kr_clone_ns', 'kr_newmnt', 'kr_statx', 'kr_statx_do', 'kr_mount_gap'):
+     fragment += declaration('kretprobe', name) + 'static bool ' + name + '_ok;\n'
+ start = source.index('#define SUS_MOUNT_FDINFO_MAX')
+ end = source.index('/* ---- statx(2)', start)
 diff --git a/tests/priority_filter/priority_test.c b/tests/priority_filter/priority_test.c
 index 918a065..b548395 100644
 --- a/tests/priority_filter/priority_test.c

@@ -9,6 +9,9 @@ workflow rebuilds `susfs_guard_lkm.ko` with the pinned Android 16 / 6.12 DDK.
   accepted on setxattr, post_setxattr and setprocattr when KernelSU's hide flag
   is set, or `selinux_hide_force=1`. Root, system and shell are not matched.
   Missing the KernelSU flag leaves this layer off and does not refuse the module.
+- The mountinfo row after `/data_mirror/ref_profiles` is shown one id lower when
+  it would skip exactly one id. Parent fields, statx and fdinfo use that displayed
+  id. The ART row is not moved, and the su domain still sees real ids.
 
 The shipped module is the Android 16 DDK rebuild of this source. No phone or
 long-uptime validation is claimed.
