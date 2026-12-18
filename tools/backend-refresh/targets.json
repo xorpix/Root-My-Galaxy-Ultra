@@ -58,7 +58,7 @@
     },
     "sukisu": {
       "repository": "shirkneko/SukiSU",
-      "source_git": "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU.git",
+      "source_git": "https://git.nya.shirkneko.top:20003/shirkneko/SukiSU.git",
       "branch": "main",
       "commit": "4af427006d570ab563d886fbe842a8ddeb1e890d",
       "commit_count": 4196,
@@ -68,7 +68,7 @@
       "rust": "1.98.1",
       "uapi": 7,
       "rebuild": false,
-      "compat_sha256": "17942af64785877ee2752f01bd681df7ac7ae25cdd35fe94acf52fc01cd5deb9"
+      "compat_sha256": "83128b592dc2104494a5b843873ca50e035f8ac7bce07ce6a573eefa1ee2946a"
     }
   },
   "local_app_base": "df7c69670851a031ab81b95ee7557254d078440a"

@@ -3,7 +3,7 @@
 SukiSU Nova is a fifth independent backend. The GitHub repository
 `SukiSU-Nova/SukiSU-Nova` stopped on 17 November 2026 at
 `1439545f12bffe0263690ba862139b70ee5f20cf`. Development continues on
-[shirkneko/SukiSU](https://git.zako.shirkneko.top:20004/shirkneko/SukiSU)
+[shirkneko/SukiSU](https://git.nya.shirkneko.top:20003/shirkneko/SukiSU)
 `main`. The 1.4.16 pin is `e85c7863c22bdbb3f55b31995706c1c328f53e23`: driver
 35157, UAPI 6, daemon `manager-ci`. That is 153 commits after the 1.4.15 pin.
 The driver version remains `30000 + commit count + 996`. The manager package

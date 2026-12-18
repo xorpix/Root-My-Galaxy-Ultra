@@ -19,7 +19,7 @@ REPOSITORIES = {
 }
 # Clone URL when the official branch is not github.com/<repository>.
 SOURCE_GIT = {
-    'sukisu': 'https://git.zako.shirkneko.top:20004/shirkneko/SukiSU.git',
+    'sukisu': 'https://git.nya.shirkneko.top:20003/shirkneko/SukiSU.git',
 }
 # KernelSU 6 adds symbol lookup and a preinit flag. Its GET_INFO layout,
 # install-fd magic and existing flag meanings are unchanged. Next also supports
