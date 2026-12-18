@@ -123,4 +123,70 @@ class Cve99491LaunchTest {
         assertTrue(process.destroyed)
         assertFalse(commands.any { it.startsWith("rm -f ${Cve99491Launch.REMOTE_EXPLOIT}") })
     }
+
+    @Test fun binderDeathAfterAnyBackendLoadIsSuccess() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-binder").toFile()
+        val commands = mutableListOf<String>()
+        var uncertain = false
+        val lines = mutableListOf<String>()
+        val process = DyingProcess("[capcheck] module load rc=0\n")
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = { lines += it },
+            checkStop = {},
+            onUncertainTermination = { uncertain = true },
+            clock = { 0L },
+            shell = { command -> commands += command; shell(command) },
+            stageFile = { _, _, input -> input.readBytes() },
+            exec = { _, _, _ -> process },
+        )
+        assertEquals(0, launch.run(payloads(directory)))
+        assertFalse(uncertain)
+        assertFalse(process.destroyed)
+        assertTrue(lines.any { it.contains("verifying the backend anyway") })
+        assertTrue(commands.any { it.startsWith("rm -f ${Cve99491Launch.REMOTE_EXPLOIT}") })
+    }
+
+    @Test fun binderDeathBeforeTheLoadStaysAFailure() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-early-death").toFile()
+        var uncertain = false
+        val process = DyingProcess("[ch] try 0 cand 0\n")
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = {},
+            checkStop = {},
+            onUncertainTermination = { uncertain = true },
+            clock = { 0L },
+            shell = ::shell,
+            stageFile = { _, _, input -> input.readBytes() },
+            exec = { _, _, _ -> process },
+        )
+        val failed = runCatching { launch.run(payloads(directory)) }
+        assertTrue(failed.exceptionOrNull() is DeadObjectException)
+        assertTrue(uncertain)
+        assertTrue(process.destroyed)
+    }
+}
+
+/** Same simple name as the binder exception, which the unit tests do not have on the classpath. */
+private class DeadObjectException : RuntimeException()
+
+private class DyingProcess(output: String) : Process() {
+    private val stdout = ByteArrayInputStream(output.toByteArray())
+    private val stderr = ByteArrayInputStream(ByteArray(0))
+    private val stdin = ByteArrayOutputStream()
+    var destroyed = false
+
+    override fun getOutputStream() = stdin
+    override fun getInputStream() = stdout
+    override fun getErrorStream() = stderr
+    override fun waitFor() = 0
+    override fun exitValue() = 0
+    override fun destroy() {
+        destroyed = true
+    }
+    override fun isAlive(): Boolean {
+        if (stdout.available() > 0) return true
+        throw DeadObjectException()
+    }
 }

@@ -1,6 +1,7 @@
 #include <jni.h>
 
 #include <fcntl.h>
+#include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -23,8 +24,19 @@ Java_dev_busung_s25uroot_NativeProbe_isKernelSuActive(JNIEnv *env,
   //
   // Removed: syscall(SYS_reboot, 0xDEADBEEF, 0xCAFEBABE, 0, &control_fd).
 
-  if (access("/sys/module/kernelsu", F_OK) == 0) {
-    return JNI_TRUE;
+  // Every bundled backend, plus the plain name some of them register.
+  // Matching one name would call the others a miss after a real load.
+  static const char *const names[] = {
+      "kernelsu", "ksunext", "sukisu", "resukisu", "kowsu", "ksu",
+  };
+  char path[64];
+  size_t i;
+
+  for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+    if (snprintf(path, sizeof(path), "/sys/module/%s", names[i]) < (int)sizeof(path) &&
+        access(path, F_OK) == 0) {
+      return JNI_TRUE;
+    }
   }
 
   int fd = open("/proc/modules", O_RDONLY | O_CLOEXEC);
@@ -42,8 +54,12 @@ Java_dev_busung_s25uroot_NativeProbe_isKernelSuActive(JNIEnv *env,
 
   const char *line = modules;
   while (line != NULL && *line != '\0') {
-    if (strncmp(line, "kernelsu ", sizeof("kernelsu ") - 1) == 0) {
-      return JNI_TRUE;
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+      size_t length = strlen(names[i]);
+      if (strncmp(line, names[i], length) == 0 &&
+          (line[length] == ' ' || line[length] == '\t')) {
+        return JNI_TRUE;
+      }
     }
     line = strchr(line, '\n');
     if (line != NULL) {

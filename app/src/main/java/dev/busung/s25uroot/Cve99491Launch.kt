@@ -3,6 +3,7 @@ package dev.busung.s25uroot
 import android.os.SystemClock
 import java.io.File
 import java.io.InputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -49,8 +50,15 @@ internal class Cve99491Launch(
             REMOTE_DIRECTORY,
         )
         var uncertain = false
+        var loadConfirmed = false
         val pending = StringBuilder()
         var lastOutput = clock()
+
+        fun note(line: String) {
+            val text = line.trimEnd('\r')
+            if (text.isNotEmpty()) log(text)
+            if (cveBridgeLoaded(text)) loadConfirmed = true
+        }
 
         fun drain(stream: InputStream) {
             val bytes = ByteArray(8192)
@@ -61,12 +69,12 @@ internal class Cve99491Launch(
                 lastOutput = clock()
                 var newline = pending.indexOf("\n")
                 while (newline >= 0) {
-                    log(pending.substring(0, newline).trimEnd('\r'))
+                    note(pending.substring(0, newline))
                     pending.delete(0, newline + 1)
                     newline = pending.indexOf("\n")
                 }
                 if (pending.length > 8192) {
-                    log(pending.toString())
+                    note(pending.toString())
                     pending.setLength(0)
                 }
                 if (clock() >= deadline) break
@@ -91,10 +99,25 @@ internal class Cve99491Launch(
                 }
                 delay(200)
             }
-            if (pending.isNotEmpty()) log(pending.toString())
+            if (pending.isNotEmpty()) note(pending.toString())
             return process.exitValue()
+        } catch (error: Throwable) {
+            // Stop stays a stop. A dead Shizuku binder after the loader already
+            // reported the bridge is not a failed exploit: the child has exited
+            // and the module is in. The exit code never arrives because the
+            // process handle died with the shell.
+            if (error is CancellationException) throw error
+            if (pending.isNotEmpty()) note(pending.toString())
+            if (loadConfirmed && transportDropped(error)) {
+                log("[*] Shell transport dropped after the module load; verifying the backend anyway")
+                return 0
+            }
+            throw error
         } finally {
-            if (runCatching { process.isAlive }.getOrDefault(true)) {
+            // A thrown isAlive means the binder is already gone. That is "still
+            // running" only when the loader never confirmed the bridge. After a
+            // confirmed load the transport dying is the success path above.
+            if (!loadConfirmed && runCatching { process.isAlive }.getOrDefault(true)) {
                 uncertain = true
                 onUncertainTermination()
                 withContext(NonCancellable) {
@@ -136,4 +159,22 @@ internal class Cve99491Launch(
             )
         }
     }
+}
+
+/** The loader already started the bridge. The process exit is no longer the proof. */
+internal fun cveBridgeLoaded(line: String): Boolean =
+    line.contains("[capcheck] module load rc=0") ||
+        line.contains("ROOT DONE") ||
+        line.contains("backend is live") ||
+        line.contains("reported success (dfm0)")
+
+/** Shizuku's process handle dies with the shell. The class is not on the unit-test classpath. */
+internal fun transportDropped(error: Throwable): Boolean {
+    var current: Throwable? = error
+    while (current != null) {
+        val name = current.javaClass.simpleName
+        if (name == "DeadObjectException" || name == "RemoteException") return true
+        current = current.cause
+    }
+    return false
 }

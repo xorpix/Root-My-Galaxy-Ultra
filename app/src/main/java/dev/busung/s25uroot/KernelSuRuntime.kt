@@ -78,7 +78,25 @@ internal fun controlProofs(
 }
 
 /**
- * Whether a kernel module list carries a `kernelsu` entry.
+ * Module names the bundled backends register. The flavor id and the kernel
+ * name are not the same string: KernelSU-Next is `ksunext`, and some builds
+ * register the plain name `ksu`. A check for only `kernelsu` misses the rest.
+ */
+internal val KERNEL_SU_MODULE_NAMES = setOf(
+    "kernelsu",
+    "ksunext",
+    "sukisu",
+    "resukisu",
+    "kowsu",
+    "ksu",
+)
+
+/** Whole-word match, so `kernelsu_next` and `something_kernelsu` stay misses. */
+internal const val KERNEL_SU_MODULE_LIST_COMMAND =
+    "/system/bin/grep -E -w 'kernelsu|ksunext|sukisu|resukisu|kowsu|ksu' /proc/modules"
+
+/**
+ * Whether a kernel module list carries one of the bundled root backends.
  *
  * The test is the module's *name* and nothing else: the line's other fields differ between a module
  * built into the image and one loaded by the payload's own loader, and a size or address that does
@@ -86,7 +104,7 @@ internal fun controlProofs(
  */
 internal fun parseModuleList(output: String): Boolean =
     output.lineSequence().any { line ->
-        line.trim().split(' ', '\t').firstOrNull() == "kernelsu"
+        line.trim().split(' ', '\t').firstOrNull() in KERNEL_SU_MODULE_NAMES
     }
 
 /**
@@ -126,8 +144,8 @@ internal data class ControlReadings(
         )
         append("; module list ").append(
             when (moduleLoaded) {
-                true -> "reports kernelsu"
-                false -> "has no kernelsu"
+                true -> "reports a kernel su module"
+                false -> "has no kernel su module"
                 null -> "not readable"
             },
         )
@@ -254,7 +272,7 @@ internal object KernelSuRuntime {
         directModuleList()?.let { return parseModuleList(it) }
         if (!ShizukuController.isRunning() || !ShizukuController.isGranted()) return null
         val result = runCatching {
-            ShizukuController.shell("/system/bin/grep -w kernelsu /proc/modules")
+            ShizukuController.shell(KERNEL_SU_MODULE_LIST_COMMAND)
         }.getOrNull() ?: return null
         return when (result.exitCode) {
             0 -> true

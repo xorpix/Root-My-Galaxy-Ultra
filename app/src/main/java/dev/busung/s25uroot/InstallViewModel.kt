@@ -2348,7 +2348,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         private const val SHIZUKU_KSUD_STAGE_PATH = KSUD_STAGE_PATH
 
         /** The kernel's loaded modules, by name; grep's exit code is the answer. */
-        private const val MODULE_LIST_COMMAND = "/system/bin/grep -w kernelsu /proc/modules"
+        private const val MODULE_LIST_COMMAND = KERNEL_SU_MODULE_LIST_COMMAND
         private val LOG_POLL_INTERVAL = 250.milliseconds
         private val HELPER_POLL_INTERVAL = 250.milliseconds
         private val SHIZUKU_LOG_POLL_INTERVAL = 1.seconds

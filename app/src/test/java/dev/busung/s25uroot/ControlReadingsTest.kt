@@ -27,6 +27,11 @@ class ControlReadingsTest {
         // module would not carry. None of that makes it not loaded.
         assertTrue(parseModuleList("kernelsu 172032 0 - Live 0x0000000000000000 (O)\n"))
         assertTrue(parseModuleList("kernelsu\t172032\t0\t-\tLive\t0x0000000000000000\t(O)"))
+        assertTrue(parseModuleList("ksunext 1 0 - Live 0x0\n"))
+        assertTrue(parseModuleList("sukisu 1 0 - Live 0x0\n"))
+        assertTrue(parseModuleList("resukisu 1 0 - Live 0x0\n"))
+        assertTrue(parseModuleList("kowsu 1 0 - Live 0x0\n"))
+        assertTrue(parseModuleList("ksu 1 0 - Live 0x0\n"))
         assertFalse(parseModuleList("kernelsu_next 172032 0 - Live 0x0 (O)\n"))
         assertFalse(parseModuleList("something_kernelsu 12 0 - Live 0x0\n"))
         assertFalse(parseModuleList(""))
@@ -69,13 +74,13 @@ class ControlReadingsTest {
         // the app or the shell yet, and a helper whose stdout the load itself moved out from under it.
         val readings = readings(moduleLoaded = true)
         assertEquals(setOf(ControlProof.ModuleLoaded), readings.proofs)
-        assertTrue(readings.summary(), readings.summary().endsWith("module list reports kernelsu"))
+        assertTrue(readings.summary(), readings.summary().endsWith("module list reports a kernel su module"))
     }
 
     @Test
     fun `an unreadable module list is not an empty one`() {
         assertTrue(readings(moduleLoaded = null).summary().endsWith("module list not readable"))
-        assertTrue(readings(moduleLoaded = false).summary().endsWith("module list has no kernelsu"))
+        assertTrue(readings(moduleLoaded = false).summary().endsWith("module list has no kernel su module"))
     }
 
     private fun readings(
