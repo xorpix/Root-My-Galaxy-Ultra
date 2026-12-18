@@ -1,31 +1,31 @@
 {
   "schema": 3,
-  "app_base": "798aab774c845a24163d1c388e77fb6fe1d7be20",
-  "checked_date": "2026-12-17",
+  "app_base": "24312e262bd9dab1184ac14c28c802aa78ddad80",
+  "checked_date": "2026-12-18",
   "build_status": "built",
   "backends": {
     "kernelsu": {
       "repository": "tiann/KernelSU",
-      "commit": "6f02d30148555d8bed2ac4a2da8e8063013bfa59",
-      "commit_count": 2774,
-      "version": 32774,
-      "daemon_version": "3.3.2-7-g6f02d301",
+      "commit": "aa2bf79f14b2ccb416f6e9cf5cc7ff3d76210e15",
+      "commit_count": 2775,
+      "version": 32775,
+      "daemon_version": "3.3.2-8-gaa2bf79f",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "aa32980decefbba005689364ef26daa1cd2c3ad44eaa199487cdb08080a64091",
+      "compat_sha256": "8a92a6de995a73f7901e90a25b514c4a86f6d1f3fb239b898c797d4bbd9bb977",
       "branch": "main",
       "version_offset": 30000,
       "uapi": 7
     },
     "kernelsu-next": {
       "repository": "KernelSU-Next/KernelSU-Next",
-      "commit": "27f6c02a92446178d48e685abb76899e4be0562d",
-      "commit_count": 3766,
-      "version": 33766,
-      "daemon_version": "3.4.2-411-g27f6c02a",
+      "commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
+      "commit_count": 3767,
+      "version": 33767,
+      "daemon_version": "3.4.2-412-g637c18ba",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "8af34c8af733b40838d9df29ee578955626984c517d3a8065864744b8c9ff0a1",
+      "compat_sha256": "cefd57a462f20359b098c1989e2a45429cba509e1a0c62fa41257177db582d01",
       "branch": "dev",
       "version_offset": 30000,
       "uapi": 7
@@ -38,7 +38,7 @@
       "daemon_version": "4.2.0-rc3-138-g963810b7",
       "rust": "nightly-2026-09-25",
       "rebuild": false,
-      "compat_sha256": "87db5551c1d046bbd37d62a3d24b164c4ae566d07b4bfd419b80c3dbd8bef90b",
+      "compat_sha256": "cc7885e4846a1064ae6c0466409390194ec634becdf8a15fd6208f5be4af8330",
       "branch": "main",
       "version_offset": 30700,
       "uapi": 6
@@ -54,21 +54,21 @@
       "rust": "1.98.1",
       "uapi": 7,
       "rebuild": false,
-      "compat_sha256": "7c732e926847ab9176da5549adbd35885a131510041c4cfdca69401e26b94472"
+      "compat_sha256": "3ae1e09694b3b34e897bb23b7f0d2c7f3adcd918331dccc57e18c5f6e59a76a0"
     },
     "sukisu": {
       "repository": "shirkneko/SukiSU",
       "source_git": "https://git.nya.shirkneko.top:20003/shirkneko/SukiSU.git",
       "branch": "main",
-      "commit": "4af427006d570ab563d886fbe842a8ddeb1e890d",
-      "commit_count": 4196,
-      "version": 35192,
+      "commit": "936ec8d0317a626dc4df5d5c31dc909666059b05",
+      "commit_count": 4200,
+      "version": 35196,
       "version_offset": 30996,
       "daemon_version": "manager-ci",
       "rust": "1.98.1",
       "uapi": 7,
       "rebuild": false,
-      "compat_sha256": "bd4cec33e879a7990cdb7d9c12063af619bf1b15709cf08325b6fa3646284c95"
+      "compat_sha256": "a8026de0b2fc8e135ee56e49df8e651a634af2cf5bf253357632e5ea41cecb5b"
     }
   },
   "local_app_base": "df7c69670851a031ab81b95ee7557254d078440a"

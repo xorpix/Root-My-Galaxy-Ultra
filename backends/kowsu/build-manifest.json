@@ -22,8 +22,8 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-17",
-  "app_base_commit": "798aab774c845a24163d1c388e77fb6fe1d7be20",
+  "created_utc": "2026-12-18",
+  "app_base_commit": "24312e262bd9dab1184ac14c28c802aa78ddad80",
   "upstream_repository": "https://github.com/KOWX712/KernelSU",
   "upstream_commit": "05fa1d8f58f9f31146c317c2e3ecd92eddf8101e",
   "upstream_commit_count": 2800,
@@ -43,11 +43,11 @@
   "outputs": {
     "ksud": {
       "size": 5572024,
-      "sha256": "7e38e3083789252ea70da5c76b37d1112409fa92b577a5e04e477cedf8ae1a24"
+      "sha256": "b8fc4a01ca5d8e68cb906726b9cc19399e88b833e9c5808fb59a837af3515ecb"
     },
     "kernelsu.ko": {
       "size": 590248,
-      "sha256": "6ec1a9d3b207d4f3b96f2f606e6bc7f0645b3f74c5b8bee0e6ddf6ca3ddf2bba"
+      "sha256": "31f6a584a2d361efd7aadda87d4e7dbd27338d5a7e75f8fd59e8f27c8b075f76"
     },
     "helper": {
       "size": 24232,
@@ -56,8 +56,8 @@
   },
   "rebased_patch": {
     "path": "samsung-compat-32800.patch",
-    "size": 73016,
-    "sha256": "152c99dc811c3e8ac13131187ffd76f77c60f6884cccb76e25a7fb21d540c156"
+    "size": 73845,
+    "sha256": "3ae1e09694b3b34e897bb23b7f0d2c7f3adcd918331dccc57e18c5f6e59a76a0"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "9f7461e9eccd399e94266a6dfb62a321121b26b1361509b937c9ee2acdff71a1",
@@ -70,7 +70,7 @@
     "kernel/hook/arm64/patch_memory.c": "8f0bf34a6c3889628bb71f2879824806546c0aed42f02c69936651d069ca5647",
     "kernel/hook/arm64/syscall_hook.c": "91700c8e01b9c323e5e32afd170a5270bccd620840bfbc9370298b8c9289ba4d",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
-    "kernel/hook/syscall_hook_manager.c": "3718648291509922180f66237beebc9bbcbe7ddd5e39ccc32689f321d76b22dd",
+    "kernel/hook/syscall_hook_manager.c": "74eeacd81a25013ec859ad8d53a2684e4badf489a5b3f41f59cef9bf13137b2d",
     "kernel/hook/tp_marker.c": "1e967df61e68d00203aa470e281340661576619c4a0e84bcee0b8edd794e10b9",
     "kernel/include/ksu_samsung_kdp.h": "cbf754febc1afc5ba794f8d00ba9106bd6f292bee829e85ee058967a6a09177e",
     "kernel/policy/app_profile.c": "81fe26b47b58412c391d4106a568666eb1ff1689f1c9a00d89eb1b496729a8ab",
@@ -80,7 +80,7 @@
     "userspace/ksud/src/soft_reboot.rs": "3b4de8e7112f43240969ad16c0e4e6938713c814d77f832e7932d75e547af407",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.5.1",
+  "app_version": "1.5.2",
   "previous_upstream_commit": "05fa1d8f58f9f31146c317c2e3ecd92eddf8101e",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

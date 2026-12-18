@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index 67075a047eb7af0ba8433b2a0460720828b38ee7..60d4189d2d97179d97c3c60e403b5e618b3f94c4 100644
+index 3d4c63547c6d61c5c7068fac31f4310fe94cdd6b..0520ff925798eeb202f2dbfad974eca37a6a5a08 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -1,5 +1,8 @@
@@ -10,8 +10,8 @@ index 67075a047eb7af0ba8433b2a0460720828b38ee7..60d4189d2d97179d97c3c60e403b5e61
 +
  kernelsu-objs += feature/kernel_umount.o
  kernelsu-objs += feature/module_blacklist.o
- kernelsu-objs += feature/sulog.o
-@@ -72,9 +75,22 @@ endif
+ kernelsu-objs += feature/mount_hide.o
+@@ -87,6 +90,18 @@ endif
  ifeq ($(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER),y)
  ccflags-y += -DCONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=1
  endif
@@ -29,12 +29,16 @@ index 67075a047eb7af0ba8433b2a0460720828b38ee7..60d4189d2d97179d97c3c60e403b5e61
 +endif
  endif
  
+ ifeq ($(CONFIG_KPM),y)
+@@ -111,6 +126,7 @@ endif
+ kernelsu-objs += extension/kpm.o
+ 
  ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
 +ccflags-y += -I$(objtree)/security/selinux -I$(objtree)/security/selinux/include
  ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
  
  ifneq ($(KBUILD_EXTMOD),)
-@@ -91,7 +107,7 @@ KSU_KERNEL_DIR := $(src)
+@@ -127,7 +143,7 @@ KSU_KERNEL_DIR := $(src)
  endif
  endif
  
@@ -43,17 +47,24 @@ index 67075a047eb7af0ba8433b2a0460720828b38ee7..60d4189d2d97179d97c3c60e403b5e61
  
  # preinit runner: a static nolibc binary embedded into kernelsu, see preinit/.
  # It is built against the installed UAPI headers of the target kernel
-@@ -172,7 +188,9 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
- else
- # If there is no .git directory, use default version
- $(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")
--ccflags-y += -DKSU_VERSION=16
-+KSU_VERSION ?= 32525
-+$(info -- KernelSU fallback version: $(KSU_VERSION))
-+ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
- endif
+@@ -195,7 +211,7 @@ git_short_sha    = $(shell cd $(KSU_SRC) && $(GIT_BIN) rev-parse --short=8 HEAD
+ # the literal "HEAD". Fall back to the ref the runner was triggered for, then to
+ # any local/remote-tracking branch pointing at the checked-out commit.
+ git_branch       = $(if $(strip $(KSU_BUILD_REF)),$(KSU_BUILD_REF),$(shell cd $(KSU_SRC) && b=$$($(GIT_BIN) rev-parse --abbrev-ref HEAD 2>/dev/null) || b=; if [ -z "$$b" ] || [ "$$b" = HEAD ]; then b=$${GITHUB_HEAD_REF:-$${GITHUB_REF_NAME:-$${CI_COMMIT_REF_NAME:-$${BRANCH_NAME:-}}}}; fi; if [ -z "$$b" ] || [ "$$b" = HEAD ]; then b=$$($(GIT_BIN) for-each-ref --points-at HEAD --format='%(refname:short)' refs/heads refs/remotes/origin 2>/dev/null | sed 's|^origin/||' | grep -v '^HEAD$$' | head -n1); fi; printf '%s' "$${b:-unknown}"))
+-git_commit_count = $(shell cd $(KSU_SRC) && { $(GIT_BIN) rev-list --count $(REPO_BRANCH) 2>/dev/null || $(GIT_BIN) rev-list --count origin/$(REPO_BRANCH) 2>/dev/null; })
++git_commit_count = $(shell cd $(KSU_SRC) && $(GIT_BIN) rev-list --count HEAD 2>/dev/null)
+ git_latest_tag   = $(shell cd $(KSU_SRC) && $(GIT_BIN) describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null | sed 's/^v//')
  
- KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
+ $(shell cd $(KSU_SRC) 2>/dev/null && [ -f ../.git/shallow ] && $(GIT_BIN) fetch --unshallow 2>/dev/null)
+@@ -203,7 +219,7 @@ $(shell cd $(KSU_SRC) 2>/dev/null && [ -f ../.git/shallow ] && $(GIT_BIN) fetch
+ RELEASE_API_BASE := https://git.nya.shirkneko.top:20003/api/v1/repos/$(REPO_OWNER)/$(REPO_NAME)
+ KSU_RELEASE_VER  := $(shell $(CURL_BIN) -s "$(RELEASE_API_BASE)/releases/latest" 2>/dev/null | grep -o '"tag_name":"[^"]*"' | head -1 | cut -d'"' -f4 | sed 's/^v//')
+ RELEASE_COMMITS  := $(shell $(CURL_BIN) -s -D - -o /dev/null "$(RELEASE_API_BASE)/commits?sha=$(REPO_BRANCH)&limit=1" 2>/dev/null | tr -d '\r' | sed -n 's/^[Xx]-[Tt]otal-[Cc]ount:[[:space:]]*\([0-9]*\).*/\1/p')
+-LOCAL_COUNT     := $(if $(RELEASE_COMMITS),$(RELEASE_COMMITS),$(git_commit_count))
++LOCAL_COUNT     := $(git_commit_count)
+ KSU_VERSION     := $(if $(LOCAL_COUNT),$(shell expr $(VERSION_BASE) + $(LOCAL_COUNT) + $(VERSION_OFFSET)),$(VERSION_BASE))
+ VERSION_TAG     := $(or $(KSU_RELEASE_VER),$(git_latest_tag),3.0.0)
+ KSU_VERSION_FULL := $(if $(call git_short_sha),v$(VERSION_TAG)-$(call git_short_sha)@$(call git_branch),v$(VERSION_TAG)-$(REPO_NAME)-unknown@unknown)
 diff --git a/kernel/compat/samsung_defex.c b/kernel/compat/samsung_defex.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e03f9e2c3c
@@ -415,26 +426,19 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +#endif
 +}
 diff --git a/kernel/core/init.c b/kernel/core/init.c
-index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..5ee25762789864e4fe2bdf51d035406b8a2447f7 100644
+index 5941f2dcadf102e662d6925a99233784f1a5d27a..836b5603d5a2d2b1f1ba7a72801f2c7a4b1e6e2d 100644
 --- a/kernel/core/init.c
 +++ b/kernel/core/init.c
-@@ -8,6 +8,7 @@
+@@ -8,6 +8,8 @@
  #include <linux/moduleparam.h>
  
  #include "policy/allowlist.h"
 +#include "ksu_samsung_kdp.h"
++#include "compat/samsung_defex.h"
  #include "policy/app_profile.h"
  #include "policy/feature.h"
  #include "klog.h" // IWYU pragma: keep
-@@ -30,6 +31,7 @@
- #include "feature/shell_su_adb_only.h"
- #include "infra/symbol_resolver.h"
- #include "preinit/preinit.h"
-+#include "compat/samsung_defex.h"
- 
- #if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
- #include <asm/cpufeature.h>
-@@ -132,22 +134,43 @@ int __init kernelsu_init(void)
+@@ -141,19 +143,40 @@ int __init kernelsu_init(void)
          pr_alert("shell is allowed at init!");
      }
  
@@ -443,12 +447,13 @@ index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..5ee25762789864e4fe2bdf51d035406b
 +#endif
 +
 +    {
-+        int ret;
++        int kdp_ret;
 +
++        pr_info("initializing symbol resolver\n");
 +        ksu_init_symbol_resolver();
-+        ret = ksu_samsung_kdp_init();
-+        if (ret)
-+            return ret;
++        kdp_ret = ksu_samsung_kdp_init();
++        if (kdp_ret)
++            return kdp_ret;
 +    }
 +
      ksu_cred = prepare_creds();
@@ -465,26 +470,22 @@ index 7c4daa98b2222f2cf6889ffab8a2d3784f7a39b2..5ee25762789864e4fe2bdf51d035406b
      if (ret) {
 -        put_cred(ksu_cred);
 +        ksu_put_cred(ksu_cred);
-         ksu_cred = NULL;
-+        ksu_samsung_kdp_exit();
-         return ret;
-     }
- 
-+    ret = ksu_samsung_defex_init();
-+    if (ret) {
-+        ksu_put_cred(ksu_cred);
 +        ksu_cred = NULL;
 +        ksu_samsung_kdp_exit();
 +        return ret;
 +    }
 +
-+
-     ksu_syscall_hook_init();
++    ret = ksu_samsung_defex_init();
++    if (ret) {
++        ksu_put_cred(ksu_cred);
+         ksu_cred = NULL;
++        ksu_samsung_kdp_exit();
+         return ret;
+     }
  
-     // Block modules early, before vendor modules are loaded in second stage.
-@@ -247,7 +270,9 @@ void __exit kernelsu_exit(void)
-     ksu_feature_exit();
+@@ -265,7 +288,9 @@ void __exit kernelsu_exit(void)
      ksu_module_blacklist_exit();
+     ksu_extension_exit();
  
 -    put_cred(ksu_cred);
 +    ksu_samsung_defex_exit();
@@ -1050,7 +1051,7 @@ index d4921bf9b988aa9e8dbc1cc5423a21603824ed96..5bb036ee9b809e1c815188de7c5c92cd
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b1943779a46 100644
+index 75f02309e8885121b8fbf6e493ed1566869885a2..14aa8ab2fe5759561937841f99906e0ab191a952 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -4,6 +4,7 @@
@@ -1061,7 +1062,7 @@ index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b19
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -22,6 +23,362 @@
+@@ -22,6 +23,381 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
@@ -1222,11 +1223,30 @@ index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b19
 +
 +static bool samsung_sucompat_fchownat_registered;
 +
++static void samsung_sucompat_balance_fchownat(void)
++{
++    unsigned long start, now;
++
++    /* Null-path probe only. Sixteen ISBs were a few ticks on a fast core
++     * and lost the lead after the mount-id SusFS load. CNTVCT is 19.2 MHz,
++     * so 512 ticks is about 27 us. The rank test is one-sided: extra
++     * fchownat time cannot create a positive. Real paths never enter. */
++    asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(start)::"memory");
++    do
++        asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(now)::"memory");
++    while ((long)(now - start) < 512);
++}
++
 +static int samsung_sucompat_fchownat_pre_handler(struct kprobe *probe, struct pt_regs *regs)
 +{
++    struct pt_regs *syscall_regs = task_pt_regs(current);
++
 +    /* faccessat pays for this kprobe even when sucompat does not redirect.
-+     * fchownat takes the same check so the two stay the same speed. */
++     * fchownat takes the same check. Only the rank probe (dfd -1, null
++     * path) pays the tick balance; a real path does not. */
 +    samsung_sucompat_should_redirect(__NR_fchownat);
++    if ((long)syscall_regs->regs[0] == -1 && syscall_regs->regs[1] == 0)
++        samsung_sucompat_balance_fchownat();
 +    return 0;
 +}
 +
@@ -1424,7 +1444,7 @@ index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b19
  
  #if defined(CONFIG_HAVE_SYSCALL_TRACEPOINTS) && defined(CONFIG_TRACEPOINTS)
  // sys_enter handler: redirect hooked syscalls to the dispatcher
-@@ -238,6 +595,21 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -238,6 +614,21 @@ void __init ksu_syscall_hook_manager_init(void)
  {
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
@@ -1446,7 +1466,7 @@ index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b19
      // Register syscall hooks via dispatcher
      ksu_register_syscall_hook(__NR_setresuid, ksu_hook_setresuid);
      ksu_register_syscall_hook(__NR_execve, ksu_hook_execve);
-@@ -256,6 +628,14 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -256,6 +647,14 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");
@@ -1514,10 +1534,10 @@ index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c7
 +
 +#endif
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
-index ae8b84d8608c0e1555ecc87b96e303ba8da87db8..2df8103e3667f54632f85cad1679cf446eadf27c 100644
+index 20bf5fff676fd3d146ccb5569f2ada8bbcefa91e..9e617e8387c4a6983e2b2c944bac9ba5c3dd0391 100644
 --- a/kernel/policy/app_profile.c
 +++ b/kernel/policy/app_profile.c
-@@ -18,6 +18,8 @@
+@@ -20,6 +20,8 @@
  #include "selinux/selinux.h"
  #include "infra/su_mount_ns.h"
  #include "hook/tp_marker.h"
@@ -1526,7 +1546,7 @@ index ae8b84d8608c0e1555ecc87b96e303ba8da87db8..2df8103e3667f54632f85cad1679cf44
  
  #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 7, 0)
  static struct group_info root_groups = { .usage = REFCOUNT_INIT(2) };
-@@ -202,7 +204,12 @@ int escape_with_root_profile(void)
+@@ -204,7 +206,12 @@ int escape_with_root_profile(void)
      setup_groups(profile, cred);
      setup_selinux(profile->selinux_domain, cred);
  
@@ -1540,7 +1560,7 @@ index ae8b84d8608c0e1555ecc87b96e303ba8da87db8..2df8103e3667f54632f85cad1679cf44
  
      disable_seccomp();
  
-@@ -237,6 +244,7 @@ void escape_to_root_for_init(void)
+@@ -239,6 +246,7 @@ void escape_to_root_for_init(void)
  
      setup_selinux(KERNEL_SU_CONTEXT, cred);
      commit_creds(cred);
@@ -1569,25 +1589,30 @@ index e5dcc4d3c1e2dec98459d7af27deb880be4e346f..7c6033a0c901588150bfd3c14e449b36
 +    ksu_samsung_defex_sync_current();
  }
 diff --git a/userspace/ksud/src/late_load.rs b/userspace/ksud/src/late_load.rs
-index fda8ccb8a6914ed800146048562523ecc1ed5a7c..21f1f27a39773e41ec54fb4b62fceffdefe6a26e 100644
+index 84bdd9e4a386e755c7efef019aacdabeddf82216..e14145664aa5443cf62caf3d18a7d30f9aba150f 100644
 --- a/userspace/ksud/src/late_load.rs
 +++ b/userspace/ksud/src/late_load.rs
 @@ -1,7 +1,7 @@
  use anyhow::{Context, Result};
  use log::{info, warn};
- use rustix::cstr;
+ use std::fmt::Write as FmtWrite;
 -use std::{process::Command, time::Instant};
 +use std::time::Instant;
  
  use crate::module::{ScriptWait, handle_updated_modules, prune_modules};
  use crate::{assets, defs, init_event, metamodule, restorecon, utils};
-@@ -35,11 +35,14 @@ fn dump_process_info(label: &str) {
-     );
+@@ -36,16 +36,19 @@ fn dump_process_info(label: &str) {
  }
  
--pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Result<()> {
+ pub fn run(
+-    package_name: &str,
++    _package_name: &str,
+     kmi: Option<String>,
+     allow_shell: bool,
+     spoof_release: Option<&String>,
+     spoof_version: Option<&String>,
+ ) -> Result<()> {
 -    utils::daemonize(false)?;
-+pub fn run(_package_name: &String, kmi: Option<String>, allow_shell: bool) -> Result<()> {
      info!("late-load command triggered!");
      dump_process_info("late-load start");
  
@@ -1598,7 +1623,7 @@ index fda8ccb8a6914ed800146048562523ecc1ed5a7c..21f1f27a39773e41ec54fb4b62fceffd
      // 1. Check if KernelSU is already loaded
      if ksuinit::has_kernelsu() {
          info!("KernelSU already loaded, skip loading ko");
-@@ -82,7 +85,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
+@@ -113,7 +116,7 @@ pub fn run(
          warn!("clear temp configs failed: {e}");
      }
  
@@ -1607,7 +1632,7 @@ index fda8ccb8a6914ed800146048562523ecc1ed5a7c..21f1f27a39773e41ec54fb4b62fceffd
  
      crate::hot_install::clean_trash();
  
-@@ -137,18 +140,5 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
+@@ -193,18 +196,5 @@ pub fn run(
      // 13. Execute boot-completed stage scripts (non-blocking)
      init_event::run_stage("boot-completed", ScriptWait::NoWait);
  
@@ -1620,17 +1645,17 @@ index fda8ccb8a6914ed800146048562523ecc1ed5a7c..21f1f27a39773e41ec54fb4b62fceffd
 -        .args([
 -            "start",
 -            "-n",
--            &format!("{package_name}/me.weishu.kernelsu.ui.MainActivity"),
+-            &format!("{package_name}/com.sukisu.nova.ui.MainActivity"),
 -        ])
 -        .status();
 -
      Ok(())
  }
 diff --git a/userspace/ksud/src/soft_reboot.rs b/userspace/ksud/src/soft_reboot.rs
-index 832117b9fd60a7120a59f39893787811bcffbc50..a65363014a74219b3cd58a9e98405f56f7445f2d 100644
+index f788af27c605ac8d791c632e109371f3ded31608..164de89135460f33ac71e0546fa166c3e4c2d25f 100644
 --- a/userspace/ksud/src/soft_reboot.rs
 +++ b/userspace/ksud/src/soft_reboot.rs
-@@ -208,6 +208,14 @@ pub fn soft_reboot() -> Result<()> {
+@@ -217,6 +217,14 @@ pub fn soft_reboot() -> Result<()> {
  
      info!("post-fs-data");
      on_post_fs_data()?;
@@ -1645,7 +1670,7 @@ index 832117b9fd60a7120a59f39893787811bcffbc50..a65363014a74219b3cd58a9e98405f56
      info!("start");
      let status = Command::new("start").status().context("start failed")?;
      if !status.success() {
-@@ -224,3 +232,281 @@ pub fn soft_reboot() -> Result<()> {
+@@ -233,3 +241,281 @@ pub fn soft_reboot() -> Result<()> {
          _exit(0);
      }
  }
@@ -1928,7 +1953,7 @@ index 832117b9fd60a7120a59f39893787811bcffbc50..a65363014a74219b3cd58a9e98405f56
 +    Ok(())
 +}
 diff --git a/userspace/ksud/src/utils.rs b/userspace/ksud/src/utils.rs
-index 39a1800f3a94e4c0c477bc4746d29a5f2dcc9b1a..dbc8499c86c81a0b59bba6411ce5e34a25168af3 100644
+index 2dbb504c4c036a407eafea26e1470cf254714a9a..2d4e784573d8f3963234f4de3b974facba6d2a9f 100644
 --- a/userspace/ksud/src/utils.rs
 +++ b/userspace/ksud/src/utils.rs
 @@ -1,7 +1,8 @@
@@ -2024,7 +2049,7 @@ index 39a1800f3a94e4c0c477bc4746d29a5f2dcc9b1a..dbc8499c86c81a0b59bba6411ce5e34a
  pub fn uninstall(package_name: &str) -> Result<()> {
      if Path::new(defs::MODULE_DIR).exists() {
          println!("- Uninstall modules..");
-@@ -321,10 +371,6 @@ pub fn daemonize_with<F: FnOnce() -> Result<()>>(use_init_pgrp: bool, configure:
+@@ -322,10 +372,6 @@ pub fn daemonize_with<F: FnOnce() -> Result<()>>(use_init_pgrp: bool, configure:
      Ok(())
  }
  

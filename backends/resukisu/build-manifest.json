@@ -23,8 +23,8 @@
     "path": "kernelsu/patches/ReSukiSU-v4.2.0-rc3-samsung-kdp-rkp-defex.patch",
     "sha256": "6f4be33d5f558865f02e6d0010f40320f540c78f80c999ad6bf0b8f22275b4f4"
   },
-  "created_utc": "2026-12-17",
-  "app_base_commit": "798aab774c845a24163d1c388e77fb6fe1d7be20",
+  "created_utc": "2026-12-18",
+  "app_base_commit": "24312e262bd9dab1184ac14c28c802aa78ddad80",
   "upstream_repository": "https://github.com/Baka-SU/BakaSU",
   "upstream_commit": "963810b7a14406599ced98b8d64107921b01a951",
   "upstream_commit_count": 4609,
@@ -44,11 +44,11 @@
   "outputs": {
     "ksud": {
       "size": 4519280,
-      "sha256": "b143fdfcfcc41084df11aea2736223b7975b76bbd5927c84244599bb4724694f"
+      "sha256": "b8e8c3e57fc02a1419c59c8c0b8f862f36c2f5e1de08623b3872f17b28f67b76"
     },
     "kernelsu.ko": {
       "size": 525120,
-      "sha256": "da44d4018b64bafee00bc1239708d8133555555da907712de0b758d41e384313"
+      "sha256": "7c14a2e709c7b4f9421519c6aa7924a7ebfdffb01d96dfb89fb2dc572cb19cbb"
     },
     "helper": {
       "size": 24232,
@@ -57,8 +57,8 @@
   },
   "rebased_patch": {
     "path": "samsung-compat-35309.patch",
-    "size": 82346,
-    "sha256": "55e58d2e458fbfced7754ae9c45c1b15b3ae0261bf35ea35b83db7cbcfa17678"
+    "size": 83175,
+    "sha256": "cc7885e4846a1064ae6c0466409390194ec634becdf8a15fd6208f5be4af8330"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "fb281f9fe8feacbe7aa03fde0d5b443fbc57332db34dffb8d9de7a22c92b6d5f",
@@ -72,7 +72,7 @@
     "kernel/hook/arm64/patch_memory.c": "4a5c8ad8b5f294ca902267dd9e5a0594eb8e1736c990b3699c09cdec058bfdb6",
     "kernel/hook/arm64/syscall_hook.c": "ddfa64dc1432d0cdd1e683b4e60aaab86cc3b7812f2bd3d4fca7dd580175a1e4",
     "kernel/hook/syscall_hook.h": "584cbc7e307c85b79353fa075cf819466e1c19701b90cb6726d688797c99d5c0",
-    "kernel/hook/syscall_hook_manager.c": "b1b8e4f7fe8061631219bdedba4f6200680f636d972aa9183cb2c87c1cc944d9",
+    "kernel/hook/syscall_hook_manager.c": "9c3ca4855a7be3f92196663bb29507dcd10605ddbcd13b83d9fcc2e2795b6dba",
     "kernel/hook/tp_marker.c": "a197f529ec4af257166a33624b4c4976886b395cdd525706330d670f45dab3e0",
     "kernel/include/ksu_samsung_kdp.h": "cbf754febc1afc5ba794f8d00ba9106bd6f292bee829e85ee058967a6a09177e",
     "kernel/policy/app_profile.c": "7a0ef1a6dcbe11825c296d80c6ee6e4c830a0d6a7d4cbd088881a6be74c93026",
@@ -84,7 +84,7 @@
     "userspace/ksud/src/android/utils.rs": "0199b78828aaf9fab2474c60d07b8c273b093e6911b7b1875c5078a3ba605e8a",
     "userspace/ksuinit/src/lib.rs": "44d21ff0c74a7fca0b043c3a1780a853d8c942a9eb2139ec59436b8aba9cdf5f"
   },
-  "app_version": "1.5.1",
-  "previous_upstream_commit": "ee6f4c6d95aceb355856382e933b796e32df47d1",
+  "app_version": "1.5.2",
+  "previous_upstream_commit": "963810b7a14406599ced98b8d64107921b01a951",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

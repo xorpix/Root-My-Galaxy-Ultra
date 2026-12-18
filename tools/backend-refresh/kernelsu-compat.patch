@@ -1050,7 +1050,7 @@ index d4921bf9b988aa9e8dbc1cc5423a21603824ed96..5bb036ee9b809e1c815188de7c5c92cd
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b1943779a46 100644
+index 75f02309e8885121b8fbf6e493ed1566869885a2..14aa8ab2fe5759561937841f99906e0ab191a952 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -4,6 +4,7 @@
@@ -1443,7 +1443,7 @@ index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b19
  
  #if defined(CONFIG_HAVE_SYSCALL_TRACEPOINTS) && defined(CONFIG_TRACEPOINTS)
  // sys_enter handler: redirect hooked syscalls to the dispatcher
-@@ -238,6 +595,21 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -238,6 +614,21 @@ void __init ksu_syscall_hook_manager_init(void)
  {
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
@@ -1465,7 +1465,7 @@ index 75f02309e8885121b8fbf6e493ed1566869885a2..1a7e6691c25e34741c165b8929ce4b19
      // Register syscall hooks via dispatcher
      ksu_register_syscall_hook(__NR_setresuid, ksu_hook_setresuid);
      ksu_register_syscall_hook(__NR_execve, ksu_hook_execve);
-@@ -256,6 +628,14 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -256,6 +647,14 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");

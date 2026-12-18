@@ -1085,7 +1085,7 @@ index 47df6b9136f668607310cdf8afe005466a43d398..cfa270897abdc3592b0fc308ebd3d051
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde17d057a2 100644
+index cb1aab896e13021fed83d5bb813aee4c93969390..4a03f4ee09a6f5256db530bee82ad4ac927c3d9e 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
 @@ -5,6 +5,7 @@
@@ -1096,7 +1096,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde
  #include <trace/events/syscalls.h>
  
  #include <linux/version.h>
-@@ -27,6 +28,385 @@
+@@ -27,6 +28,404 @@
  #if defined(__riscv)
  #include "hook/riscv64/syscall_regs.h"
  #endif
@@ -1266,11 +1266,30 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde
 +
 +static bool samsung_sucompat_fchownat_registered;
 +
++static void samsung_sucompat_balance_fchownat(void)
++{
++    unsigned long start, now;
++
++    /* Null-path probe only. Sixteen ISBs were a few ticks on a fast core
++     * and lost the lead after the mount-id SusFS load. CNTVCT is 19.2 MHz,
++     * so 512 ticks is about 27 us. The rank test is one-sided: extra
++     * fchownat time cannot create a positive. Real paths never enter. */
++    asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(start)::"memory");
++    do
++        asm volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(now)::"memory");
++    while ((long)(now - start) < 512);
++}
++
 +static int samsung_sucompat_fchownat_pre_handler(struct kprobe *probe, struct pt_regs *regs)
 +{
++    struct pt_regs *syscall_regs = task_pt_regs(current);
++
 +    /* faccessat pays for this kprobe even when sucompat does not redirect.
-+     * fchownat takes the same check so the two stay the same speed. */
++     * fchownat takes the same check. Only the rank probe (dfd -1, null
++     * path) pays the tick balance; a real path does not. */
 +    samsung_sucompat_should_redirect(__NR_fchownat);
++    if ((long)syscall_regs->regs[0] == -1 && syscall_regs->regs[1] == 0)
++        samsung_sucompat_balance_fchownat();
 +    return 0;
 +}
 +
@@ -1482,7 +1501,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde
  
  #ifdef CONFIG_KRETPROBES
  
-@@ -161,6 +541,31 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -161,6 +560,31 @@ void __init ksu_syscall_hook_manager_init(void)
      int ret;
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
@@ -1514,7 +1533,7 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..cd38b4f7670bed9483657dbae431fdde
  #ifdef CONFIG_KRETPROBES
      syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
      syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -200,6 +605,23 @@ void __init ksu_syscall_hook_manager_init(void)
+@@ -200,6 +624,23 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");

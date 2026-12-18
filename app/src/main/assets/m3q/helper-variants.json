@@ -3,22 +3,22 @@
   "variants": {
     "kernelsu": {
       "library": "libm3qroot_kernelsu.so",
-      "driverVersion": 32774,
+      "driverVersion": 32775,
       "uapiVersion": 7,
       "size": 24232,
-      "sha256": "294d4a3f377077740655c635114c8f3184764f2cdbe5dd391a47427c19adbacf",
+      "sha256": "42d1dfc4a62558c9721892202f7ba69bc26e81290269391e981bc80b1f9896a2",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "529000c9"
+          "after": "529000e9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "529000c2"
+          "after": "529000e2"
         },
         {
           "virtual_address": "0x6ca0",
@@ -36,22 +36,22 @@
     },
     "kernelsu-next": {
       "library": "libm3qroot_kernelsu_next.so",
-      "driverVersion": 33766,
+      "driverVersion": 33767,
       "uapiVersion": 7,
       "size": 24232,
-      "sha256": "04ecb5fb77f34f5da2be870eb86580ffe42287fc721352cd94804678a51b2dc5",
+      "sha256": "71bef1adfb525d9f40d4f7e4eb9a28e6caa1bf37aced2b0107984ee7393486c1",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52907cc9"
+          "after": "52907ce9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52907cc2"
+          "after": "52907ce2"
         },
         {
           "virtual_address": "0x6ca0",
@@ -153,22 +153,22 @@
     },
     "sukisu": {
       "library": "libm3qroot_sukisu.so",
-      "driverVersion": 35192,
+      "driverVersion": 35196,
       "uapiVersion": 7,
       "size": 24232,
-      "sha256": "3dcd1203ff5623b43328e0c6e6ea20f70568a62e3527e0058f1658107c36e861",
+      "sha256": "79b5a2d479c8b6d7ca9cf1ccb9d7a8f6ca6d6dd823dbfae0640708efa2adac80",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52912f09"
+          "after": "52912f89"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52912f02"
+          "after": "52912f82"
         },
         {
           "virtual_address": "0x6ca0",
