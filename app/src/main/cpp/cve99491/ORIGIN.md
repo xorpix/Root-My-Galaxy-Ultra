@@ -33,10 +33,11 @@ kernel version.
   prevents a missing profile, wrong kernel, unknown backend or previous DFRoot
   marker from reaching any exploit action. The default `ROOTW` branch also
   rejects a zero or noncanonical credential pointer before any Defex or
-  credential write; upstream's later `!cred` guard was unreachable on that
-  branch. The cred-debug `puts` is grouped with its intended `if`, and three
-  unused locals are removed; these warning fixes do not change the exploit
-  operations.
+  credential write, and a rejected pointer takes another window inside the
+  same twelve tries instead of ending the boot. Upstream's later `!cred`
+  guard was unreachable on that branch. The cred-debug `puts` is grouped
+  with its intended `if`, and three unused locals are removed; these
+  warning fixes do not change the exploit operations.
 - `hold.c`: one unused local is removed, and the optional diagnostic marker is
   namespaced as `rmgnext-cve99491-hold.marks` and registered with RMGU cleanup.
   No hold/race operation is changed.

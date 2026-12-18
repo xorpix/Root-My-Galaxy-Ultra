@@ -180,6 +180,12 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertLess(condition, guard)
         self.assertLess(guard, defex)
         self.assertIn("(cred >> 48) != 0xffffULL", self.exp[condition:defex])
+        refused = self.exp[guard:defex]
+        self.assertIn("continue;", refused)
+        self.assertNotIn("return ", refused)
+        self.assertIn("slide leak retry", self.exp)
+        self.assertIn("learn retry", self.exp)
+        self.assertNotIn("usleep(180000)", self.exp)
 
     def test_loaded_profile_is_visible_to_the_endgame_unit(self):
         import os
