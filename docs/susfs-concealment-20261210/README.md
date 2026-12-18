@@ -12,6 +12,11 @@ workflow rebuilds `susfs_guard_lkm.ko` with the pinned Android 16 / 6.12 DDK.
 - The mountinfo row after `/data_mirror/ref_profiles` is shown one id lower when
   it would skip exactly one id. Parent fields, statx and fdinfo use that displayed
   id. The ART row is not moved, and the su domain still sees real ids.
+- While priority filtering is enabled, an umounted caller gets ESRCH from
+  getpriority, setpriority, ioprio_get and ioprio_set for every other ordinary
+  app UID. The saved package list is not that hide set. Root, system, shell,
+  the manager, a profile with umount off, and the caller's own app id still
+  see the real result.
 
 The shipped module is the Android 16 DDK rebuild of this source. No phone or
 long-uptime validation is claimed.

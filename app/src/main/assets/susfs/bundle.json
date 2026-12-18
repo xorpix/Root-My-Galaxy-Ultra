@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "sourceCommit": "854004d00cfc053668569444eff4832622c2d1e6",
+  "sourceCommit": "80e76a413d9189feb2724cb2f443b659a8128e3b",
   "module": {
     "file": "susfs_guard_lkm.ko",
-    "sha256": "2c49707c98ca975d872b0aeaae7483444cfdc0a802bd04291fa33c6a86965ccc",
-    "bytes": 629936
+    "sha256": "49c3fd55071c8f6ff5309166f63f2d28b783bf4c06fa3431a7ad93ca44769040",
+    "bytes": 629768
   },
   "loader": {
     "file": "librmgususfs_loader.so",

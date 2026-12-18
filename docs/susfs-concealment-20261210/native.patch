@@ -525,10 +525,21 @@ index 4712a95..166e239 100644
 -MODULE_DESCRIPTION("SUSFS guard LKM (susfs_guard_lkm) v2.3.0-gki");
 +MODULE_DESCRIPTION("SUSFS guard LKM (susfs_guard_lkm) v2.4.0-gki");
 diff --git a/kernel/susfs_priority_filter.c b/kernel/susfs_priority_filter.c
-index 9d07f46..dd20123 100644
+index 9d07f46..b9bc416 100644
 --- a/kernel/susfs_priority_filter.c
 +++ b/kernel/susfs_priority_filter.c
-@@ -27,6 +27,7 @@
+@@ -1,7 +1,9 @@
+ // SPDX-License-Identifier: GPL-2.0
+ /*
+  * Samsung adaptation of inforcqb/susfs4ksu-for-lkm PR #158, d55749105bea.
+- * Hide configured app IDs from the four priority-by-UID queries/updates.
++ * Hide every other ordinary app UID from the four priority-by-UID
++ * queries/updates while this feature is enabled. A saved package list is
++ * not the hide set: it cannot track package visibility.
+  *
+  * Configuration is transactional and uses the root caller's existing credentials.
+  * No credential/security blob is edited, and no path, mount or cred is retained.
+@@ -27,6 +29,7 @@
  #include <linux/resource.h>
  #include <linux/ioprio.h>
  #include <linux/kprobes.h>
@@ -536,7 +547,7 @@ index 9d07f46..dd20123 100644
  #include <asm/unistd.h>
  #include <asm/ptrace.h>
  
-@@ -65,6 +66,8 @@ module_param_named(priority_appid, prio_boot_appid, int, 0400);
+@@ -65,6 +68,8 @@ module_param_named(priority_appid, prio_boot_appid, int, 0400);
  
  static unsigned int prio_count;
  static unsigned long prio_generation;
@@ -545,7 +556,46 @@ index 9d07f46..dd20123 100644
  static int (*prio_check_cap_fn)(int ioprio);
  static_assert(__same_type(typeof(prio_check_cap_fn), typeof(&ioprio_check_cap)));
  static struct susfs_fp_hook prio_hooks[PRIO_OP_COUNT];
-@@ -396,9 +399,68 @@ static void prio_commit_locked(struct prio_uid_rules *next, struct prio_uid_rule
+@@ -73,9 +78,7 @@ static unsigned int prio_probe_mask;
+ 
+ static bool prio_should_hide_user(int which, int who, int user_class)
+ {
+-    struct prio_uid_rules *rules;
+-    uid_t caller = current_uid().val, target, appid, caller_appid;
+-    bool hidden = false;
++    uid_t caller = current_uid().val, appid, caller_appid;
+ 
+     if (!READ_ONCE(prio_ready) || !READ_ONCE(prio_enabled) ||
+         which != user_class || who <= 0 ||
+@@ -88,20 +91,16 @@ static bool prio_should_hide_user(int which, int who, int user_class)
+      * (90000+) must not bypass filtering through a narrower caller range. */
+     if (caller_appid < PRIO_FIRST_APP)
+         return false;
+-    target = (uid_t)who;
+-    appid = target % SUSFS_PER_USER_RANGE;
++    appid = ((uid_t)who) % SUSFS_PER_USER_RANGE;
+     if (appid < PRIO_FIRST_APP || appid > PRIO_LAST_APP || appid == caller_appid ||
+         !susfs_is_current_proc_umounted_app())
+         return false;
+-    rcu_read_lock();
+-    rules = rcu_dereference(prio_rules);
+-    if (rules) {
+-        hidden = test_bit(appid - PRIO_FIRST_APP, rules->bits);
+-        if (!hidden && rules->automatic)
+-            hidden = appid == rules->own_appid || susfs_ksu_uid_granted_root(target);
+-    }
+-    rcu_read_unlock();
+-    return hidden;
++    /* A package-name list cannot stay aligned with HMA, OEM policy or a
++     * renamed manager. Those leave a live task whose package association is
++     * empty. While filtering is enabled, hide every other ordinary app UID.
++     * Root, system, shell, the manager and a non-umount profile returned
++     * above. The caller's own app id stays visible. */
++    return true; /* all other app uids */
+ }
+ 
+ static __nocfi noinline bool prio_filter_result(const struct pt_regs *regs,
+@@ -396,9 +395,68 @@ static void prio_commit_locked(struct prio_uid_rules *next, struct prio_uid_rule
      kfree(next);
  }
  
@@ -614,7 +664,7 @@ index 9d07f46..dd20123 100644
      int rc;
  
      if (!uid_eq(current_euid(), GLOBAL_ROOT_UID) || current_user_ns() != &init_user_ns)
-@@ -409,6 +471,11 @@ static int prio_replace_rules(char *packages)
+@@ -409,6 +467,11 @@ static int prio_replace_rules(char *packages)
      rc = prio_build_rules(packages, next);
      if (rc)
          goto out;
@@ -626,7 +676,7 @@ index 9d07f46..dd20123 100644
      mutex_lock(&prio_config_lock);
      if (!prio_ready) {
          rc = -ENODEV;
-@@ -420,9 +487,14 @@ static int prio_replace_rules(char *packages)
+@@ -420,9 +483,14 @@ static int prio_replace_rules(char *packages)
          next->automatic = previous->automatic;
          next->own_appid = previous->own_appid;
      }
@@ -641,7 +691,7 @@ index 9d07f46..dd20123 100644
      kfree(next);
      return rc;
  }
-@@ -531,6 +603,9 @@ void susfs_priority_filter_exit(void)
+@@ -531,6 +599,9 @@ void susfs_priority_filter_exit(void)
      WRITE_ONCE(prio_count, 0);
      WRITE_ONCE(prio_enabled, false);
      mutex_unlock(&prio_config_lock);
@@ -651,7 +701,7 @@ index 9d07f46..dd20123 100644
      prio_remove_probes();
      for (i = PRIO_OP_COUNT - 1; i >= 0; i--)
          susfs_fp_remove(&prio_hooks[i]);
-@@ -542,6 +617,7 @@ void susfs_priority_filter_exit(void)
+@@ -542,6 +613,7 @@ void susfs_priority_filter_exit(void)
  int susfs_priority_filter_init(void)
  {
      int i, rc;
@@ -1042,8 +1092,27 @@ index 1831a09..cf6ffd7 100644
      fragment += declaration('kretprobe', name) + 'static bool ' + name + '_ok;\n'
  start = source.index('#define SUS_MOUNT_FDINFO_MAX')
  end = source.index('/* ---- statx(2)', start)
+diff --git a/tests/priority_filter/README.md b/tests/priority_filter/README.md
+index a772499..653747f 100644
+--- a/tests/priority_filter/README.md
++++ b/tests/priority_filter/README.md
+@@ -4,9 +4,11 @@ The runner compiles the entire production priority layer with modeled allocation
+ VFS ownership, credentials, native/compat original handlers, callback counts and
+ RCU reader grace periods. Both compat-enabled and native-only configurations run.
+ Cases cover transactional replacement/clear, shared UID deduplication, invalid
+-names and owners, lookup/allocator/copy faults, unterminated payloads, exact UID
+-and namespace gates, preserved arguments and return values, I/O validation error
+-ordering, partial installation rollback, sleeping teardown and concurrent writers.
++names and owners, lookup/allocator/copy faults, unterminated payloads, the
++umount and self-app gates, preserved arguments and return values, I/O validation
++error ordering, partial installation rollback, sleeping teardown and concurrent
++writers. An enabled filter hides every other ordinary app UID from an umounted
++caller, including UIDs that are not on the saved package list.
+ Caller cases also cover SDK sandbox and app-zygote UID boundaries in multiple
+ Android users, across all eight syscall entries, with trusted-profile passthrough.
+ 
 diff --git a/tests/priority_filter/priority_test.c b/tests/priority_filter/priority_test.c
-index 918a065..b548395 100644
+index 918a065..917eece 100644
 --- a/tests/priority_filter/priority_test.c
 +++ b/tests/priority_filter/priority_test.c
 @@ -103,6 +103,17 @@ static void *kzalloc(size_t n,int flags) {
@@ -1077,6 +1146,15 @@ index 918a065..b548395 100644
  #include PRODUCTION
  
  static void as_root(void) {caller_uid=effective_uid=0;root_namespace=ksu_umount=true;}
+@@ -251,7 +268,7 @@ static void test_queries(void) {
+     for(unsigned int op=0;op<PRIO_OP_COUNT;op++)for(int compat=0;compat<2;compat++) {
+         int cls=op<PRIO_IOGET?PRIO_USER:IOPRIO_WHO_USER;
+         validation_error=0;assert(call(op,compat,cls,10001,0)==-ESRCH);
+-        assert(call(op,compat,cls,10003,0)==(compat?211:110));
++        assert(call(op,compat,cls,10003,0)==-ESRCH); /* not on the name list; still hidden */
+         assert(call(op,compat,cls,10002,0)==(compat?211:110));
+         assert(call(op,compat,cls,0,0)==(compat?211:110));
+         assert(call(op,compat,cls,-10001,0)==(compat?211:110));
 @@ -272,7 +289,7 @@ static void test_queries(void) {
              assert(call(op,compat,op<PRIO_IOGET?PRIO_USER:IOPRIO_WHO_USER,10001,0)==-ESRCH);
      }
@@ -1086,6 +1164,57 @@ index 918a065..b548395 100644
      as_app(1010001);assert(call(PRIO_GET,false,PRIO_USER,10001,0)==110); /* same app across users */
      as_app(99001);ksu_umount=false;assert(call(PRIO_GET,false,PRIO_USER,10001,0)==-ESRCH); /* isolated */
      as_app(10002);ksu_umount=false;susfs_ksu_umount_gate_off=true;
+@@ -291,16 +308,16 @@ static void test_automatic(void) {
+     as_app(10002);
+     for(unsigned int op=0;op<PRIO_OP_COUNT;op++)for(int compat=0;compat<2;compat++) {
+         int cls=op<PRIO_IOGET?PRIO_USER:IOPRIO_WHO_USER;
+-        for(int uid=10003;uid<=10006;uid++)assert(call(op,compat,cls,uid,0)==(uid==10005?(compat?211:110):-ESRCH));
+-        assert(call(op,compat,cls,10001,0)==(compat?211:110));
++        for(int uid=10003;uid<=10006;uid++)assert(call(op,compat,cls,uid,0)==-ESRCH);
++        assert(call(op,compat,cls,10001,0)==-ESRCH);
+     }
+     atomic_store(&granted_uid,10007);
+-    assert(call(PRIO_GET,false,PRIO_USER,10003,0)==110);
++    assert(call(PRIO_GET,false,PRIO_USER,10003,0)==-ESRCH);
+     assert(call(PRIO_GET,false,PRIO_USER,10007,0)==-ESRCH);
+     atomic_store(&manager_uid,10008);
+-    assert(call(PRIO_GET,false,PRIO_USER,10004,0)==110);
++    assert(call(PRIO_GET,false,PRIO_USER,10004,0)==-ESRCH);
+     assert(call(PRIO_GET,false,PRIO_USER,110008,0)==-ESRCH);
+-    assert(call(PRIO_GET,false,PRIO_USER,110007,0)==110); /* per-user root grant */
++    assert(call(PRIO_GET,false,PRIO_USER,110007,0)==-ESRCH); /* other users too */
+     ksu_umount=false;assert(call(PRIO_GET,false,PRIO_USER,10007,0)==110);ksu_umount=true;
+     as_app(10007);assert(call(PRIO_GET,false,PRIO_USER,10007,0)==110);
+     assert(automatic(0,0)==-EPERM);as_root();root_namespace=false;assert(automatic(1,10006)==-EPERM);root_namespace=true;
+@@ -308,10 +325,12 @@ static void test_automatic(void) {
+     allocation_fail=0;assert(automatic(1,10009)==-ENOMEM);allocation_fail=-1;
+     copy_from_fail=1;assert(automatic(0,0)==-EFAULT);copy_from_fail=0;
+     assert(!apply("com.hidden"));as_app(10002);assert(call(PRIO_GET,false,PRIO_USER,10001,0)==-ESRCH);
+-    as_root();assert(!apply(""));as_app(10002);assert(call(PRIO_GET,false,PRIO_USER,10001,0)==110);
++    as_root();assert(!apply(""));as_app(10002);assert(call(PRIO_GET,false,PRIO_USER,10001,0)==-ESRCH);
+     assert(call(PRIO_GET,false,PRIO_USER,10007,0)==-ESRCH);
+     as_root();root_policy_available=false;assert(automatic(1,10009)==-EOPNOTSUPP);root_policy_available=true;
+-    assert(!automatic(0,0));assert(!prio_enabled);as_app(10002);assert(call(PRIO_GET,false,PRIO_USER,10007,0)==110);
++    assert(!automatic(0,0));assert(!prio_enabled);as_app(10002);
++    assert(call(PRIO_GET,false,PRIO_USER,10007,0)==110);
++    assert(call(PRIO_GET,false,PRIO_USER,10001,0)==110);
+     finish();as_root();assert(automatic(1,10006)==-ENODEV);assert(!atomic_load(&allocations));
+ }
+ 
+diff --git a/tests/priority_filter/run.py b/tests/priority_filter/run.py
+index e36ec84..eb2ffbf 100644
+--- a/tests/priority_filter/run.py
++++ b/tests/priority_filter/run.py
+@@ -40,8 +40,7 @@ with tempfile.TemporaryDirectory(prefix='susfs-priority-') as d:
+   ('omit-callback-entry','susfs_fp_callback_enter(&prio_hooks[operation]);','/* omitted */','queries'),
+   ('partial-compat-coverage','IS_ENABLED(CONFIG_COMPAT) && !prio_hooks[i].compat_installed','false','initialization'),
+   ('narrow-app-caller-range','if (caller_appid < PRIO_FIRST_APP)','if (!((caller_appid >= PRIO_FIRST_APP && caller_appid <= PRIO_LAST_APP) || susfs_uid_is_isolated(caller)))','queries'),
+-  ('omit-live-grants','susfs_ksu_uid_granted_root(target)','false','automatic'),
+-  ('omit-own-app','appid == rules->own_appid','false','automatic'),
++  ('omit-blanket-hide','return true; /* all other app uids */','return appid == 10001;','queries'),
+   ('probe-compat-proof','if (compat_entry != entry)','if (false)','probe-admission'),
+   ('probe-no-post-handler','.post_handler = prio_probe_post','.post_handler = NULL','probe-admission'),
+   ('probe-no-tail-drain','susfs_fp_drain(&prio_hooks[i]);','(void)0;','probe-teardown'),
 diff --git a/tests/userspace/status_test.c b/tests/userspace/status_test.c
 index b8d01e4..c92d42d 100644
 --- a/tests/userspace/status_test.c

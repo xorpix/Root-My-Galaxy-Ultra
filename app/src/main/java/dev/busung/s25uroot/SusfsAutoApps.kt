@@ -27,6 +27,9 @@ internal data class SusfsAutomaticStatus(
     fun protects(appId: Int) = ready && automatic && rootLookup && ownAppId == appId
 }
 
+/** Installed companions whose app ids are refreshed for the kernel. The
+ * getpriority hide set is not this list: an enabled filter hides every other
+ * ordinary app UID from an umounted caller. */
 private val rootRelatedPackages = setOf(
     "me.weishu.kernelsu", "com.rifsxd.ksunext", "org.bakasu.bakasu",
     "com.resukisu.resukisu", "com.kowx712.supermanager", "com.sukisu.ultra",
