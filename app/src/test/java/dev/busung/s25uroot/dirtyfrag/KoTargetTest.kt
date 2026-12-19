@@ -5,10 +5,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class KoTargetTest {
-    private val candidates = DfExploitRunner.KO_TARGET_CANDIDATES
+    private val candidates = KoTarget.CANDIDATES
 
     @Test fun picksTheLargestLibraryRatherThanTheFirstThatExists() {
-        val chosen = DfExploitRunner.chooseLargestKoTarget(
+        val chosen = KoTarget.chooseLargest(
             candidates,
             longArrayOf(102_864L, 51_632L, 237_560L),
         )
@@ -16,7 +16,7 @@ class KoTargetTest {
     }
 
     @Test fun aMissingCandidateDoesNotBeatASmallerRealLibrary() {
-        val chosen = DfExploitRunner.chooseLargestKoTarget(
+        val chosen = KoTarget.chooseLargest(
             candidates,
             longArrayOf(102_864L, -1L, -1L),
         )
@@ -24,11 +24,11 @@ class KoTargetTest {
     }
 
     @Test fun anEmptyFileIsNotATarget() {
-        assertNull(DfExploitRunner.chooseLargestKoTarget(candidates, longArrayOf(0L, -1L, 0L)))
+        assertNull(KoTarget.chooseLargest(candidates, longArrayOf(0L, -1L, 0L)))
     }
 
     @Test fun equalSizesKeepTheEarlierPath() {
-        val chosen = DfExploitRunner.chooseLargestKoTarget(
+        val chosen = KoTarget.chooseLargest(
             candidates,
             longArrayOf(200_000L, 200_000L, -1L),
         )
