@@ -37,7 +37,11 @@ SOURCE_GIT = {
 # KowSU 4098c390 and SukiSU Nova 2fdbb653 use that same UAPI 7: ioctl 24 is the
 # UID-policy snapshot and ioctl 25 is the event fd. GET_INFO, ioctl 2, the
 # install magic and the existing flag bits are unchanged. Reviewed 2026-12-13.
-REVIEWED_UAPIS = {'kernelsu': {5, 6, 7}, 'kernelsu-next': {5, 6, 7}, 'resukisu': {5, 6}, 'kowsu': {6, 7}, 'sukisu': {6, 7}}
+# BakaSU 07ca95c7 moves to that same UAPI 7. GET_INFO stays four __u32 fields,
+# ioctl 2 stays _IOR('K', 2), the install magic stays 0xDEADBEEF/0xCAFEBABE,
+# and ioctls 24 and 25 are the UID-policy snapshot and event fd. Reviewed
+# 2026-12-19.
+REVIEWED_UAPIS = {'kernelsu': {5, 6, 7}, 'kernelsu-next': {5, 6, 7}, 'resukisu': {5, 6, 7}, 'kowsu': {6, 7}, 'sukisu': {6, 7}}
 ASSETS = Path('app/src/main/assets')
 JNI = Path('app/src/main/jniLibs/arm64-v8a')
 JAVA = Path('app/src/main/java/dev/busung/s25uroot')
