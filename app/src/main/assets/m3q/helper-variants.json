@@ -75,34 +75,34 @@
     },
     "resukisu": {
       "library": "libm3qroot_resukisu.so",
-      "driverVersion": 35309,
-      "uapiVersion": 6,
+      "driverVersion": 35345,
+      "uapiVersion": 7,
       "size": 24232,
-      "sha256": "4032ea75c9ae3a90f5e71b54879b4f66bf84641e6bd0dcfecdb072e084afcfb3",
+      "sha256": "d2142c25bd00434e3351298d4e8cdf0b802966eae7bb15e5462bba4eaadd7738",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52913da9"
+          "after": "52914229"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52913da2"
+          "after": "52914222"
         },
         {
           "virtual_address": "0x6ca0",
           "file_offset": 11424,
           "before": "710010df",
-          "after": "710018df"
+          "after": "71001cdf"
         },
         {
           "virtual_address": "0x6cd0",
           "file_offset": 11472,
           "before": "52800084",
-          "after": "528000c4"
+          "after": "528000e4"
         },
         {
           "virtual_address": "0x7234",
@@ -153,22 +153,22 @@
     },
     "sukisu": {
       "library": "libm3qroot_sukisu.so",
-      "driverVersion": 35196,
+      "driverVersion": 35198,
       "uapiVersion": 7,
       "size": 24232,
-      "sha256": "79b5a2d479c8b6d7ca9cf1ccb9d7a8f6ca6d6dd823dbfae0640708efa2adac80",
+      "sha256": "6c05ce10b9ddd32e261020c42024e32e00c618c266f819873345ee49fc419413",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52912f89"
+          "after": "52912fc9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52912f82"
+          "after": "52912fc2"
         },
         {
           "virtual_address": "0x6ca0",

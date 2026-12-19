@@ -1,7 +1,7 @@
 {
   "schema": 3,
-  "app_base": "24312e262bd9dab1184ac14c28c802aa78ddad80",
-  "checked_date": "2026-12-18",
+  "app_base": "45efaba9f3f48cf7a23d43325579cb5a737f03cd",
+  "checked_date": "2026-12-19",
   "build_status": "built",
   "backends": {
     "kernelsu": {
@@ -32,16 +32,16 @@
     },
     "resukisu": {
       "repository": "Baka-SU/BakaSU",
-      "commit": "963810b7a14406599ced98b8d64107921b01a951",
-      "commit_count": 4609,
-      "version": 35309,
-      "daemon_version": "4.2.0-rc3-138-g963810b7",
+      "commit": "3048ad8f707e6b72bb9f49da910a1a8e703f085a",
+      "commit_count": 4645,
+      "version": 35345,
+      "daemon_version": "1.0.0-4-g3048ad8f",
       "rust": "nightly-2026-09-25",
       "rebuild": false,
       "compat_sha256": "13ae28734520a51001f75e86dd75248c424ef52b545ab34aa865c0797592a6e9",
       "branch": "main",
       "version_offset": 30700,
-      "uapi": 6
+      "uapi": 7
     },
     "kowsu": {
       "repository": "KOWX712/KernelSU",
@@ -60,11 +60,11 @@
       "repository": "shirkneko/SukiSU",
       "source_git": "https://git.nya.shirkneko.top:20003/shirkneko/SukiSU.git",
       "branch": "main",
-      "commit": "936ec8d0317a626dc4df5d5c31dc909666059b05",
-      "commit_count": 4200,
-      "version": 35196,
+      "commit": "4d2be92086794b33afad813e7e032dab99a97623",
+      "commit_count": 4202,
+      "version": 35198,
       "version_offset": 30996,
-      "daemon_version": "manager-ci",
+      "daemon_version": "manager-ci-2-g4d2be920",
       "rust": "1.98.1",
       "uapi": 7,
       "rebuild": false,

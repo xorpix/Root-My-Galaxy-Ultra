@@ -6,9 +6,9 @@ struct azhl_backend { const char *id, *version_text, *manager; uint32_t version;
 static const struct azhl_backend azhl_backends[] = {
   {"kernelsu", "32775", "me.weishu.kernelsu", 32775},
   {"kernelsu-next", "33767", "com.rifsxd.ksunext", 33767},
-  {"resukisu", "35309", "org.bakasu.bakasu", 35309},
+  {"resukisu", "35345", "org.bakasu.bakasu", 35345},
   {"kowsu", "32800", "com.kowx712.supermanager", 32800},
-  {"sukisu", "35196", "com.sukisu.nova", 35196},
+  {"sukisu", "35198", "com.sukisu.nova", 35198},
 };
 static inline const struct azhl_backend *azhl_backend_find(const char *id, const char *version) {
   if (!id || !version) return NULL;

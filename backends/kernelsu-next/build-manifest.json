@@ -1,11 +1,11 @@
 {
   "schema": 2,
-  "created_utc": "2026-12-18",
-  "app_version": "1.5.2",
-  "app_base_commit": "24312e262bd9dab1184ac14c28c802aa78ddad80",
+  "created_utc": "2026-12-19",
+  "app_version": "1.5.3",
+  "app_base_commit": "45efaba9f3f48cf7a23d43325579cb5a737f03cd",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
   "upstream_commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
-  "previous_upstream_commit": "27f6c02a92446178d48e685abb76899e4be0562d",
+  "previous_upstream_commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
   "upstream_commit_count": 3767,
   "driver_version": 33767,
   "uapi_version": 7,
@@ -36,7 +36,7 @@
   "outputs": {
     "ksud": {
       "size": 4394608,
-      "sha256": "f07950e0248f48380cf186994da7c032b4f5f03eba2bc01e17e8701314fac59c"
+      "sha256": "48c637c088a52c016627690fb4e5692b8d078623887f768aee2f6006e6855086"
     },
     "kernelsu.ko": {
       "size": 587104,

@@ -1,8 +1,8 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index b637cd8e28d7097db5c8533d46e62153166b9d4b..31bf9c529e8feead2f91167f6efa27c2f7f988a6 100644
+index c21c745e5d5a9fcc92fc9e6ed44355398524fcdd..acc25572e9d0a937b5d5cf6b8692e3d1ed504919 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
-@@ -19,6 +19,8 @@ kernelsu-objs += manager/manager.o
+@@ -22,6 +22,8 @@ kernelsu-objs += manager/manager.o
  endif
  
  kernelsu-objs += compat/kernel_compat.o
@@ -11,7 +11,7 @@ index b637cd8e28d7097db5c8533d46e62153166b9d4b..31bf9c529e8feead2f91167f6efa27c2
  kernelsu-objs += infra/su_mount_ns.o
  kernelsu-objs += infra/seccomp_cache.o
  kernelsu-objs += infra/file_wrapper.o
-@@ -52,6 +54,22 @@ ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
+@@ -53,6 +55,22 @@ ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
  ccflags-y += -I$(srctree)/$(src) -I$(srctree)/$(src)/include
  ccflags-y += -I$(src) -I$(src)/include
  
@@ -35,10 +35,10 @@ index b637cd8e28d7097db5c8533d46e62153166b9d4b..31bf9c529e8feead2f91167f6efa27c2
  
  REPO_NAME := BakaSU
 diff --git a/kernel/Kconfig b/kernel/Kconfig
-index da8787d1a56f5ea3d160da5637596476e709ee1f..fba1399251673d5718e30e4eaee33018bd50da73 100644
+index 702e7f6f3e1ce66158d1b4c372bb9d4f7177e3ba..38e7e040fadd7575577f867d21b39bc27abba7c2 100644
 --- a/kernel/Kconfig
 +++ b/kernel/Kconfig
-@@ -157,6 +157,45 @@ config KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
+@@ -141,6 +141,45 @@ config KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
  
  endmenu
  
@@ -445,10 +445,10 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +#endif
 +}
 diff --git a/kernel/core/init.c b/kernel/core/init.c
-index 22265f6d3b5a56b76533ea39fcdf541cf4920fa8..d23d7bafd03a963ace3be05b714b717641cc3a86 100644
+index 38288feac0b22118bc4ee325e5e557cbcdf236be..11d9ed1c09ec9f6e70551f66110cc28166a6ea58 100644
 --- a/kernel/core/init.c
 +++ b/kernel/core/init.c
-@@ -39,6 +39,8 @@
+@@ -38,6 +38,8 @@
  #include "infra/symbol_resolver.h"
  #include "preinit/preinit.h"
  #include "uapi/supercall.h"
@@ -457,7 +457,7 @@ index 22265f6d3b5a56b76533ea39fcdf541cf4920fa8..d23d7bafd03a963ace3be05b714b7176
  
  #ifdef CONFIG_ARM64
  #include "compat/apatch_conflict.h"
-@@ -227,20 +229,41 @@ int __init kernelsu_init(void)
+@@ -226,20 +228,41 @@ int __init kernelsu_init(void)
          pr_alert("shell is allowed at init!");
      }
  
@@ -534,19 +534,19 @@ index aa90197157c3f4fb391a7d29e01474f1b7daa8f7..b824ed9c23a1d3709d94f502f9a386d8
      return ret;
  }
 diff --git a/kernel/feature/selinux_hide/selinux_hide_auto.c b/kernel/feature/selinux_hide/selinux_hide_auto.c
-index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c97646187b 100644
+index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203996238fb 100644
 --- a/kernel/feature/selinux_hide/selinux_hide_auto.c
 +++ b/kernel/feature/selinux_hide/selinux_hide_auto.c
-@@ -15,6 +15,8 @@
- #include <linux/rwlock_types.h>
+@@ -16,6 +16,8 @@
  #include <linux/security.h>
  #include <linux/xattr.h>
+ #include <linux/stop_machine.h>
 +#include <linux/kprobes.h>
 +#include <linux/xarray.h>
  
  #include <ss/context.h>
  #include <ss/mls.h>
-@@ -347,6 +349,10 @@ static u32 ptrace_parent_sid(void)
+@@ -360,6 +362,10 @@ static u32 ptrace_parent_sid(void)
      return sid;
  }
  
@@ -557,7 +557,7 @@ index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c9
  #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0) || defined(KSU_COMPAT_SETPROCATTR_USE_NEW_PROTOTYPE)
  int __nocfi ksu_handle_selinux_setprocattr(const char *name, void *value, size_t size)
  #else
-@@ -568,6 +574,12 @@ static int selinux_hide_init_setxattr()
+@@ -584,6 +590,12 @@ static int selinux_hide_init_setxattr()
  {
      int ret;
  
@@ -570,7 +570,7 @@ index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c9
      ret = ksu_selinux_superblock_init();
      if (ret)
          return ret;
-@@ -610,6 +622,274 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
+@@ -626,6 +638,274 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
      return ret;
  }
  
@@ -845,7 +845,7 @@ index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c9
  static void hook_selinux_status_open()
  {
      if (orig_sel_open_handle_status)
-@@ -627,11 +907,15 @@ static void hook_selinux_status_open()
+@@ -643,11 +923,15 @@ static void hook_selinux_status_open()
          }
          sel_open_handle_status_slot = &ops->open;
      }
@@ -864,7 +864,7 @@ index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c9
          sel_open_handle_status_slot = NULL;
          orig_sel_open_handle_status = NULL;
      }
-@@ -645,7 +929,11 @@ extern void ksu_unregister_setxattr_lsm_hook();
+@@ -661,7 +945,11 @@ extern int ksu_unregister_setxattr_lsm_hook(void *data);
  static void ksu_selinux_hide_unhook()
  {
      int ret;
@@ -877,7 +877,7 @@ index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c9
          ret =
              ksu_patch_text(context_write, &orig_context_write, sizeof(orig_context_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
          orig_context_write = NULL;
-@@ -653,16 +941,30 @@ static void ksu_selinux_hide_unhook()
+@@ -669,16 +957,30 @@ static void ksu_selinux_hide_unhook()
              pr_err("selinux_hide: exit: patch_text context_write err: %d\n", ret);
          }
      }
@@ -911,7 +911,7 @@ index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c9
  #elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) || defined(KSU_COMPAT_HAS_LIST_OF_LSM_HOOKS)
      if (ksu_orig_setprocattr) {
          ret = ksu_patch_text((void *)selinux_setprocattr_hook_ptr, &ksu_orig_setprocattr, sizeof(ksu_orig_setprocattr),
-@@ -791,34 +1093,33 @@ static int ksu_selinux_hide_hook(void)
+@@ -853,34 +1155,33 @@ static int ksu_selinux_hide_hook(void)
  
      context_write = &selinux_write_op[SEL_CONTEXT];
      pr_info("selinux_hide: context_write: 0x%lx [%pSb]\n", (unsigned long)*context_write, *context_write);
@@ -955,10 +955,10 @@ index a37b1d0cbc04337d47b87ec6d5bca34fd74a4eff..a3c11b915dd5769af547ece64d2604c9
          pr_err("selinux_hide: init: selinux_inode_setxattr_hook err: %d\n", ret);
          goto unhook;
 diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
-index 1ab6befecaad2fa0e7e3e2b0ecb249c26fe5d6f2..33a8787b766ea77884b5670e81891358c2fee482 100644
+index 89302b955c7b67b752e4841e314e79d1325fd951..b944237b515868e847311c49d6770ab62238c09b 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -345,6 +345,17 @@ static int ksu_patch_text_cb(void *arg)
+@@ -347,6 +347,17 @@ static int ksu_patch_text_cb(void *arg)
  
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  {
@@ -976,7 +976,7 @@ index 1ab6befecaad2fa0e7e3e2b0ecb249c26fe5d6f2..33a8787b766ea77884b5670e81891358
      struct patch_text_info info = {
          .dst = dst,
          .src = src,
-@@ -372,6 +383,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+@@ -374,6 +385,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  #else
      return stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
  #endif
@@ -985,7 +985,7 @@ index 1ab6befecaad2fa0e7e3e2b0ecb249c26fe5d6f2..33a8787b766ea77884b5670e81891358
  
  /*
 diff --git a/kernel/hook/arm64/syscall_hook.c b/kernel/hook/arm64/syscall_hook.c
-index c7ef5b3f392e70cdbb9e80f41215a9b0e213f855..89c7717d3cfe05096fb5245e8a3ba4e5f475a5c0 100644
+index 7a4ae2d5beddb1e0c66176c67e34c51a98587761..4867b0e05b636368799c19082c5bedc8741cc6e7 100644
 --- a/kernel/hook/arm64/syscall_hook.c
 +++ b/kernel/hook/arm64/syscall_hook.c
 @@ -99,13 +99,21 @@ static int patch_compat_syscall_table(int nr, syscall_fn_t fn)
@@ -1049,7 +1049,7 @@ index c7ef5b3f392e70cdbb9e80f41215a9b0e213f855..89c7717d3cfe05096fb5245e8a3ba4e5
  }
  
  #ifdef CONFIG_COMPAT
-@@ -446,7 +461,17 @@ void __init ksu_syscall_hook_init(void)
+@@ -444,7 +459,17 @@ void __init ksu_syscall_hook_init(void)
      }
  
      ksu_dispatcher_nr = ni_slot;
@@ -1085,26 +1085,18 @@ index 47df6b9136f668607310cdf8afe005466a43d398..cfa270897abdc3592b0fc308ebd3d051
  // Restore syscall_table[@nr] to its original value recorded by
  // ksu_syscall_table_hook(), and remove the entry from the tracking list.
 diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
-index cb1aab896e13021fed83d5bb813aee4c93969390..4a03f4ee09a6f5256db530bee82ad4ac927c3d9e 100644
+index 6baa6ccc45a869c1c9056af9f23da3747b5cfd1d..7fcd03c529c552e4d0fb35aeadef6ceb603e4aaa 100644
 --- a/kernel/hook/syscall_hook_manager.c
 +++ b/kernel/hook/syscall_hook_manager.c
-@@ -5,6 +5,7 @@
- #include <asm/syscall.h>
- #include <linux/ptrace.h>
- #include <linux/slab.h>
-+#include <linux/task_work.h>
- #include <trace/events/syscalls.h>
- 
- #include <linux/version.h>
-@@ -27,6 +28,404 @@
- #if defined(__riscv)
+@@ -28,6 +28,405 @@
  #include "hook/riscv64/syscall_regs.h"
  #endif
+ 
++#include <linux/task_work.h>
 +#include "policy/allowlist.h"
 +
-+static bool syscall_hook_manager_initialized;
-+
 +#if defined(CONFIG_KSU_SAMSUNG_RKP) && defined(CONFIG_KRETPROBES) && defined(__aarch64__)
++static bool syscall_hook_manager_initialized;
 +struct ksu_setresuid_task_work {
 +    struct callback_head callback;
 +    uid_t old_uid;
@@ -1498,88 +1490,81 @@ index cb1aab896e13021fed83d5bb813aee4c93969390..4a03f4ee09a6f5256db530bee82ad4ac
 +    ksu_setuid_hook_exit();
 +}
 +#endif
- 
- #ifdef CONFIG_KRETPROBES
- 
-@@ -161,6 +560,31 @@ void __init ksu_syscall_hook_manager_init(void)
-     int ret;
++
+ #if defined(CONFIG_HAVE_SYSCALL_TRACEPOINTS) && defined(CONFIG_TRACEPOINTS)
+ // sys_enter handler: redirect hooked syscalls to the dispatcher
+ static void ksu_sys_enter_handler(void *data, struct pt_regs *regs, long id)
+@@ -252,6 +651,27 @@ void __init ksu_syscall_hook_manager_init(void)
+ {
      pr_info("hook_manager: ksu_hook_manager_init called\n");
  
++#if defined(CONFIG_KSU_SAMSUNG_RKP) && defined(CONFIG_KRETPROBES) && defined(__aarch64__)
 +    // The routing table and the tracepoint only mean anything with a dispatcher to route to: the
 +    // tracepoint rewrites a marked process's syscall number into the dispatcher slot, so with no
 +    // dispatcher it would send those calls to a slot that still holds a ni_syscall and answer
 +    // -ENOSYS to every one of them. On a kernel whose syscall table cannot be patched, the Samsung
-+    // kretprobes below do the same work from each syscall's own entry point instead.
++    // kprobes below do the same work from each syscall's own entry point instead.
 +    if (ksu_dispatcher_nr < 0) {
++        int ret;
++
 +        pr_warn("hook_manager: dispatcher unavailable; syscall event hooks disabled\n");
-+#if defined(CONFIG_KSU_SAMSUNG_RKP) && defined(CONFIG_KRETPROBES) && defined(__aarch64__)
 +        // Each of these initialises its own half of the feature as part of standing in for the
 +        // dispatcher, so the two calls below must not also be made on this path.
 +        samsung_setresuid_hook_init();
 +        ret = samsung_sucompat_hook_init();
 +        if (ret)
 +            pr_err("hook_manager: Samsung sucompat hook init failed: %d\n", ret);
-+#else
-+        // No dispatcher and nothing standing in for it. The umount feature and the feature handler
-+        // are not syscall hooks, so they still go up - they are what ksud asks this kernel for.
-+        ksu_setuid_hook_init();
-+        ksu_sucompat_init();
-+#endif
 +        return;
 +    }
-+
 +    syscall_hook_manager_initialized = true;
++#endif
 +
- #ifdef CONFIG_KRETPROBES
-     syscall_regfunc_rp = init_kretprobe("syscall_regfunc", syscall_regfunc_handler);
-     syscall_unregfunc_rp = init_kretprobe("syscall_unregfunc", syscall_unregfunc_handler);
-@@ -200,6 +624,23 @@ void __init ksu_syscall_hook_manager_init(void)
+     // Register syscall hooks via dispatcher
+     ksu_register_syscall_hook(__NR_setresuid, ksu_hook_setresuid);
+     ksu_register_syscall_hook(__NR_execve, ksu_hook_execve);
+@@ -278,6 +698,19 @@ void __init ksu_syscall_hook_manager_init(void)
  void __exit ksu_syscall_hook_manager_exit(void)
  {
      pr_info("hook_manager: ksu_hook_manager_exit called\n");
 +
++#if defined(CONFIG_KSU_SAMSUNG_RKP) && defined(CONFIG_KRETPROBES) && defined(__aarch64__)
 +    // The mirror of init: what was armed there is what has to be unwound here, and nothing else was
 +    // armed when the dispatcher was unavailable.
 +    if (!syscall_hook_manager_initialized) {
-+#if defined(CONFIG_KSU_SAMSUNG_RKP) && defined(CONFIG_KRETPROBES) && defined(__aarch64__)
 +        // Their exits unwind the setuid and sucompat halves as well, which is why this path does
 +        // not call those two itself.
 +        samsung_sucompat_hook_exit();
 +        samsung_setresuid_hook_exit();
-+#else
-+        ksu_sucompat_exit();
-+        ksu_setuid_hook_exit();
-+#endif
 +        ksu_syscall_hook_exit();
 +        return;
 +    }
-+
- #ifdef CONFIG_HAVE_SYSCALL_TRACEPOINTS
-     unregister_trace_sys_enter(ksu_sys_enter_handler, NULL);
-     tracepoint_synchronize_unregister();
++#endif
+ #if defined(CONFIG_HAVE_SYSCALL_TRACEPOINTS) && defined(CONFIG_TRACEPOINTS)
+     if (sys_enter_registered) {
+         remove_tp_probes();
 diff --git a/kernel/hook/tp_marker.c b/kernel/hook/tp_marker.c
-index c78bbbdd930a452f359aca054f945e51b43c4a79..9ad4a2ec47f3338db0e183cee3fa20048d56895c 100644
+index 96eb6bc58747974b9c76d8ca633e9eab799794c3..df59bc06cbac2dfb96afc98e6290407f1df3f6ad 100644
 --- a/kernel/hook/tp_marker.c
 +++ b/kernel/hook/tp_marker.c
-@@ -7,6 +7,7 @@
- #include <linux/sched/task.h>
+@@ -6,6 +6,7 @@
+ #include <linux/sched/signal.h>
  
  #include "policy/allowlist.h"
 +#include "ksu_samsung_kdp.h"
- #include "klog.h" // IWYU pragma: keep
  #include "selinux/selinux.h"
  
-@@ -100,7 +101,9 @@ void ksu_mark_running_process_locked(void)
-             ksu_clear_task_tracepoint_flag(t);
-             pr_info("tp_marker: unmark process: pid:%d, uid: %d, comm:%s\n", t->pid, uid, t->comm);
-         }
+ static DEFINE_SPINLOCK(tracepoint_reg_lock);
+@@ -115,7 +116,9 @@ void ksu_mark_running_process(void)
+         // before boot completed, we shall mark init for marking zygote
+         bool is_init = t->pid == 1;
+         ksu_mark_task(t, ksu_root_process || is_zygote_process || is_shell || is_init || ksu_is_allow_uid(uid));
 -        put_cred(cred);
 +        // Through the Samsung layer: on a KDP device the credential has to be released the same way
 +        // it was taken, or the vendor's own reference for it is left behind.
 +        ksu_put_cred(cred);
      }
      read_unlock(&tasklist_lock);
- }
+     ksu_tp_marker_unlock(&flags);
 diff --git a/kernel/include/ksu_samsung_kdp.h b/kernel/include/ksu_samsung_kdp.h
 new file mode 100644
 index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c70514246a
@@ -1611,7 +1596,7 @@ index 0000000000000000000000000000000000000000..9cdbc8122de8f12a7240f065ec2f13c7
 +
 +#endif
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
-index 540b721a1732571b5956f74090a34a8306d78e38..8ea2ef9a2072fc779b1045e3ca1634b780e9e4dd 100644
+index 04e80ef9bb781c805c9f742890bb91021c3002de..3a2d4f56ed970f73467e7866dbdded085433564d 100644
 --- a/kernel/policy/app_profile.c
 +++ b/kernel/policy/app_profile.c
 @@ -33,6 +33,8 @@
@@ -1641,7 +1626,7 @@ index 540b721a1732571b5956f74090a34a8306d78e38..8ea2ef9a2072fc779b1045e3ca1634b7
  
      disable_seccomp();
  
-@@ -279,6 +290,7 @@ void escape_to_root_for_init(void)
+@@ -281,6 +292,7 @@ void escape_to_root_for_init(void)
  
      setup_selinux(KERNEL_SU_CONTEXT, cred);
      commit_creds(cred);
@@ -1650,7 +1635,7 @@ index 540b721a1732571b5956f74090a34a8306d78e38..8ea2ef9a2072fc779b1045e3ca1634b7
  
  void __init ksu_app_profile_init(void)
 diff --git a/kernel/selinux/selinux.c b/kernel/selinux/selinux.c
-index b219c9cf42f2602c2475bfeda6ebb31a968d74f6..a5c3af9b9cc5248c5c2514421bcdf4a4966b680c 100644
+index 31f124f56c3f18285e86dc0a9ffa8da6974a145c..71061231b98c2397fc69f7bce256ff479d5f56ef 100644
 --- a/kernel/selinux/selinux.c
 +++ b/kernel/selinux/selinux.c
 @@ -5,6 +5,7 @@
@@ -1661,7 +1646,7 @@ index b219c9cf42f2602c2475bfeda6ebb31a968d74f6..a5c3af9b9cc5248c5c2514421bcdf4a4
  #include "compat/kernel_compat.h"
  
  /*
-@@ -333,4 +334,7 @@ void escape_to_root_for_adb_root(void)
+@@ -321,4 +322,7 @@ void escape_to_root_for_adb_root(void)
          return;
      }
      commit_creds(cred);
@@ -1683,7 +1668,7 @@ index 76a5ea70d2a5355956b02480b9209cb3dd193395..3ab21a547224e35efc322d1cada64ba4
      println!("cargo:rustc-env=VERSION_CODE={code}");
      println!("cargo:rustc-env=VERSION_NAME={name}");
 diff --git a/userspace/ksud/src/android/cli.rs b/userspace/ksud/src/android/cli.rs
-index 545cbed59f76deb3df7eaa7049d40ab34c73cb08..aac89cb75c631be2175eb7be1f1f4e3815cbb3ef 100755
+index 888ffdb2f59651fb4ac59872db2b40460249f6ae..9ae54eb8053f49e5207e584db2e8c8aa9643f3cd 100755
 --- a/userspace/ksud/src/android/cli.rs
 +++ b/userspace/ksud/src/android/cli.rs
 @@ -113,7 +113,7 @@ enum Commands {
@@ -1696,7 +1681,7 @@ index 545cbed59f76deb3df7eaa7049d40ab34c73cb08..aac89cb75c631be2175eb7be1f1f4e38
      },
  
 diff --git a/userspace/ksud/src/android/late_load/mod.rs b/userspace/ksud/src/android/late_load/mod.rs
-index bf685fec0cfb1c72e0b76aa8f66a467a48b0bfa4..2ae84f8c9d3c887f7f0e484b6f2cff6e76150da1 100644
+index 4751fb92a87bb40fc85ef20059f7ab1d32d10c73..b28a00a13760f01ff672ad56462b0b8006efd1e9 100644
 --- a/userspace/ksud/src/android/late_load/mod.rs
 +++ b/userspace/ksud/src/android/late_load/mod.rs
 @@ -45,10 +45,17 @@ fn dump_process_info(label: &str) {
@@ -1718,7 +1703,7 @@ index bf685fec0cfb1c72e0b76aa8f66a467a48b0bfa4..2ae84f8c9d3c887f7f0e484b6f2cff6e
      // 1. Check if KernelSU is already loaded
      if ksuinit::has_kernelsu() {
          info!("KernelSU already loaded, skip loading ko");
-@@ -88,7 +95,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
+@@ -91,7 +98,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
          warn!("clear temp configs failed: {e}");
      }
  
@@ -1728,10 +1713,10 @@ index bf685fec0cfb1c72e0b76aa8f66a467a48b0bfa4..2ae84f8c9d3c887f7f0e484b6f2cff6e
      crate::android::hot_install::clean_trash();
  
 diff --git a/userspace/ksud/src/android/soft_reboot.rs b/userspace/ksud/src/android/soft_reboot.rs
-index c44a966f6477393bb6b7aff231792c96dd0253f5..177dd237ec4f26398d6dc5f699739b8bcbe524fb 100644
+index 6736e6cee6a4c9087fe2efa5771584ee2ba8f099..30fb67a6c137e4f55caf069c25206209fb43e0b2 100644
 --- a/userspace/ksud/src/android/soft_reboot.rs
 +++ b/userspace/ksud/src/android/soft_reboot.rs
-@@ -206,6 +206,17 @@ pub fn soft_reboot() -> Result<()> {
+@@ -210,6 +210,17 @@ pub fn soft_reboot() -> Result<()> {
  
      info!("post-fs-data");
      on_post_fs_data()?;
@@ -1749,7 +1734,7 @@ index c44a966f6477393bb6b7aff231792c96dd0253f5..177dd237ec4f26398d6dc5f699739b8b
      info!("start");
      let status = Command::new("start").status().context("start failed")?;
      if !status.success() {
-@@ -222,3 +233,278 @@ pub fn soft_reboot() -> Result<()> {
+@@ -226,3 +237,278 @@ pub fn soft_reboot() -> Result<()> {
          _exit(0);
      }
  }
