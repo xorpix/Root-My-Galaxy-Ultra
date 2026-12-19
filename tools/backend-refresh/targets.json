@@ -38,7 +38,7 @@
       "daemon_version": "4.2.0-rc3-138-g963810b7",
       "rust": "nightly-2026-09-25",
       "rebuild": false,
-      "compat_sha256": "cc7885e4846a1064ae6c0466409390194ec634becdf8a15fd6208f5be4af8330",
+      "compat_sha256": "13ae28734520a51001f75e86dd75248c424ef52b545ab34aa865c0797592a6e9",
       "branch": "main",
       "version_offset": 30700,
       "uapi": 6
