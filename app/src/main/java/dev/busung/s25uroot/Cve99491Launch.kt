@@ -100,7 +100,15 @@ internal class Cve99491Launch(
                 delay(200)
             }
             if (pending.isNotEmpty()) note(pending.toString())
-            return process.exitValue()
+            val code = process.exitValue()
+            // The bridge's init returns ENODEV on purpose and the child reports
+            // module load rc=0. The marker wait can still time out when /dev/dfm0
+            // and the sysfs module entry are not visible, even though root is up.
+            if (loadConfirmed && code == 2) {
+                log("[*] Module load was confirmed; the daemon marker wait timed out")
+                return 0
+            }
+            return code
         } catch (error: Throwable) {
             // Stop stays a stop. A dead Shizuku binder after the loader already
             // reported the bridge is not a failed exploit: the child has exited

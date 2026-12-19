@@ -124,6 +124,62 @@ class Cve99491LaunchTest {
         assertFalse(commands.any { it.startsWith("rm -f ${Cve99491Launch.REMOTE_EXPLOIT}") })
     }
 
+    @Test fun markerTimeoutAfterConfirmedLoadIsSuccess() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-marker").toFile()
+        val lines = mutableListOf<String>()
+        val process = FakeProcess(
+            "[capcheck] module load rc=0\n[-] timed out waiting for the RMGU bridge markers\nROOT FAIL\n",
+            code = 2,
+        )
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = { lines += it },
+            checkStop = {},
+            onUncertainTermination = {},
+            clock = { 0L },
+            shell = ::shell,
+            stageFile = { _, _, input -> input.readBytes() },
+            exec = { _, _, _ -> process },
+        )
+        assertEquals(0, launch.run(payloads(directory)))
+        assertTrue(lines.any { it.contains("daemon marker wait timed out") })
+    }
+
+    @Test fun markerTimeoutBeforeTheLoadStaysAFailure() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-marker-fail").toFile()
+        val process = FakeProcess("[-] timed out waiting for the RMGU bridge markers\nROOT FAIL\n", code = 2)
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = {},
+            checkStop = {},
+            onUncertainTermination = {},
+            clock = { 0L },
+            shell = ::shell,
+            stageFile = { _, _, input -> input.readBytes() },
+            exec = { _, _, _ -> process },
+        )
+        assertEquals(2, launch.run(payloads(directory)))
+    }
+
+    @Test fun daemonFailureAfterTheLoadStaysAFailure() = runBlocking {
+        val directory = kotlin.io.path.createTempDirectory("cve-launch-dfm1").toFile()
+        val process = FakeProcess(
+            "[capcheck] module load rc=0\n[-] the selected RMGU daemon reported failure (dfm1)\n",
+            code = 1,
+        )
+        val launch = Cve99491Launch(
+            ceilings = RunCeilings(1_000, 1_000, 1_000),
+            log = {},
+            checkStop = {},
+            onUncertainTermination = {},
+            clock = { 0L },
+            shell = ::shell,
+            stageFile = { _, _, input -> input.readBytes() },
+            exec = { _, _, _ -> process },
+        )
+        assertEquals(1, launch.run(payloads(directory)))
+    }
+
     @Test fun binderDeathAfterAnyBackendLoadIsSuccess() = runBlocking {
         val directory = kotlin.io.path.createTempDirectory("cve-launch-binder").toFile()
         val commands = mutableListOf<String>()
