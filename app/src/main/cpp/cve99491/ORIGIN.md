@@ -21,10 +21,19 @@ recovery path.
   use-after-free reachable through `/dev/uhid` from the Android shell domain.
   No file is imported directly from that separate reference checkout.
 
-The four runtime profiles are copied byte-for-byte from 1Root-S26 v1.2. Only
-profiles for the S26 Ultra family supported by RMGU are bundled. A profile is
-selected by the complete `uname -r` value, never by a model name or a three-part
-kernel version.
+The first four runtime profiles are copied byte-for-byte from 1Root-S26 v1.2.
+Only profiles for the S26 Ultra family supported by RMGU are bundled. A profile
+is selected by the complete `uname -r` value, never by a model name or a
+three-part kernel version.
+
+For issue #94, `S9480ZCU6BZL1.profile` is extracted from the reporter-supplied
+FROOT 1.1 APK (`com.froot.app`, SHA-256
+`e835964eded7b371808eaf1e8cc80f846e82fa846001e45f3608e301c5fc1136`). Its
+`assets/cve99491/payload.sh` explicitly uses CVE-2026-99491, not DirtyFrag. The
+profile has SHA-256 `241288432ca6531bef97114dce0a5f479b87bd413f34cc33ae1bb9dff3ee3cf4`
+and says `tested=0`, so it is an unverified candidate requiring RMGU device
+validation. FROOT's executable, OneSU module, symbol table and manager flow are
+not imported.
 
 ## RMGU adaptations
 

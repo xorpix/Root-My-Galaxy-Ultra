@@ -71,18 +71,20 @@ Japanese carrier models `SC-53G` and `SCG37`. All routes require **m3q**,
 | SM-S948B / `S948BXXS4AZHL`, Android 16 / API 36 | Exact recorded AZHL kernel | M3Q / GhostLock | Yes, running as shell through wireless debugging |
 | S26 Ultra regional and carrier variants, Android API 36 or newer | `android16` / Linux `6.12` GKI family | DirtyFrag | No |
 | December One UI 9.0 and One UI 9.5 Beta 3, plus family unames on the same GKI prebuilt | `p84ec37b` or `p79489ee` in the [CVE profile guide](docs/cve-2026-99491.md) | CVE-2026-99491 | Yes, running as shell through wireless debugging |
+| Hong Kong SM-S9480 / `S9480ZCU6BZL1` | Exact `pbf4a183` kernel in the CVE guide; candidate pending device validation | CVE-2026-99491 | Yes, running as shell through wireless debugging |
 
 DirtyFrag selects the shared helper and matched backend payloads by kernel family.
 It automatically creates profiles containing the phone's actual model, firmware,
 full kernel release, SDK, ABI and page size; a firmware whitelist is not required.
 The recorded BZIG and Canadian BZID entries keep their existing profile IDs.
-Four exact kernel releases offer [CVE-2026-99491](docs/cve-2026-99491.md)
+Five recorded kernel releases offer [CVE-2026-99491](docs/cve-2026-99491.md)
 with Shizuku and RMGU's existing five backend daemons. It is the default on
-December One UI 9.0 (`p84ec37b`) and One UI 9.5 Beta 3 (`p79489ee`), including
-other S26 Ultra unames that share that prebuilt. DirtyFrag remains an explicit
-alternative on those kernels. Nearby or unknown kernels keep DirtyFrag. BZJA (`S948BXXU5BZJA`) root and SusFS have been
-confirmed by the maintainer; users have also reported successful tests on other
-S26 Ultra variants.
+December One UI 9.0 (`p84ec37b`), One UI 9.5 Beta 3 (`p79489ee`) and the issue #94
+Hong Kong BZL1 candidate (`pbf4a183`), including other S26 Ultra unames that
+share the corresponding prebuilt. DirtyFrag remains an explicit alternative on
+those kernels. Nearby or unknown kernels keep DirtyFrag. BZJA (`S948BXXU5BZJA`)
+root and SusFS have been confirmed by the maintainer; users have also reported
+successful tests on other S26 Ultra variants.
 
 November 2026 firmware, including BZK1, uses the same automatic family route
 across regional models; it needs no separate firmware profile. The maintainer
@@ -150,11 +152,11 @@ A failure or timeout needs a full reboot before another attempt.
 ### S948 kernels on a tested GKI prebuilt — CVE-2026-99491
 
 Start from a full reboot. Start Shizuku through **wireless debugging** as shell
-UID 2000 and grant RMGU access. The app offers this route for the four tested
+UID 2000 and grant RMGU access. The app offers this route for the five recorded
 releases in the [CVE guide](docs/cve-2026-99491.md), and for any other S26 Ultra
-variant whose GKI prebuilt id is the same (`p84ec37b` or `p79489ee`). A
-different prebuilt stays on DirtyFrag. December One UI 9.0 and Beta 3 select
-CVE by default. The run uses the
+variant whose GKI prebuilt id matches (`p84ec37b`, `p79489ee` or `pbf4a183`). A
+different prebuilt stays on DirtyFrag. December One UI 9.0, Beta 3 and the
+Hong Kong BZL1 candidate select CVE by default. The run uses the
 same backend, module controls, verification and recovery flow as DirtyFrag.
 Before-first-unlock remains DirtyFrag-only and is hidden where CVE is the default.
 

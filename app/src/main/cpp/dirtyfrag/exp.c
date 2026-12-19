@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <sched.h>
+#include <signal.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -127,7 +128,7 @@ static int read_vendor_content(off_t offset, uint8_t buf[16], struct Reporter *r
                      (long)offset, n, status);
         /* Signal 6 is SIGABRT. The helper never raises it; the original
          * crash_dump64 does, when that is still the program that executed. */
-        return WIFSIGNALED(status) ? -2 : -1;
+        return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT ? -2 : -1;
     }
     return 0;
 }
@@ -431,11 +432,19 @@ static int verify_helper_image(const char *payload, size_t len, struct Reporter 
         REPORTLN("crash_dump64 verify open failed: %s", strerror(errno));
         return -1;
     }
-    n = pread(fd, got, 16, 16);
+    n = TEMP_FAILURE_RETRY(pread(fd, got, 16, 16));
     close(fd);
-    if (n != 16 || memcmp(got, payload + 16, 16) != 0) {
+    if (n < 0) {
+        REPORTLN("crash_dump64 verification read failed: %s", strerror(errno));
+        return -1;
+    }
+    if (n != 16) {
+        REPORTLN("crash_dump64 verification got %zd bytes instead of 16", n);
+        return -1;
+    }
+    if (memcmp(got, payload + 16, 16) != 0) {
         REPORTLN("crash_dump64 verification failed");
-        REPORTLN("page-cache patch did not land; this kernel is not vulnerable to DirtyFrag");
+        REPORTLN("page-cache patch did not land; DirtyFrag cannot continue on this kernel/build");
         return -1;
     }
     REPORTLN("crash_dump64 verification ok");

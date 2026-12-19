@@ -167,6 +167,26 @@ so only it is rebased.
   module runs the staged daemon directly).
 - `build.sh`, gradle wrapper (our toolchain builds it).
 
+## Issue #94: BZL1 patch-#1 failure and signal handling
+
+On `6.12.69-android16-6-pbf4a183-abogkiS9480ZCU6BZL1-4k`, the
+`crash_dump64` readback does not contain the intended splicehelper bytes. The
+page-cache patch therefore fails closed at patch #1. Earlier builds reached
+patch #2 only because `splice()` packet submission was incorrectly treated as
+proof that the page cache changed. The original `crash_dump64` then aborted on
+the first vendor read. Every reported vendor library is larger than the
+12,832-byte padded module, so selecting the largest library cannot repair this
+failure. The working APK supplied by the reporter uses CVE-2026-99491 instead;
+it is not evidence that this DirtyFrag primitive works on BZL1.
+
+The local patch-#1 readback is retained. Its diagnostic helper classification
+now returns the special original-image result only for `SIGABRT`; other fatal
+signals remain candidate-local instead of incorrectly stopping every vendor
+probe. Verification retries `pread()` on `EINTR` and distinguishes read errors
+or short reads from a full 16-byte mismatch. A mismatch means the expected
+helper bytes did not land, not that every possible transport failure has been
+proved to be a firmware mitigation.
+
 ## Build
 
 ```

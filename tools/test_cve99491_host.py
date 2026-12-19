@@ -21,6 +21,7 @@ ASSETS = ROOT / "app/src/main/assets/cve99491"
 DF = ROOT / "app/src/main/cpp/dirtyfrag"
 SPRAY_LEN = 1664
 EXPECTED_RELEASES = {
+    "S9480ZCU6BZL1": "6.12.69-android16-6-pbf4a183-abogkiS9480ZCU6BZL1-4k",
     "S948BXXS7BZL3": "6.12.69-android16-6-p84ec37b-abogkiS948BXXS7BZL3-4k",
     "S948BXXU7ZZLC": "6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLC-4k",
     "S948USQS7BZL5": "6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k",

@@ -6,6 +6,13 @@
     "release": "v1.2",
     "license": "MIT"
   },
+  "additional_profiles": {
+    "S9480ZCU6BZL1": {
+      "source": "FROOT 1.1 assets/cve99491/payload.sh, issue #94",
+      "apk_sha256": "e835964eded7b371808eaf1e8cc80f846e82fa846001e45f3608e301c5fc1136",
+      "tested_by_upstream": false
+    }
+  },
   "toolchain": {
     "ndk": "28.2.13676358",
     "target": "aarch64-linux-android30",
@@ -49,6 +56,11 @@
     }
   ],
   "profiles": [
+    {
+      "path": "app/src/main/assets/cve99491/profiles/S9480ZCU6BZL1.profile",
+      "size": 665,
+      "sha256": "241288432ca6531bef97114dce0a5f479b87bd413f34cc33ae1bb9dff3ee3cf4"
+    },
     {
       "path": "app/src/main/assets/cve99491/profiles/S948BXXS7BZL3.profile",
       "size": 665,

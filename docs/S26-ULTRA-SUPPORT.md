@@ -31,8 +31,9 @@ families and 16 KB pages need matching bridges and backend builds before use.
 
 The exact SM-S948B / S948BXXS4AZHL identity continues to select M3Q/GhostLock
 with Shizuku. [CVE-2026-99491](cve-2026-99491.md) is offered when `uname -r` is
-one of the four tested releases, or another family variant whose GKI prebuilt
-is the same (`p84ec37b` on December One UI 9.0, `p79489ee` on One UI 9.5 Beta 3).
+one of the five recorded releases, or another family variant whose GKI prebuilt
+matches (`p84ec37b` on December One UI 9.0, `p79489ee` on One UI 9.5 Beta 3,
+or `pbf4a183` on the issue #94 Hong Kong BZL1 candidate).
 Both of those prebuilts select CVE by default. DirtyFrag remains an explicit
 alternative there and is still the only method on every other eligible
 identity, including a different GKI prebuilt.
@@ -79,7 +80,7 @@ new kernel family still requires matching native builds.
 community utility that reports One UI 9.5 Beta 3 working through
 CVE-2026-99491. RMGU ports that exploit with early kernel/profile validation,
 a null-credential guard and the existing five backend daemons. The
-[route guide](cve-2026-99491.md) lists the four tested kernel releases, the
+[route guide](cve-2026-99491.md) lists the five recorded kernel releases, the
 GKI prebuilts other S26 Ultra variants may share, the artifact hash and the
 remaining device-validation requirements.
 

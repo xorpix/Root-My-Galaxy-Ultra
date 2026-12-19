@@ -116,6 +116,22 @@ class BundleTests(unittest.TestCase):
         runner = (JAVA / 'DfRunner.kt').read_text()
         self.assertNotIn('softReboot', runner)
 
+    def test_dirtyfrag_helper_signals_and_bzl1_capacity(self):
+        exp = (PROJECT / 'app/src/main/cpp/dirtyfrag/exp.c').read_text()
+        # Only SIGABRT identifies the original crash_dump64. Other fatal
+        # signals are candidate-local and must not stop the remaining probes.
+        self.assertIn('WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT ? -2 : -1', exp)
+        self.assertNotIn('WIFSIGNALED(status) ? -2 : -1', exp)
+        self.assertIn('TEMP_FAILURE_RETRY(pread(fd, got, 16, 16))', exp)
+        self.assertNotIn('this kernel is not vulnerable to DirtyFrag', exp)
+        # Issue #94 is not an end-of-file/capacity failure. The selected module
+        # is 12824 bytes (12832 padded), so every reported BZL1 carrier fits.
+        padded = (12824 + 15) & ~15
+        self.assertEqual(12832, padded)
+        self.assertEqual(12816, padded - 16)
+        for size in (51632, 102864, 237560):
+            self.assertGreater(size, padded)
+
     @unittest.skipUnless(shutil.which('cc'), 'C compiler needed for hook placement check')
     def test_dirtyfrag_code_cave_placement_bounds(self):
         source = (PROJECT / 'app/src/main/cpp/dirtyfrag/elf_parser.c').read_text()

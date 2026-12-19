@@ -40,6 +40,11 @@ internal object Cve99491Catalog {
 
     private val profiles = listOf(
         RuntimeProfile(
+            build = "S9480ZCU6BZL1",
+            release = "6.12.69-android16-6-pbf4a183-abogkiS9480ZCU6BZL1-4k",
+            sha256 = "241288432ca6531bef97114dce0a5f479b87bd413f34cc33ae1bb9dff3ee3cf4",
+        ),
+        RuntimeProfile(
             build = "S948BXXS7BZL3",
             release = "6.12.69-android16-6-p84ec37b-abogkiS948BXXS7BZL3-4k",
             sha256 = "a485cc6ffecc74e22827f9fd5fd819f67254422d745bbc8e979354c86ff00a73",

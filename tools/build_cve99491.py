@@ -36,6 +36,7 @@ SOURCES = (
     "ko_images.S",
 )
 PROFILES = (
+    "S9480ZCU6BZL1.profile",
     "S948BXXS7BZL3.profile",
     "S948BXXU7ZZLC.profile",
     "S948USQS7BZL5.profile",
@@ -179,6 +180,13 @@ def write_provenance(data: bytes) -> None:
             "commit": "a569e377eaa0f7a361e12bfc75b4311d35ae624f",
             "release": "v1.2",
             "license": "MIT",
+        },
+        "additional_profiles": {
+            "S9480ZCU6BZL1": {
+                "source": "FROOT 1.1 assets/cve99491/payload.sh, issue #94",
+                "apk_sha256": "e835964eded7b371808eaf1e8cc80f846e82fa846001e45f3608e301c5fc1136",
+                "tested_by_upstream": False,
+            },
         },
         "toolchain": {
             "ndk": NDK_VERSION,
