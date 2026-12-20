@@ -162,6 +162,7 @@ class Cve99491HostTests(unittest.TestCase):
 
     def test_preflight_precedes_exploit_and_invalid_cred_is_refused(self):
         main = self.exp[self.exp.index("int main(int argc, char **argv)"):]
+        self.assertLess(main.index("\"xsleep\""), main.index("ksu_materialize()"))
         self.assertLess(main.index("ksu_materialize()"), main.index("exploit_main(argc, argv)"))
         self.assertIn("CVE99491_PROFILE is required", self.endgame)
         self.assertLess(

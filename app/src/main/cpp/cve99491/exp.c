@@ -2175,6 +2175,13 @@ static int exploit_main(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
+    /* The parker re-execs this binary with an empty environment and argv
+     * "xsleep" so it can sit parked. It must not reach the profile gate:
+     * that gate is what printed a false ROOT FAIL on a successful run. */
+    if (argc > 1 && argv[1] && !strcmp(argv[1], "xsleep")) {
+        for (;;)
+            pause();
+    }
     s26u_profile_init();
     /* RMGU validates the exact runtime profile, kernel, backend and boot
      * markers before exploit_main() can touch uhid, tracefs or kernel state.
