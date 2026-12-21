@@ -124,6 +124,18 @@ REVIEWED_HISTORY_BRIDGES = {
     # only; another rewrite still needs review.
     ('kowsu', '4098c39088c9ca3720db97af2611ccc3d6a8800c'):
         '05fa1d8f58f9f31146c317c2e3ecd92eddf8101e',
+    # KowSU rewrote master after 05fa1d8 (28 behind, 31 ahead). UAPI is
+    # unchanged. The kernel now marks tasks through ksu_mark_task instead of
+    # the tracepoint flag helpers, and the syscall tracepoint manager was
+    # rewritten. ksud accepts any major version above 5 as GKI and clears
+    # crashrecovery.rescue_boot_count on a soft reboot. The Samsung patch is
+    # rebased onto that manager: the RKP kprobe fallback still runs only when
+    # the dispatcher is unavailable, and tp_marker releases creds through
+    # ksu_put_cred. Commit count rises 2800 -> 2803, so the next driver
+    # version is 32803. Exact base/anchor only; another rewrite still needs
+    # review.
+    ('kowsu', '05fa1d8f58f9f31146c317c2e3ecd92eddf8101e'):
+        'df4de3f2aaabdcbf87397c1e494996820ef22328',
 }
 
 

@@ -54,7 +54,7 @@
       "rust": "1.98.1",
       "uapi": 7,
       "rebuild": false,
-      "compat_sha256": "3ae1e09694b3b34e897bb23b7f0d2c7f3adcd918331dccc57e18c5f6e59a76a0"
+      "compat_sha256": "fa872806dbf45e023ea0fa1116236047f9be852b7b50558e2c01f64702b47939"
     },
     "sukisu": {
       "repository": "shirkneko/SukiSU",
