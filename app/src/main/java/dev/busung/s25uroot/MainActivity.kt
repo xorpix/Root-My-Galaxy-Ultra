@@ -1559,7 +1559,6 @@ private fun OverviewPage(
                     painter = painterResource(R.drawable.ic_app_logo),
                     contentDescription = null,
                     modifier = Modifier.size(36.dp),
-                    tint = Color.Unspecified,
                 )
                 // Reserve room for the power button. A compact title fits on phones and can wrap
                 // at larger system font sizes, keeping the full app name readable.
