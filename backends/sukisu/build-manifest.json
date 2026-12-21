@@ -1,36 +1,36 @@
 {
-  "driver_version": 35198,
+  "driver_version": 35204,
   "uapi_version": 7,
-  "upstream_commit": "4d2be92086794b33afad813e7e032dab99a97623",
+  "upstream_commit": "0635e35c6e6348f3be3502b1cadc56dfa9684ba5",
   "rebased_patch": {
-    "path": "samsung-compat-35198.patch",
+    "path": "samsung-compat-35204.patch",
     "size": 75922,
     "sha256": "a8026de0b2fc8e135ee56e49df8e651a634af2cf5bf253357632e5ea41cecb5b"
   },
   "outputs": {
     "ksud": {
-      "size": 6666784,
-      "sha256": "745e42865bbecf063222465de5a8c454d6e8e06e927ddbafb30a8de8869dc38e"
+      "size": 6666944,
+      "sha256": "c4a99bfd9faef03e980655700ed48bfcb350722a691d21e1b30126a5b1b5a6ed"
     },
     "kernelsu.ko": {
       "size": 641264,
-      "sha256": "e4dc34f8d70611a86d6a36f5c54c0855ce21ba2b92d514d36279c394ea5a5510"
+      "sha256": "1e40598c687efd10fc584c1a97a359369e5fd61c84d8f88ab2bc18c743ca5e15"
     },
     "helper": {
       "size": 24232,
-      "sha256": "6c05ce10b9ddd32e261020c42024e32e00c618c266f819873345ee49fc419413"
+      "sha256": "c7ef770fbb3801cf3466218683cd8e48451a193ec0892d27e9dbec6f9533b3dd"
     }
   },
   "toolchains": {
     "daemon_rust": "1.98.1"
   },
-  "created_utc": "2026-12-19",
-  "app_base_commit": "45efaba9f3f48cf7a23d43325579cb5a737f03cd",
+  "created_utc": "2026-12-21",
+  "app_base_commit": "39f79a497e4c188a73882bbc495fd2ab92f6c9a9",
   "upstream_repository": "https://git.nya.shirkneko.top:20003/shirkneko/SukiSU",
-  "previous_upstream_commit": "936ec8d0317a626dc4df5d5c31dc909666059b05",
-  "upstream_commit_count": 4202,
+  "previous_upstream_commit": "4d2be92086794b33afad813e7e032dab99a97623",
+  "upstream_commit_count": 4208,
   "manager_required_uapi": 7,
-  "daemon_version": "manager-ci-2-g4d2be920",
+  "daemon_version": "3.0.1-1-g0635e35c",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -59,5 +59,5 @@
     "userspace/ksud/src/soft_reboot.rs": "26bfebc22ac9c9ed9b32abd757c75920f1db7dff57942f29af4298b549fc7af9",
     "userspace/ksud/src/utils.rs": "22bc085e31cce92a6ea2b1c42ee08c17eaed16402afff227ef70717dc3b4f37a"
   },
-  "app_version": "1.5.3"
+  "app_version": "1.5.4"
 }

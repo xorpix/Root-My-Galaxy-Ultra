@@ -22,15 +22,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-19",
-  "app_base_commit": "45efaba9f3f48cf7a23d43325579cb5a737f03cd",
+  "created_utc": "2026-12-21",
+  "app_base_commit": "39f79a497e4c188a73882bbc495fd2ab92f6c9a9",
   "upstream_repository": "https://github.com/KOWX712/KernelSU",
-  "upstream_commit": "05fa1d8f58f9f31146c317c2e3ecd92eddf8101e",
-  "upstream_commit_count": 2800,
-  "driver_version": 32800,
+  "upstream_commit": "df4de3f2aaabdcbf87397c1e494996820ef22328",
+  "upstream_commit_count": 2803,
+  "driver_version": 32803,
   "uapi_version": 7,
   "manager_required_uapi": 7,
-  "daemon_version": "3.3.2-33-g05fa1d8f",
+  "daemon_version": "3.3.2-36-gdf4de3f2",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -42,22 +42,22 @@
   "source_provenance": "RMGU KernelSU Samsung compatibility changes adapted to KowSU 6366f25b; upstream UAPI, version formula and manager signer retained.",
   "outputs": {
     "ksud": {
-      "size": 5572024,
-      "sha256": "2d770a603e37c2d21e3a824127bafb34656db8555a24d5b56e9b7818739c6886"
+      "size": 5573616,
+      "sha256": "2946458057d239dcce325c2915e5bbee47bdbd85a8ab1e3daa909adeb07646e3"
     },
     "kernelsu.ko": {
-      "size": 590248,
-      "sha256": "31f6a584a2d361efd7aadda87d4e7dbd27338d5a7e75f8fd59e8f27c8b075f76"
+      "size": 596872,
+      "sha256": "004853309971b26b2482aa7e8f808cea7285abbdf2d5e4dc2a791af9d996aea1"
     },
     "helper": {
       "size": 24232,
-      "sha256": "abdd60dfa85b55770238b2b2cea6e7513f75832150aa64865abc713a1b10d695"
+      "sha256": "b77a8bb22363b807f5454b6600f9876d4258ed54568fa94cbf4adb6095e5e296"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32800.patch",
-    "size": 73845,
-    "sha256": "3ae1e09694b3b34e897bb23b7f0d2c7f3adcd918331dccc57e18c5f6e59a76a0"
+    "path": "samsung-compat-32803.patch",
+    "size": 73953,
+    "sha256": "37ddb5f8de25a1f97647f4f1af2cdf2f3d9c3fa1e872d641882faeaa612c3aee"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "9f7461e9eccd399e94266a6dfb62a321121b26b1361509b937c9ee2acdff71a1",
@@ -70,17 +70,17 @@
     "kernel/hook/arm64/patch_memory.c": "8f0bf34a6c3889628bb71f2879824806546c0aed42f02c69936651d069ca5647",
     "kernel/hook/arm64/syscall_hook.c": "91700c8e01b9c323e5e32afd170a5270bccd620840bfbc9370298b8c9289ba4d",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
-    "kernel/hook/syscall_hook_manager.c": "74eeacd81a25013ec859ad8d53a2684e4badf489a5b3f41f59cef9bf13137b2d",
-    "kernel/hook/tp_marker.c": "1e967df61e68d00203aa470e281340661576619c4a0e84bcee0b8edd794e10b9",
+    "kernel/hook/syscall_hook_manager.c": "96ca88146575ceef42fcf86341f55e5021f1321e045a9678be7b587cdc533f55",
+    "kernel/hook/tp_marker.c": "5dbc08827a07533f54958bcdd749719f22b29da997066a6b3c07b2790a2a3b26",
     "kernel/include/ksu_samsung_kdp.h": "cbf754febc1afc5ba794f8d00ba9106bd6f292bee829e85ee058967a6a09177e",
-    "kernel/policy/app_profile.c": "81fe26b47b58412c391d4106a568666eb1ff1689f1c9a00d89eb1b496729a8ab",
+    "kernel/policy/app_profile.c": "f558a4bd8da1f473fa9d0ce81b8fdbaba09794c1242f1c3063829628a9fc5cf6",
     "kernel/selinux/selinux.c": "8acc0e979b9d2f242dd16af856dda99bb866f9a62781f71b18cacb1995d43489",
     "userspace/ksud/src/feature_id.rs": "6f92092de062cd592117e2d8d6a116730ed18a7be4f116e34ad275d80836a100",
     "userspace/ksud/src/late_load.rs": "9a0e6743a7b7cd260651bf215bd61203277e3b678abf115c31add44b9d2481e2",
-    "userspace/ksud/src/soft_reboot.rs": "3b4de8e7112f43240969ad16c0e4e6938713c814d77f832e7932d75e547af407",
+    "userspace/ksud/src/soft_reboot.rs": "894cbbd5c2a04718e8296efac6094568f3e8a46c993ea6090de99cd77048a7c8",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.5.3",
+  "app_version": "1.5.4",
   "previous_upstream_commit": "05fa1d8f58f9f31146c317c2e3ecd92eddf8101e",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

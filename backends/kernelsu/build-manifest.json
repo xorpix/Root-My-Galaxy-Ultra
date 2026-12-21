@@ -22,15 +22,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-19",
-  "app_base_commit": "45efaba9f3f48cf7a23d43325579cb5a737f03cd",
+  "created_utc": "2026-12-21",
+  "app_base_commit": "39f79a497e4c188a73882bbc495fd2ab92f6c9a9",
   "upstream_repository": "https://github.com/tiann/KernelSU",
-  "upstream_commit": "aa2bf79f14b2ccb416f6e9cf5cc7ff3d76210e15",
-  "upstream_commit_count": 2775,
-  "driver_version": 32775,
+  "upstream_commit": "dc48a9d7b929957d5d0204390aaa1d4f6e37f8e6",
+  "upstream_commit_count": 2776,
+  "driver_version": 32776,
   "uapi_version": 7,
   "manager_required_uapi": 7,
-  "daemon_version": "3.3.2-8-gaa2bf79f",
+  "daemon_version": "3.3.2-9-gdc48a9d7",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -43,19 +43,19 @@
   "outputs": {
     "ksud": {
       "size": 5559880,
-      "sha256": "a39c7d30e9d3828766a8fdf581cb79e374ef15b20ec1741c70b8579afe1bf8bd"
+      "sha256": "0a2e530026f3e5a5627fe345ae2817c7ec4257119cefb3dcae4aaadcba7efc5c"
     },
     "kernelsu.ko": {
       "size": 476664,
-      "sha256": "881a546edae1abb2bd729e02bdb1f5db06ea4f4e4f7686b3e188114635f20b2f"
+      "sha256": "17c7ec7ee3a9333e3800524312fefe24896836965226a10baa0a9739a4372f8a"
     },
     "helper": {
       "size": 24232,
-      "sha256": "42d1dfc4a62558c9721892202f7ba69bc26e81290269391e981bc80b1f9896a2"
+      "sha256": "216a83aa6466a1eb1c6c11e106e114ab7f60f6589dbe4e27a6d7bdcd46fa7a5c"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32775.patch",
+    "path": "samsung-compat-32776.patch",
     "size": 74371,
     "sha256": "8a92a6de995a73f7901e90a25b514c4a86f6d1f3fb239b898c797d4bbd9bb977"
   },
@@ -79,7 +79,7 @@
     "userspace/ksud/src/soft_reboot.rs": "894cbbd5c2a04718e8296efac6094568f3e8a46c993ea6090de99cd77048a7c8",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.5.3",
+  "app_version": "1.5.4",
   "previous_upstream_commit": "aa2bf79f14b2ccb416f6e9cf5cc7ff3d76210e15",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

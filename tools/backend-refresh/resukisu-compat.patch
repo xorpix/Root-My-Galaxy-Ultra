@@ -1,5 +1,5 @@
 diff --git a/kernel/Kbuild b/kernel/Kbuild
-index c21c745e5d5a9fcc92fc9e6ed44355398524fcdd..acc25572e9d0a937b5d5cf6b8692e3d1ed504919 100644
+index 2ca10eb0f2857bad48b8d3842c7b05b35c034250..bb01d528ff14bdc942dedc33a8d1d9edb2f594cf 100644
 --- a/kernel/Kbuild
 +++ b/kernel/Kbuild
 @@ -22,6 +22,8 @@ kernelsu-objs += manager/manager.o
