@@ -137,6 +137,11 @@ def daemon_release(target):
     if re.fullmatch(r'manager-ci(?:-\d+)?', version):
         # SukiSU Nova's current tag is manager-ci, not a semver release.
         return version
+    if re.fullmatch(r'g?[0-9a-f]{7,40}', version):
+        # git describe --always with no reachable tag returns a bare commit hash.
+        # SukiSU Nova uses a private Gitea server whose tags may not survive a
+        # shallow clone; pass the raw hash through rather than failing the build.
+        return target['daemon_version']
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?', version):
         raise ValueError('Unrecognized daemon release name')
     return version
