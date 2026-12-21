@@ -7,17 +7,17 @@
 **Temporary root for the Samsung Galaxy S26 Ultra (m3q) — your choice of
 KernelSU, KernelSU-Next, BakaSU, KowSU or SukiSU Nova.**
 
-![Android 16+](docs/assets/readme/android.svg)
-![Galaxy S26 Ultra · m3q](docs/assets/readme/device.svg)
-[![Apache 2.0 license](docs/assets/readme/license.svg)](LICENSE)
-[![Repository checks](docs/assets/readme/repository-checks.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
+![Android 16+](docs/assets/readme/android.svg?v=2)
+![Galaxy S26 Ultra · m3q](docs/assets/readme/device.svg?v=2)
+[![Apache 2.0 license](docs/assets/readme/license.svg?v=2)](LICENSE)
+[![Repository checks](docs/assets/readme/repository-checks.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
 
-[![Download latest release](docs/assets/readme/download.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
+[![Download latest release](docs/assets/readme/download.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
 
-[![Documentation](docs/assets/readme/documentation.svg)](docs/README.md) &ensp;
-[![Release notes](docs/assets/readme/release-notes.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) &ensp;
-[![Report an issue](docs/assets/readme/issue.svg)](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues) &ensp;
-[![Contributing](docs/assets/readme/contributing.svg)](CONTRIBUTING.md)
+[![Documentation](docs/assets/readme/documentation.svg?v=2)](docs/README.md) &ensp;
+[![Release notes](docs/assets/readme/release-notes.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) &ensp;
+[![Report an issue](docs/assets/readme/issue.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues) &ensp;
+[![Contributing](docs/assets/readme/contributing.svg?v=2)](CONTRIBUTING.md)
 
 </div>
 
