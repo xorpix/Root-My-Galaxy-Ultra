@@ -102,10 +102,11 @@ internal class Cve99491Launch(
             if (pending.isNotEmpty()) note(pending.toString())
             val code = process.exitValue()
             // The bridge's init returns ENODEV on purpose and the child reports
-            // module load rc=0. The marker wait can still time out when /dev/dfm0
-            // and the sysfs module entry are not visible, even though root is up.
+            // module load rc=0. The short native marker check can be inconclusive
+            // when /dev/dfm0 and the sysfs module entry are not visible, even
+            // though root is up. DfRunner performs the authoritative verification.
             if (loadConfirmed && code == 2) {
-                log("[*] Module load was confirmed; the daemon marker wait timed out")
+                log("[*] Module load was confirmed; native markers were inconclusive, verifying the backend")
                 return 0
             }
             return code

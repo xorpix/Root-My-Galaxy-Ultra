@@ -42,7 +42,9 @@ int g_s26u_profile_ready;
 
 #define RMGU_SUCCESS_MARKER "/dev/dfm0"
 #define RMGU_FAILURE_MARKER "/dev/dfm1"
-#define RMGU_BRIDGE_WAIT_MS 130000L
+/* Match DirtyFrag's short marker check. A missing marker is inconclusive:
+ * the app verifies the confirmed module load through its native probe or su. */
+#define RMGU_BRIDGE_WAIT_MS 5000L
 
 struct rmgu_ko_image {
     const char *flavor;
@@ -269,6 +271,6 @@ int ksu_finish(void)
         }
         usleep(100000);
     }
-    puts("[-] timed out waiting for the RMGU bridge markers");
+    puts("[rmgu] no bridge markers after the short check; app verification continues");
     return 2;
 }

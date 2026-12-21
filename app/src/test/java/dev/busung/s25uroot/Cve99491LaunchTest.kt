@@ -128,7 +128,7 @@ class Cve99491LaunchTest {
         val directory = kotlin.io.path.createTempDirectory("cve-launch-marker").toFile()
         val lines = mutableListOf<String>()
         val process = FakeProcess(
-            "[capcheck] module load rc=0\n[-] timed out waiting for the RMGU bridge markers\nROOT FAIL\n",
+            "[capcheck] module load rc=0\n[rmgu] no bridge markers after the short check; app verification continues\n",
             code = 2,
         )
         val launch = Cve99491Launch(
@@ -142,12 +142,13 @@ class Cve99491LaunchTest {
             exec = { _, _, _ -> process },
         )
         assertEquals(0, launch.run(payloads(directory)))
-        assertTrue(lines.any { it.contains("daemon marker wait timed out") })
+        assertTrue(lines.any { it.contains("native markers were inconclusive") })
+        assertFalse(lines.any { it.contains("ROOT FAIL") })
     }
 
     @Test fun markerTimeoutBeforeTheLoadStaysAFailure() = runBlocking {
         val directory = kotlin.io.path.createTempDirectory("cve-launch-marker-fail").toFile()
-        val process = FakeProcess("[-] timed out waiting for the RMGU bridge markers\nROOT FAIL\n", code = 2)
+        val process = FakeProcess("[rmgu] no bridge markers after the short check; app verification continues\n", code = 2)
         val launch = Cve99491Launch(
             ceilings = RunCeilings(1_000, 1_000, 1_000),
             log = {},

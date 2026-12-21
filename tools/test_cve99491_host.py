@@ -188,6 +188,21 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertIn("learn retry", self.exp)
         self.assertNotIn("usleep(180000)", self.exp)
 
+    def test_parker_exit_and_short_marker_check_do_not_print_false_failure(self):
+        main = self.exp[self.exp.index("int main(int argc, char **argv)"):]
+        parker = main.index('!strcmp(argv[1], "xsleep")')
+        self.assertLess(parker, main.index("s26u_profile_init();"))
+        self.assertLess(parker, main.index("ksu_materialize()"))
+        parker_exit = main[parker:main.index("s26u_profile_init();")]
+        self.assertIn("return 0;", parker_exit)
+        self.assertNotIn("pause()", parker_exit)
+        self.assertNotIn("pause()", main)
+        self.assertIn("if (r != 0 && r != 2)", main)
+        self.assertIn("#define RMGU_BRIDGE_WAIT_MS 5000L", self.endgame)
+        self.assertIn("no bridge markers after the short check; app verification continues",
+                      self.endgame)
+        self.assertNotIn("#define RMGU_BRIDGE_WAIT_MS 130000L", self.endgame)
+
     def test_loaded_profile_is_visible_to_the_endgame_unit(self):
         import os
         import tempfile
