@@ -10,7 +10,7 @@
   "outputs": {
     "ksud": {
       "size": 6666944,
-      "sha256": "c4a99bfd9faef03e980655700ed48bfcb350722a691d21e1b30126a5b1b5a6ed"
+      "sha256": "ea1045b2caf5909ec3392b1c41677e936f7bacad483115700ff64963541684d9"
     },
     "kernelsu.ko": {
       "size": 641264,
@@ -24,10 +24,10 @@
   "toolchains": {
     "daemon_rust": "1.98.1"
   },
-  "created_utc": "2026-12-21",
-  "app_base_commit": "39f79a497e4c188a73882bbc495fd2ab92f6c9a9",
+  "created_utc": "2026-12-22",
+  "app_base_commit": "74f8bfcbf5d790f6372c0d16e5f862d8555b4b00",
   "upstream_repository": "https://git.nya.shirkneko.top:20003/shirkneko/SukiSU",
-  "previous_upstream_commit": "4d2be92086794b33afad813e7e032dab99a97623",
+  "previous_upstream_commit": "0635e35c6e6348f3be3502b1cadc56dfa9684ba5",
   "upstream_commit_count": 4208,
   "manager_required_uapi": 7,
   "daemon_version": "3.0.1-1-g0635e35c",
@@ -59,5 +59,5 @@
     "userspace/ksud/src/soft_reboot.rs": "26bfebc22ac9c9ed9b32abd757c75920f1db7dff57942f29af4298b549fc7af9",
     "userspace/ksud/src/utils.rs": "22bc085e31cce92a6ea2b1c42ee08c17eaed16402afff227ef70717dc3b4f37a"
   },
-  "app_version": "1.5.4"
+  "app_version": "1.5.5"
 }
