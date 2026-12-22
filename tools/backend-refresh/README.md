@@ -11,12 +11,10 @@ five official source branches every **Monday at 03:17 UTC**:
 | KowSU | `KOWX712/KernelSU`, `master` | `kowsu` |
 | SukiSU Nova | `shirkneko/SukiSU` on its own git host, `main` | `sukisu` |
 
-A manual replacement release can skip one scheduled run. The workflow's
-`schedule_gate` records that UTC date with `--skip-date`. The recorded exception
-is 2026-12-08, which has passed, so Monday 14 December 2026 runs the normal
-check. The gate only affects the selected scheduled run.
-Manual runs and pull-request validation continue to run, and later Mondays
-resume the normal schedule.
+The [workflow schedule](../../.github/workflows/backend-refresh.yml) skips
+the scheduled run on **28 December 2026**. This one-date exception applies
+only to the scheduled release check. Manual runs, pull-request checks and
+the daily compatibility check continue as usual.
 
 When there are new commits or reviewed Samsung patch updates, it snapshots those revisions, builds each changed
 kernel driver and daemon as a matched pair, updates the bundled files and helper

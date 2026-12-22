@@ -1,25 +1,37 @@
-# S26 Ultra family support
+<a id="s26-ultra-family-support"></a>
 
-Regional and carrier variants share the bundled DirtyFrag route when their
-detected device and kernel match its build requirements. Each backend keeps its
-own verified daemon and bridge. Family recognition enables root
-attempts; it does not claim that every firmware or vendor kernel has been tested.
+# Galaxy S26 series support
+
+**Root My Galaxy Ultra** recognizes Snapdragon variants of the Galaxy S26,
+S26+ and S26 Ultra. The S26 and S26+ were added after 1.5.4 and still
+need testing on physical phones. The Exynos S26 and S26+ (`m1s` and
+`m2s`) are outside the supported family.
 
 ## Eligibility
+
+The app checks the model and device codename together. Regional suffixes
+and dual-SIM names can vary. A model number alone does not identify the
+chipset.
+
+| Phone | Model prefix | Device codename | Japanese carrier names |
+|---|---|---|---|
+| Galaxy S26 | `SM-S942` | `m1q` | `SC-51G`, `SCG36` |
+| Galaxy S26+ | `SM-S947` | `m2q` | `SC-52G`, `SCG38` |
+| Galaxy S26 Ultra | `SM-S948` | `m3q` | `SC-53G`, `SCG37` |
+
+The following requirements apply across the series.
 
 | Field | Requirement |
 |---|---|
 | Manufacturer | Samsung |
-| Model | SM-S948 plus a one- or two-character regional suffix, optionally /DS; or SC-53G / SCG37 |
-| Device codename | m3q |
 | Architecture / ABI | aarch64 / arm64-v8a |
 | Page size | 4096 bytes |
 | Android SDK | API 36 or newer |
 | Kernel | Full GKI release in the android16 / Linux 6.12 family |
 | Firmware incremental | Non-empty, captured from the running phone |
 
-This recognizes B, U, U1, W, N, 0, 0V and Japanese SM variants through the same
-family rule. Samsung's [Japanese device manuals](https://www.samsung.com/jp/support/mobile-devices/how-to-check-galaxy-online-manual/)
+The app accepts regional model numbers with a one- or two-character suffix
+and an optional `/DS`. Samsung's [Japanese device manuals](https://www.samsung.com/jp/support/mobile-devices/how-to-check-galaxy-online-manual/)
 list SC-53G and SCG37 as S26 Ultra carrier models.
 Samsung's [Knox device list](https://www.samsungknox.com/en/knox-platform/supported-devices/knox-device-attestation)
 documents additional regional names.
@@ -34,7 +46,7 @@ with Shizuku. [CVE-2026-99491](cve-2026-99491.md) is offered when `uname -r` is
 one of the five recorded releases, or another family variant whose GKI prebuilt
 matches (`p84ec37b` on December One UI 9.0, `p79489ee` on One UI 9.5 Beta 3,
 or `pbf4a183` on the issue #94 Hong Kong BZL1 candidate).
-Both of those prebuilts select CVE by default. DirtyFrag remains an explicit
+The [profile guide](cve-2026-99491.md) records the status of each build. DirtyFrag remains an explicit
 alternative there and is still the only method on every other eligible
 identity, including a different GKI prebuilt.
 
@@ -75,6 +87,21 @@ new kernel family still requires matching native builds.
 
 ## Validation
 
+### Changes since 1.5.4
+
+- **Galaxy S26 and S26+.** The new model checks have automated coverage.
+  Results for the Ultra below apply only to the phones and builds named.
+  On-device testing of the two new models, their managers, modules and
+  SusFS remains outstanding.
+- **Galaxy S26 Ultra.** The US unlocked model (`SM-S948U1`) received a
+  recognition fix tracked in [issue #97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97).
+  The Hong Kong build in [issue #94](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/94)
+  remains a candidate pending device validation.
+
+For reports, include the [release channel](../README.md#release-channels),
+build number and firmware. A successful build or a report from another
+project alone cannot confirm behavior on your phone.
+
 ### CVE-2026-99491 profiles
 
 [Issue #91](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/91) links a
@@ -82,14 +109,13 @@ community utility that reports One UI 9.5 Beta 3 working through
 CVE-2026-99491. RMGU ports that exploit with early kernel/profile validation,
 a null-credential guard and the existing five backend daemons. The
 [route guide](cve-2026-99491.md) lists the five recorded kernel releases, the
-GKI prebuilts other S26 Ultra variants may share, the artifact hash and the
+GKI prebuilts, the artifact hash and the
 remaining device-validation requirements.
 
 This integration is source- and host-qualified separately from phone testing.
 The upstream utility's result does not prove RMGU's bridge or any RMGU backend
 on a phone. Before-unlock remains DirtyFrag-only because the new exploit needs
 Shizuku; ordinary root-on-boot can wait for Shizuku through the cached route.
-
 
 ### One UI 9.5 beta
 
@@ -150,7 +176,7 @@ SusFS checks cover the same November family through its shared bundle.
 The maintainer reports multiple DFRpot successes on November firmware. These
 reports support using the existing route; they do not establish hardware
 validation of this RMGU build or every regional backend. No date cutoff or
-per-firmware allowlist is added. The tested 1.3.8 SusFS module is retained.
+per-firmware allowlist is added. The November tests refer to the module bundled at that time.
 
 Host tests cover regional/carrier names, all five backend choices, immutable
 payload staging, generated profile/cache round trips, changed-firmware refusal,

@@ -34,7 +34,7 @@
     <string name="appearance">Tashqi ko\'rinish</string>
     <string name="settings_section_payloads">Payload boshqaruvi</string>
     <string name="bundled_payloads_title">Ilovaga kiritilgan root payload’lari</string>
-    <string name="bundled_payloads_description">Galaxy S26 Ultra modellari uchun KernelSU, KernelSU-Next, BakaSU, KowSU va SukiSU Nova mavjud.</string>
+    <string name="bundled_payloads_description">KernelSU, KernelSU-Next, BakaSU, KowSU va SukiSU Nova ilovaga kiritilgan.</string>
     <string name="bundled_payloads_included">Kiritilgan</string>
     <string name="settings_section_run">Ishga tushirish boshqaruvi</string>
     <string name="settings_section_shizuku">Shizuku boshqaruvi</string>
@@ -871,7 +871,7 @@
     <string name="early_root_activate_helper">Yuklanish yordamchisini faollashtirish</string>
     <string name="early_root_helper_unavailable">Yuklanish yordamchisi javob bermayapti. Avtomatik qayta urinilmoqda… Muammo davom etsa, uni Odin’ga kirishni saqlash bo‘limida faollashtiring.</string>
     <string name="early_root_device_unavailable">Yuklanish yordamchisi yadro identifikatorini o‘qiy olmadi. Uni Odin’ga kirishni saqlash bo‘limida yangilang va telefonni to‘liq qayta ishga tushiring.</string>
-    <string name="early_root_unsupported">Qo‘llab-quvvatlanadigan S26 Ultra proshivkasida ilovaga kiritilgan DirtyFrag backendi bilan mavjud.</string>
+    <string name="early_root_unsupported">Bu funksiya uchun mos proshivka va ilovaga kiritilgan DirtyFrag backendi kerak.</string>
     <string name="early_root_starting">Root huquqi tiklanmoqda…</string>
     <string name="early_root_setup">Root sozlamalari yakunlanmoqda…</string>
     <string name="early_root_failed">Qulf ochilishidan oldingi root jarayoni tugamadi.</string>

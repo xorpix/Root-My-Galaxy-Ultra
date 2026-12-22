@@ -34,7 +34,7 @@
     <string name="appearance">Görünüm</string>
     <string name="settings_section_payloads">Yük yönetimi</string>
     <string name="bundled_payloads_title">Dahili root payload’ları</string>
-    <string name="bundled_payloads_description">Galaxy S26 Ultra modelleri için KernelSU, KernelSU-Next, BakaSU, KowSU ve SukiSU Nova içerir.</string>
+    <string name="bundled_payloads_description">KernelSU, KernelSU-Next, BakaSU, KowSU ve SukiSU Nova içerir.</string>
     <string name="bundled_payloads_included">Dahil</string>
     <string name="settings_section_run">Çalıştırma yönetimi</string>
     <string name="settings_section_shizuku">Shizuku yönetimi</string>
@@ -871,7 +871,7 @@
     <string name="early_root_activate_helper">Açılış yardımcısını etkinleştir</string>
     <string name="early_root_helper_unavailable">Açılış yardımcısı yanıt vermiyor. Otomatik olarak yeniden deneniyor… Sorun sürerse Odin erişimini koru bölümünden etkinleştirin.</string>
     <string name="early_root_device_unavailable">Açılış yardımcısı çekirdek kimliğini okuyamadı. Odin erişimini koru bölümünden güncelleyin ve telefonu tamamen yeniden başlatın.</string>
-    <string name="early_root_unsupported">Desteklenen S26 Ultra yazılımında, uygulamadaki DirtyFrag arka ucuyla kullanılabilir.</string>
+    <string name="early_root_unsupported">Bu özellik için uyumlu bir cihaz yazılımı ve yerleşik DirtyFrag arka ucu gerekir.</string>
     <string name="early_root_starting">Root erişimi geri yükleniyor…</string>
     <string name="early_root_setup">Root kurulumu tamamlanıyor…</string>
     <string name="early_root_failed">Kilit açmadan önce root işlemi tamamlanamadı.</string>

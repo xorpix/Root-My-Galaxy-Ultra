@@ -1,15 +1,19 @@
 # Documentation
 
-Start with the [project README](../README.md) for the current application
-overview and the [published releases](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
-for version-specific changes. The source checkout and a published APK can refer
-to different revisions.
+Start with the [project overview](../README.md) for the Snapdragon Galaxy S26,
+S26+ and S26 Ultra. The [support guide](S26-ULTRA-SUPPORT.md) separates model
+recognition from testing on physical devices.
+
+Check the [latest stable release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
+for published changes. A [CI prerelease](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
+can share its version number with a stable build. See [release channels](../README.md#release-channels)
+for the differences. Checked-in release notes may describe an upcoming build.
 
 ## Guides and repository references
 
 | Topic | Reference |
 |---|---|
-| Device support and validation scope | [S26 Ultra support](S26-ULTRA-SUPPORT.md) |
+| Device support and validation scope | [Galaxy S26 series support](S26-ULTRA-SUPPORT.md) |
 | CVE-2026-99491 route | [Integration, safety and validation](cve-2026-99491.md) |
 | Before-unlock setting | [Root before first unlock](root-before-unlock.md) |
 | Download Mode helper | [D2 helper guide](d2-fix.md) |

@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Fill in the details you have. Logs and attachments are optional if you cannot collect them.
-        Review logs and bug reports for personal information before posting them publicly.
+        Remove personal information, identifiers and tokens from logs and attachments before posting them publicly.
 
   - type: textarea
     id: description
@@ -40,8 +40,8 @@ body:
     id: app-version
     attributes:
       label: App version
-      description: Include the build code if available. If this is a test build, include its name or link.
-      placeholder: Version and build code
+      description: Include the version and build code. For a prerelease, include the CI build number or link.
+      placeholder: "For example, 1.5.4 stable or 1.5.4 CI build 185"
     validations:
       required: true
 
@@ -51,7 +51,10 @@ body:
       label: Device and setup
       description: Include what you know and write "unknown" for details you cannot find. Use the full model and firmware build number.
       placeholder: |
-        Device/model (for example, SM-S948B):
+        Phone (Galaxy S26, S26+ or S26 Ultra):
+        Full model number (including regional suffix):
+        Chipset (Snapdragon, Exynos or unknown):
+        Device codename (if known):
         Firmware/build number:
         Android / One UI version:
         Kernel version:
@@ -84,8 +87,8 @@ body:
         ```sh
         adb bugreport bugreport.zip
         ```
-        Attach the ZIP here. If you cannot collect or share it, say so.
-      placeholder: Attach bugreport.zip, or explain why it is unavailable.
+        Share only the relevant excerpts after removing private data. You can leave this field empty.
+      placeholder: Paste a redacted excerpt if available.
     validations:
       required: false
 

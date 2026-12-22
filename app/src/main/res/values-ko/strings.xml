@@ -34,7 +34,7 @@
     <string name="appearance">화면</string>
     <string name="settings_section_payloads">페이로드 관리</string>
     <string name="bundled_payloads_title">내장 root 페이로드</string>
-    <string name="bundled_payloads_description">Galaxy S26 Ultra 모델용 KernelSU, KernelSU-Next, BakaSU, KowSU 및 SukiSU Nova가 포함되어 있습니다.</string>
+    <string name="bundled_payloads_description">KernelSU, KernelSU-Next, BakaSU, KowSU 및 SukiSU Nova가 포함되어 있습니다.</string>
     <string name="bundled_payloads_included">포함됨</string>
     <string name="settings_section_run">실행 관리</string>
     <string name="settings_section_shizuku">Shizuku 관리</string>
@@ -866,7 +866,7 @@
     <string name="early_root_activate_helper">부팅 도우미 활성화</string>
     <string name="early_root_helper_unavailable">부팅 도우미가 응답하지 않습니다. 자동으로 다시 시도합니다… 문제가 계속되면 Odin 접근 유지에서 활성화하세요.</string>
     <string name="early_root_device_unavailable">부팅 도우미가 커널 식별 정보를 읽지 못했습니다. Odin 접근 유지에서 업데이트한 후 완전히 재부팅하세요.</string>
-    <string name="early_root_unsupported">지원되는 S26 Ultra 펌웨어에서 내장 DirtyFrag 백엔드로 사용할 수 있습니다.</string>
+    <string name="early_root_unsupported">이 기능을 사용하려면 호환되는 펌웨어와 내장 DirtyFrag 백엔드가 필요합니다.</string>
     <string name="early_root_starting">루트 복원 중…</string>
     <string name="early_root_setup">루트 설정 마무리 중…</string>
     <string name="early_root_failed">잠금 해제 전 루트 복원이 완료되지 않았습니다.</string>

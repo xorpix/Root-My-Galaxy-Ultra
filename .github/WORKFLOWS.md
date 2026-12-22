@@ -8,12 +8,12 @@ exact event filters, permissions and job conditions.
 | Workflow | Responsibility |
 |---|---|
 | [Repository checks](workflows/repository-checks.yml) | Local documentation targets and offline back-merge regression tests on relevant pushes and pull requests |
-| [Back-merge](workflows/backmerge.yml) | Bring `main` into `dev` after a `main` push or manual request; divergent branches receive a pull request |
-| [CI Build](workflows/ci.yml) | Integration builds and prereleases for `dev`, with a manual dispatch option |
-| [Release Build](workflows/release.yml) | Stable release builds; automatic publication is restricted to qualifying release-note commits, with a manual dispatch option |
-| [Daily backend compatibility](workflows/backend-compatibility.yml) | Source and compatibility checks with a bot-owned alert for failures |
-| [Weekly backend release](workflows/backend-refresh.yml) | Scheduled backend build and release process; see its [reference guide](../tools/backend-refresh/README.md) |
-| [Translation checks](workflows/translations.yml) | Resource consistency checks on relevant pushes and pull requests |
+| [Back-merge](workflows/backmerge.yml) | Sync `dev` after a `main` push or manual request. Opening a PR for diverged branches requires permission from the repository. |
+| [CI Build](workflows/ci.yml) | Publish prereleases on `dev` pushes or from the branch selected for a manual run. CI builds can share a stable version number. |
+| [Release Build](workflows/release.yml) | Publish on qualifying release-note commits or by manual request. Adding draft notes alone does not publish a release. |
+| [Daily backend compatibility](workflows/backend-compatibility.yml) | Check compatibility daily at 02:43 UTC and report failures without publishing a release. |
+| [Weekly backend release](workflows/backend-refresh.yml) | Check for changes on Mondays at 03:17 UTC. See the [schedule and exceptions](../tools/backend-refresh/README.md). |
+| [Translation checks](workflows/translations.yml) | Check translations, compile Android resources and run app unit tests on relevant pushes and pull requests. |
 
 ## Qualification
 

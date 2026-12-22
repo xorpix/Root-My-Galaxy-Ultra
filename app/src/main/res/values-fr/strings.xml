@@ -34,7 +34,7 @@
     <string name="appearance">Apparence</string>
     <string name="settings_section_payloads">Gestion des charges utiles</string>
     <string name="bundled_payloads_title">Charges utiles root intégrées</string>
-    <string name="bundled_payloads_description">Inclut KernelSU, KernelSU-Next, BakaSU, KowSU et SukiSU Nova pour les variantes Galaxy S26 Ultra.</string>
+    <string name="bundled_payloads_description">Inclut KernelSU, KernelSU-Next, BakaSU, KowSU et SukiSU Nova.</string>
     <string name="bundled_payloads_included">Inclus</string>
     <string name="settings_section_run">Gestion des exécutions</string>
     <string name="settings_section_shizuku">Gestion de Shizuku</string>
@@ -876,7 +876,7 @@
     <string name="early_root_activate_helper">Activer l’assistant de démarrage</string>
     <string name="early_root_helper_unavailable">L’assistant de démarrage ne répond pas. Nouvelle tentative automatique… Si le problème persiste, activez-le dans Garder Odin accessible.</string>
     <string name="early_root_device_unavailable">L’assistant n’a pas pu lire l’identité du noyau. Mettez-le à jour dans Garder Odin accessible, puis redémarrez complètement le téléphone.</string>
-    <string name="early_root_unsupported">Disponible avec le backend DirtyFrag intégré sur les firmwares S26 Ultra compatibles.</string>
+    <string name="early_root_unsupported">Cette fonction nécessite un micrologiciel compatible et le backend DirtyFrag intégré.</string>
     <string name="early_root_starting">Rétablissement de l’accès root…</string>
     <string name="early_root_setup">Finalisation de la configuration root…</string>
     <string name="early_root_failed">Le rétablissement précoce du root n’a pas abouti.</string>

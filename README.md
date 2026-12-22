@@ -4,11 +4,10 @@
 
 # Root My Galaxy Ultra
 
-**Temporary root for the Samsung Galaxy S26 Ultra (m3q) — your choice of
-KernelSU, KernelSU-Next, BakaSU, KowSU or SukiSU Nova.**
+**Temporary root for the Samsung Galaxy S26 series (Snapdragon only).**
 
 ![Android 16+](docs/assets/readme/android.svg?v=2)
-![Galaxy S26 Ultra · m3q](docs/assets/readme/device.svg?v=2)
+![Galaxy S26, S26+ and S26 Ultra](docs/assets/readme/device.svg?v=3)
 [![Apache 2.0 license](docs/assets/readme/license.svg?v=2)](LICENSE)
 [![Repository checks](docs/assets/readme/repository-checks.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
 
@@ -16,10 +15,15 @@ KernelSU, KernelSU-Next, BakaSU, KowSU or SukiSU Nova.**
 
 [![Documentation](docs/assets/readme/documentation.svg?v=2)](docs/README.md) &ensp;
 [![Release notes](docs/assets/readme/release-notes.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) &ensp;
-[![Report an issue](docs/assets/readme/issue.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues) &ensp;
+[![Report an issue](docs/assets/readme/issue.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/new?template=bug_report.yml) &ensp;
 [![Contributing](docs/assets/readme/contributing.svg?v=2)](CONTRIBUTING.md)
 
 </div>
+
+> [!NOTE]
+> **Galaxy S26 and S26+** support was added after 1.5.4 and still needs
+> testing on physical phones. Exynos variants are unsupported.
+> See [release channels](#release-channels) for the builds that include these changes.
 
 > [!WARNING]
 > A root attempt can freeze or reboot the phone. Begin from a full reboot and
@@ -37,15 +41,16 @@ optional automatic restoration, including
 |---|---|
 | **Temporary root, on demand** | Re-activate after any reboot from the app — or automate it. |
 | **Five backends** | KernelSU · KernelSU-Next · BakaSU · KowSU · SukiSU Nova, one per boot. |
-| **SusFS integration** | One shared module covers the whole Snapdragon S26 family. |
+| **SusFS integration** | One shared module, with compatibility checked separately on each device. |
 | **Fully offline payloads** | Every root payload ships inside the APK. |
 | **Boot automation** | Optional root-on-boot and root-before-first-unlock. |
-| **Self-updating** | Weekly CI rebuilds drivers from upstream and publishes releases. |
+| **Updates** | The app checks for stable releases. Development builds are marked as prereleases. |
 
 <a id="-contents"></a>
 
 ## Contents
 
+- [Release channels](#release-channels)
 - [Device and kernel support](#device-support)
 - [Getting started](#getting-started)
 - [Backends and manager apps](#backends)
@@ -57,17 +62,39 @@ optional automatic restoration, including
 - [Screenshots](#screenshots)
 - [Credits and source notes](#credits)
 
+## Release channels
+
+The download button and the in-app update check use the
+[latest stable release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest).
+The `main` branch can include changes that have yet to ship.
+
+The [1.5.5 notes](docs/release-notes/1.5.5.md) cover two changes since 1.5.4.
+
+- **CI build 184** corrected recognition of the US unlocked Galaxy S26 Ultra
+  (`SM-S948U1`, [#97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97)).
+- **CI build 185** added the Snapdragon Galaxy S26 and S26+.
+
+[CI prereleases](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) can
+share a version number with a stable APK. Include the CI build number or commit
+when reporting a problem.
+
 <a id="device-support"></a>
 <a id="-device-and-kernel-support"></a>
 
 ## Device and kernel support
 
-The app recognizes regional Snapdragon S26 family models — `SM-S942`
-(**m1q**), `SM-S947` (**m2q**) and `SM-S948` (**m3q**), including dual-SIM
-names, and the Japanese carrier models `SC-51G`/`SCG36`, `SC-52G`/`SCG38`
-and `SC-53G`/`SCG37`. The model tier must pair with its codename. All routes
-require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**. The Exynos
-S26/S26+ (`m1s`/`m2s`) are not eligible.
+The model and device codename must match. The same model prefix can appear
+on phones with different chipsets.
+
+| Samsung model | Snapdragon codename | Validation |
+|---|---|---|
+| Galaxy S26 | `m1q` | On-device testing pending |
+| Galaxy S26+ | `m2q` | On-device testing pending |
+| Galaxy S26 Ultra | `m3q` | Results vary by firmware and backend |
+
+The [device support guide](docs/S26-ULTRA-SUPPORT.md) lists regional names,
+carrier variants and the evidence for each reported result. All three models
+require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
 
 | Model / build | Kernel requirement | Root method | Shizuku required for rooting |
 |---|---|---|---|
@@ -85,36 +112,13 @@ with Shizuku and RMGU's existing five backend daemons. It is the default on
 December One UI 9.0 (`p84ec37b`), One UI 9.5 Beta 3 (`p79489ee`) and the issue #94
 Hong Kong BZL1 candidate (`pbf4a183`), including other S26 family unames that
 share the corresponding prebuilt. DirtyFrag remains an explicit alternative on
-those kernels. Nearby or unknown kernels keep DirtyFrag. BZJA (`S948BXXU5BZJA`)
-root and SusFS have been confirmed by the maintainer; users have also reported
-successful tests on other S26 Ultra variants.
-
-November 2026 firmware, including BZK1, uses the same automatic family route
-across regional models; it needs no separate firmware profile. The maintainer
-reports multiple successful November tests with DFRpot. These support the root
-method's continued availability, while each RMGU backend still needs validation
-on the particular phone. After a firmware update, start a fresh root run so the
-app selects payloads for the phone's current identity.
-
-One UI 9.5 beta is covered by the same family route across S26 Ultra variants.
-[Issue #68](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/68#issuecomment-7194900395)
-reports working DirtyFrag/KernelSU on SM-S948B / `S948BXXU6ZZKN`, retaining an
-`android16` / Linux `6.12.69` kernel. Regional model, backend selection, SusFS
-eligibility and boot-policy renewal have automated beta coverage. The report
-does not establish phone testing of every regional variant or RMGU backend.
-
-A [community report for One UI 9.5 Beta 2](https://xdaforums.com/t/i-released-a-temporary-kernelsu-root-launcher-for-the-korean-galaxy-s26-ultra-sm-s948n-azg3-firmware.4798629/page-45#post-90841907)
-shows `S948BXXU6ZZKU` (SM-S948B), Android 17 and an `android16` /
-Linux `6.12.69` kernel with KernelSU active. The report does not identify
-the RMGU APK version or establish SusFS and other-backend results.
+those kernels. Nearby or unknown kernels keep DirtyFrag.
 
 > [!IMPORTANT]
-> **Recognition is not a hardware-test result.** Patched firmware can block
-> either exploit, and a compatible kernel family does not by itself verify Samsung
-> backend loading. Other kernel families and 16 KB pages need matching native
-> payloads before they can be enabled.
+> **Device recognition alone cannot confirm compatibility.** A firmware update
+> can change the result. The [device reports](docs/S26-ULTRA-SUPPORT.md#validation)
+> for November firmware and the One UI 9.5 betas refer to specific Ultra builds.
 
-See the [S26 Ultra support rules and validation](docs/S26-ULTRA-SUPPORT.md).
 Recorded identities and artifact checksums are in the
 [AZHL catalog](app/src/main/assets/azhl/catalog.json),
 [DirtyFrag catalog](app/src/main/assets/df/catalog.json) and
@@ -143,7 +147,9 @@ after boot** before launching the payload; a longer configured settle time
 still applies. It prevents another app-level M3Q launch in the same boot.
 After a failure, perform a full reboot before trying again.
 
-### S26 Ultra variants — DirtyFrag
+<a id="s26-ultra-variants--dirtyfrag"></a>
+
+### DirtyFrag
 
 Start from a full reboot, choose the backend and start the root run from Home.
 **Shizuku and wireless debugging are not needed for this root method**, and
@@ -152,15 +158,14 @@ the AZHL three-minute settle requirement does not apply.
 Wait for the result, then confirm the backend is working in its manager.
 A failure or timeout needs a full reboot before another attempt.
 
-### S948 kernels on a tested GKI prebuilt — CVE-2026-99491
+<a id="s948-kernels-on-a-tested-gki-prebuilt--cve-2026-99491"></a>
+
+### CVE-2026-99491
 
 Start from a full reboot. Start Shizuku through **wireless debugging** as shell
-UID 2000 and grant RMGU access. The app offers this route for the five recorded
-releases in the [CVE guide](docs/cve-2026-99491.md), and for any other S26 Ultra
-variant whose GKI prebuilt id matches (`p84ec37b`, `p79489ee` or `pbf4a183`). A
-different prebuilt stays on DirtyFrag. December One UI 9.0, Beta 3 and the
-Hong Kong BZL1 candidate select CVE by default. The run uses the
-same backend, module controls, verification and recovery flow as DirtyFrag.
+UID 2000 and grant RMGU access. The [CVE guide](docs/cve-2026-99491.md)
+distinguishes recorded builds from candidates awaiting device validation.
+The run uses the same backend, module controls, verification and recovery flow as DirtyFrag.
 Before-first-unlock remains DirtyFrag-only and is hidden where CVE is the default.
 
 <a id="backends"></a>
@@ -226,8 +231,8 @@ separate from the bundled root payloads.
 ## SusFS and automatic app protection
 
 After activating root, grant Root My Galaxy Ultra superuser access in your manager,
-then enable SusFS in the app. One shared module serves the S26 Ultra family,
-including regional models such as SM-S948N. No per-firmware profile is required.
+then enable SusFS in the app. The app ships one shared module.
+The new S26 and S26+ entries still need independent SusFS testing.
 The basic target is an ARM64 Android 16 / Linux 6.12 kernel with 4 KB pages.
 
 The app verifies the shared bundle's module and helper checksums. The loader
@@ -283,7 +288,7 @@ that feature.
 
 | Symptom | What to check |
 |---|---|
-| Unsupported device or kernel | Check the S26 Ultra model/codename, kernel family, ABI and page size. AZHL/GhostLock still requires its exact recorded build. |
+| Unsupported device or kernel | Check the [device support guide](docs/S26-ULTRA-SUPPORT.md) and the release notes for your exact app build. Include the chipset and firmware in any report. |
 | Failed attempt, freeze or reboot | Fully reboot before trying again. Keep the failed run log; repeated retries in one boot are not a recovery method. |
 | Root works, but a module does not | Check the module's requirements and its manager logs. Successful root does not confirm that every module or injection framework has initialized. |
 | Manager works, but this app's root actions fail | Grant this app superuser permission in the selected manager. |
@@ -291,24 +296,25 @@ that feature.
 | “Invalid auth token” from Shizuku | Delete the saved start token if unused, or replace it with the token supplied by your Shizuku build. |
 | Root disappears after reboot | This is temporary root. Run the app again or configure Root on boot. For automatic restoration at the first PIN screen, follow the [before-unlock setup guide](docs/root-before-unlock.md). |
 
-For a bug report, export the affected run from **History** and include the app
-version/build code, firmware, selected backend, last successful stage and whether
-the phone froze or rebooted. **Logs** contains the app's general diagnostic log.
+Use the [bug report form](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/new?template=bug_report.yml).
+Include the full model number, chipset if known, firmware, app version and build
+number. **History** contains individual runs and **Logs** contains general
+diagnostics. Note the last successful stage and any freeze or reboot.
 
 > [!TIP]
-> Review exported logs for personal information before posting them publicly.
+> Public issues and attachments are visible to everyone. Remove device
+> identifiers, account details and tokens before sharing logs.
 
 <a id="updates"></a>
 <a id="-automatic-backend-updates"></a>
 
 ## Automatic backend updates
 
-The [weekly build workflow](tools/backend-refresh/README.md) checks official KernelSU,
-KernelSU-Next, BakaSU, KowSU and SukiSU Nova commits every Monday at 03:17 UTC. When sources change,
-it builds matched drivers/daemons, runs validation, signs the APK with the existing
-release key and publishes the next patch release. Unchanged weeks are skipped.
-Keep the build kit and `backends/` provenance records in git; the linked guide
-covers signing secrets, manual runs and failure recovery.
+The [daily check](.github/WORKFLOWS.md) validates upstream changes without
+publishing an APK. The [weekly workflow](tools/backend-refresh/README.md)
+normally runs on Mondays at 03:17 UTC. If a backend or a reviewed patch
+changes, it rebuilds the affected components and checks the APK before
+publication. An unchanged week produces no release.
 
 <a id="build"></a>
 <a id="-build-from-source"></a>
@@ -415,8 +421,8 @@ AZHL screenshots from an earlier build; labels may differ in current releases.
   reproduction of it. See [AZHL provenance](native/azhl/ORIGIN.md),
   [third-party notices](native/azhl/NOTICE) and
   [helper variant metadata](app/src/main/assets/m3q/helper-variants.json).
-- [diabl0w / DFRoot](https://github.com/diabl0w/DFRoot) — DirtyFrag integration
-  for eligible S26 Ultra variants. See [DirtyFrag provenance and licensing notes](app/src/main/cpp/dirtyfrag/DF_ORIGIN.md).
+- [diabl0w / DFRoot](https://github.com/diabl0w/DFRoot) — DirtyFrag integration.
+  See [DirtyFrag provenance and licensing notes](app/src/main/cpp/dirtyfrag/DF_ORIGIN.md).
 - **woshigenm, gsmchen and jonrazta89** — CVE-2026-99491 research, Samsung port
   and 1Root-S26 integration. See [RMGU's port provenance](app/src/main/cpp/cve99491/ORIGIN.md).
 - **SusFS contributors** — native module integration; [Samsung source and validation](docs/susfs-repairs-20261103/README.md) and [module licensing notices](app/src/main/assets/susfs/NOTICE.txt).

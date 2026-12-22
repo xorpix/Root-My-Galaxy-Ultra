@@ -12,7 +12,7 @@
     <string name="early_root_activate_helper">Activate boot helper</string>
     <string name="early_root_helper_unavailable">The boot helper is not responding. Retrying automatically… If this continues, activate it under Keep Odin reachable.</string>
     <string name="early_root_device_unavailable">The boot helper could not read the kernel identity. Update it under Keep Odin reachable, then fully reboot.</string>
-    <string name="early_root_unsupported">Available with the bundled DirtyFrag backend on supported S26 Ultra firmware.</string>
+    <string name="early_root_unsupported">This feature requires compatible firmware and the bundled DirtyFrag backend.</string>
     <string name="early_root_starting">Restoring root…</string>
     <string name="early_root_setup">Finishing root setup…</string>
     <string name="early_root_failed">Early root did not finish.</string>

@@ -34,7 +34,7 @@
     <string name="appearance">外觀</string>
     <string name="settings_section_payloads">酬載管理</string>
     <string name="bundled_payloads_title">內建 root 酬載</string>
-    <string name="bundled_payloads_description">包含適用於 Galaxy S26 Ultra 各機型的 KernelSU、KernelSU-Next、BakaSU、KowSU 和 SukiSU Nova。</string>
+    <string name="bundled_payloads_description">內含 KernelSU、KernelSU-Next、BakaSU、KowSU 和 SukiSU Nova。</string>
     <string name="bundled_payloads_included">已包含</string>
     <string name="settings_section_run">執行管理</string>
     <string name="settings_section_shizuku">Shizuku 管理</string>
@@ -866,7 +866,7 @@
     <string name="early_root_activate_helper">啟用啟動輔助程式</string>
     <string name="early_root_helper_unavailable">啟動輔助程式沒有回應。正在自動重試… 如果問題持續，請在「保持 Odin 可存取」下啟用它。</string>
     <string name="early_root_device_unavailable">啟動輔助程式無法讀取核心識別資訊。請在「保持 Odin 可存取」下更新它，然後完整重新啟動手機。</string>
-    <string name="early_root_unsupported">適用於支援的 S26 Ultra 韌體，需要使用內建 DirtyFrag 後端。</string>
+    <string name="early_root_unsupported">此功能需要相容的韌體和內建的 DirtyFrag 後端。</string>
     <string name="early_root_starting">正在還原 root…</string>
     <string name="early_root_setup">正在完成 root 設定…</string>
     <string name="early_root_failed">首次解鎖前的 root 還原未完成。</string>

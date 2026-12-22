@@ -1,9 +1,12 @@
 # Contributing
 
-Use the [bug report form](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/new?template=bug_report.yml)
-for problems and include the affected version and relevant logs. Review public
-attachments for personal information. Existing setup and support documentation
-is indexed in [docs/README.md](docs/README.md).
+Use the [bug report form](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/new?template=bug_report.yml).
+Include the phone model, chipset if known, firmware and app build. A CI build
+can have the same version as a stable release, so include its run number or
+link. Remove personal information and tokens from public attachments.
+
+See the [documentation index](docs/README.md) for guides and the
+[device support record](docs/S26-ULTRA-SUPPORT.md) for validation history.
 
 ## Changes and review
 
@@ -12,10 +15,14 @@ resulting behavior, the checks actually run, and any remaining validation.
 Distinguish host tests, build checks and device testing; record the device and
 revision when claiming a device result.
 
-`main` contains the stable source, and `dev` is the integration branch. The
-[back-merge workflow](.github/workflows/backmerge.yml) brings `main` changes into
-`dev`: it fast-forwards an ancestor, or opens a pull request when both branches
-have independent changes. Preserve those independent changes during review.
+`main` is the release branch. It can include changes awaiting publication.
+Use the [published tag](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
+to identify the stable source. `dev` is the integration branch.
+
+The [back-merge workflow](.github/workflows/backmerge.yml) can fast-forward
+`dev` when it has no independent changes. If the branches diverge, the
+workflow needs permission to open a pull request. Review both histories
+before merging.
 
 ## Repository checks
 

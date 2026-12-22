@@ -34,7 +34,7 @@
     <string name="appearance">Aparência</string>
     <string name="settings_section_payloads">Gerenciamento de payloads</string>
     <string name="bundled_payloads_title">Payloads de root integrados</string>
-    <string name="bundled_payloads_description">Inclui KernelSU, KernelSU-Next, BakaSU, KowSU e SukiSU Nova para variantes Galaxy S26 Ultra.</string>
+    <string name="bundled_payloads_description">Inclui KernelSU, KernelSU-Next, BakaSU, KowSU e SukiSU Nova.</string>
     <string name="bundled_payloads_included">Incluído</string>
     <string name="settings_section_run">Gerenciamento de execuções</string>
     <string name="settings_section_shizuku">Gerenciamento do Shizuku</string>
@@ -876,7 +876,7 @@
     <string name="early_root_activate_helper">Ativar auxiliar de inicialização</string>
     <string name="early_root_helper_unavailable">O auxiliar não está respondendo. Tentando novamente automaticamente… Se continuar, ative-o em Manter o Odin acessível.</string>
     <string name="early_root_device_unavailable">O auxiliar não conseguiu ler a identificação do kernel. Atualize-o em Manter o Odin acessível e reinicie completamente o telefone.</string>
-    <string name="early_root_unsupported">Disponível com o backend DirtyFrag integrado em firmwares S26 Ultra compatíveis.</string>
+    <string name="early_root_unsupported">Este recurso requer um firmware compatível e o backend DirtyFrag integrado.</string>
     <string name="early_root_starting">Restaurando root…</string>
     <string name="early_root_setup">Concluindo configuração do root…</string>
     <string name="early_root_failed">A restauração antecipada do root não foi concluída.</string>

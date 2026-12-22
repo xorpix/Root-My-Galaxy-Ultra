@@ -34,7 +34,7 @@
     <string name="appearance">Оформление</string>
     <string name="settings_section_payloads">Пейлоады</string>
     <string name="bundled_payloads_title">Встроенные пейлоады</string>
-    <string name="bundled_payloads_description">Включает KernelSU, KernelSU-Next, BakaSU, KowSU и SukiSU Nova для разных моделей Galaxy S26 Ultra.</string>
+    <string name="bundled_payloads_description">В комплект входят KernelSU, KernelSU-Next, BakaSU, KowSU и SukiSU Nova.</string>
     <string name="bundled_payloads_included">В составе приложения</string>
     <string name="settings_section_run">Запуск</string>
     <string name="settings_section_shizuku">Shizuku</string>
@@ -881,7 +881,7 @@
     <string name="early_root_activate_helper">Активировать помощник загрузки</string>
     <string name="early_root_helper_unavailable">Помощник загрузки не отвечает. Повторная попытка выполняется автоматически… Если проблема остаётся, активируйте его в разделе «Сохранять доступ к Odin».</string>
     <string name="early_root_device_unavailable">Помощник загрузки не смог определить ядро. Обновите его в разделе «Сохранять доступ к Odin», затем полностью перезагрузите телефон.</string>
-    <string name="early_root_unsupported">Доступно со встроенным DirtyFrag на поддерживаемых прошивках S26 Ultra.</string>
+    <string name="early_root_unsupported">Для этой функции нужны совместимая прошивка и встроенный бэкенд DirtyFrag.</string>
     <string name="early_root_starting">Восстановление root-доступа…</string>
     <string name="early_root_setup">Завершение настройки root…</string>
     <string name="early_root_failed">Получение root до первой разблокировки не завершено.</string>

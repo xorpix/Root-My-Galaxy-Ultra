@@ -34,7 +34,7 @@
     <string name="appearance">Giao diện</string>
     <string name="settings_section_payloads">Quản lý payload</string>
     <string name="bundled_payloads_title">Payload root tích hợp</string>
-    <string name="bundled_payloads_description">Bao gồm KernelSU, KernelSU-Next, BakaSU, KowSU và SukiSU Nova cho các biến thể Galaxy S26 Ultra.</string>
+    <string name="bundled_payloads_description">Bao gồm KernelSU, KernelSU-Next, BakaSU, KowSU và SukiSU Nova.</string>
     <string name="bundled_payloads_included">Có sẵn</string>
     <string name="settings_section_run">Quản lý lần chạy</string>
     <string name="settings_section_shizuku">Quản lý Shizuku</string>
@@ -866,7 +866,7 @@
     <string name="early_root_activate_helper">Kích hoạt trợ lý khởi động</string>
     <string name="early_root_helper_unavailable">Trợ lý khởi động không phản hồi. Đang tự động thử lại… Nếu vẫn tiếp diễn, hãy kích hoạt tại Giữ quyền truy cập Odin.</string>
     <string name="early_root_device_unavailable">Trợ lý không đọc được thông tin nhận dạng kernel. Cập nhật tại Giữ quyền truy cập Odin rồi khởi động lại hoàn toàn điện thoại.</string>
-    <string name="early_root_unsupported">Khả dụng với backend DirtyFrag tích hợp trên firmware S26 Ultra được hỗ trợ.</string>
+    <string name="early_root_unsupported">Tính năng này yêu cầu firmware tương thích và backend DirtyFrag tích hợp sẵn.</string>
     <string name="early_root_starting">Đang khôi phục root…</string>
     <string name="early_root_setup">Đang hoàn tất thiết lập root…</string>
     <string name="early_root_failed">Chưa hoàn tất khôi phục root trước khi mở khóa.</string>

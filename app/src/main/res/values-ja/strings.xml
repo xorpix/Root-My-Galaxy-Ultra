@@ -34,7 +34,7 @@
     <string name="appearance">外観</string>
     <string name="settings_section_payloads">ペイロード管理</string>
     <string name="bundled_payloads_title">内蔵の root ペイロード</string>
-    <string name="bundled_payloads_description">Galaxy S26 Ultraの各モデル向けに、KernelSU、KernelSU-Next、BakaSU、KowSU、SukiSU Novaを同梱しています。</string>
+    <string name="bundled_payloads_description">KernelSU、KernelSU-Next、BakaSU、KowSU、SukiSU Novaを同梱しています。</string>
     <string name="bundled_payloads_included">内蔵</string>
     <string name="settings_section_run">実行管理</string>
     <string name="settings_section_shizuku">Shizuku管理</string>
@@ -866,7 +866,7 @@
     <string name="early_root_activate_helper">起動ヘルパーを有効化</string>
     <string name="early_root_helper_unavailable">起動ヘルパーが応答していません。自動的に再試行します… 問題が続く場合は「Odinへのアクセスを維持」で有効にしてください。</string>
     <string name="early_root_device_unavailable">起動ヘルパーがカーネルの識別情報を読み取れませんでした。「Odinへのアクセスを維持」で更新してから、端末を完全に再起動してください。</string>
-    <string name="early_root_unsupported">対応するS26 Ultraファームウェアで、内蔵DirtyFragバックエンドを使用する場合に利用できます。</string>
+    <string name="early_root_unsupported">この機能を利用するには、対応するファームウェアと内蔵のDirtyFragバックエンドが必要です。</string>
     <string name="early_root_starting">root権限を復元中…</string>
     <string name="early_root_setup">root設定を完了中…</string>
     <string name="early_root_failed">ロック解除前のroot復元が完了しませんでした。</string>

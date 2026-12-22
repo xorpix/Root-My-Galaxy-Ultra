@@ -34,7 +34,7 @@
     <string name="appearance">Aussehen</string>
     <string name="settings_section_payloads">Payload-Verwaltung</string>
     <string name="bundled_payloads_title">Integrierte Root-Payloads</string>
-    <string name="bundled_payloads_description">Enthält KernelSU, KernelSU-Next, BakaSU, KowSU und SukiSU Nova für Galaxy S26 Ultra-Varianten.</string>
+    <string name="bundled_payloads_description">Enthält KernelSU, KernelSU-Next, BakaSU, KowSU und SukiSU Nova.</string>
     <string name="bundled_payloads_included">Enthalten</string>
     <string name="settings_section_run">Ausführungsverwaltung</string>
     <string name="settings_section_shizuku">Shizuku-Verwaltung</string>
@@ -871,7 +871,7 @@
     <string name="early_root_activate_helper">Starthelfer aktivieren</string>
     <string name="early_root_helper_unavailable">Der Starthelfer antwortet nicht. Ein neuer Versuch erfolgt automatisch… Falls dies anhält, aktiviere ihn unter Odin erreichbar halten.</string>
     <string name="early_root_device_unavailable">Der Starthelfer konnte die Kernel-Kennung nicht lesen. Aktualisiere ihn unter Odin erreichbar halten und starte das Telefon danach vollständig neu.</string>
-    <string name="early_root_unsupported">Mit dem integrierten DirtyFrag-Backend auf unterstützter S26-Ultra-Firmware verfügbar.</string>
+    <string name="early_root_unsupported">Diese Funktion erfordert eine kompatible Firmware und das integrierte DirtyFrag-Backend.</string>
     <string name="early_root_starting">Root wird wiederhergestellt…</string>
     <string name="early_root_setup">Root-Einrichtung wird abgeschlossen…</string>
     <string name="early_root_failed">Frühe Root-Wiederherstellung wurde nicht abgeschlossen.</string>
