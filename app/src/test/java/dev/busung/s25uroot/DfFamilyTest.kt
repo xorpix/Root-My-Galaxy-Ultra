@@ -82,15 +82,47 @@ class DfFamilyTest {
             assertTrue("Family not recognized: $model", DfPort.matches(snapshot))
             assertNotNull(DfCatalog.forDevice(catalog(), snapshot).resolveFor(snapshot))
         }
-        // Exynos S26/S26+ (m1s/m2s) and mismatched model/codename pairs stay refused.
+        // Mismatched model/codename pairs stay refused.
         listOf(
-            device.copy(model = "SM-S942B", device = "m1s"),
-            device.copy(model = "SM-S947B", device = "m2s"),
             device.copy(model = "SM-S942U", device = "m3q"),
             device.copy(model = "SM-S947U", device = "m1q"),
+            device.copy(model = "SM-S942B", device = "m2q"),
         ).forEach { snapshot ->
             assertFalse("Unexpected DF route: $snapshot", DfPort.matches(snapshot))
             assertNull(DfPort.firmwareFor(snapshot))
+        }
+    }
+
+    @Test fun exynosS26AndS26PlusUseTheirOwnCvePrebuilts() {
+        // Korean/global Exynos builds share the pc8e829d/pef2bbf9 prebuilts
+        // with the upstream profiles. Offsets are upstream candidates
+        // (tested=0 there) pending RMGU device validation.
+        val s26Korea = device.copy(
+            model = "SM-S942N", device = "m1s", incremental = "S942NKSS7BZL3",
+            kernelRelease = "6.12.69-android16-6-pc8e829d-abogkiS942NKSS7BZL3-4k",
+        )
+        val s26PlusGlobal = device.copy(
+            model = "SM-S947B", device = "m2s", incremental = "S947BXXU7ZZLC",
+            kernelRelease = "6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLC-4k",
+        )
+        val cases = listOf(
+            s26Korea to "S942BXXS7BZL3",
+            s26PlusGlobal to "S947BXXU7ZZLC",
+        )
+        cases.forEach { (snapshot, canonicalBuild) ->
+            assertTrue("Family not recognized: ${snapshot.model}", DfPort.matches(snapshot))
+            assertNull(DfPort.identityRefusal(snapshot))
+            val targets = DfCatalog.forDevice(catalog(), snapshot)
+            KernelSuFlavor.entries.forEach { flavor ->
+                val cve = targets.single {
+                    it.matches(snapshot) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+                }
+                assertEquals(cve, targets.resolveFor(snapshot, flavor))
+                assertEquals(canonicalBuild, Cve99491Catalog.profileFor(cve)?.build)
+                assertNull(backendRunRefusal(cve, snapshot, flavor, null, false))
+                assertEquals(cve, DfCatalog.requireCurrent(catalog(), snapshot, cve))
+                assertEquals(SusfsTarget.Supported, susfsTargetFor(snapshot))
+            }
         }
     }
 

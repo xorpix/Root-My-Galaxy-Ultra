@@ -66,6 +66,18 @@ internal object Cve99491Catalog {
             release = "6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k",
             sha256 = "df628e361b707c4f86936bcb1df57e16f4ac67f367268f798d87b7c2cd2f37f0",
         ),
+        // Exynos candidates from upstream (tested=0 there); RMGU device
+        // validation is still pending.
+        RuntimeProfile(
+            build = "S942BXXS7BZL3",
+            release = "6.12.69-android16-6-pc8e829d-abogkiS942BXXS7BZL3-4k",
+            sha256 = "32b7d80bb8423cd75576ae0ffb75b39be7ff1d27dc58b146c9ff2446e0a5e986",
+        ),
+        RuntimeProfile(
+            build = "S947BXXU7ZZLC",
+            release = "6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLC-4k",
+            sha256 = "339fd75c62cb010ccbdd4d484581de8611720a4c01a6619e50eb23848784d340",
+        ),
     )
 
     /** `6.12.69-android16-<n>-p<hex>-abogki…-4k`, capturing the GKI prebuilt id. */

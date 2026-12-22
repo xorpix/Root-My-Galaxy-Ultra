@@ -57,6 +57,16 @@
   ],
   "profiles": [
     {
+      "path": "app/src/main/assets/cve99491/profiles/S942BXXS7BZL3.profile",
+      "size": 655,
+      "sha256": "32b7d80bb8423cd75576ae0ffb75b39be7ff1d27dc58b146c9ff2446e0a5e986"
+    },
+    {
+      "path": "app/src/main/assets/cve99491/profiles/S947BXXU7ZZLC.profile",
+      "size": 445,
+      "sha256": "339fd75c62cb010ccbdd4d484581de8611720a4c01a6619e50eb23848784d340"
+    },
+    {
       "path": "app/src/main/assets/cve99491/profiles/S9480ZCU6BZL1.profile",
       "size": 665,
       "sha256": "241288432ca6531bef97114dce0a5f479b87bd413f34cc33ae1bb9dff3ee3cf4"

@@ -2,10 +2,10 @@
 
 # Galaxy S26 series support
 
-**Root My Galaxy Ultra** recognizes Snapdragon variants of the Galaxy S26,
-S26+ and S26 Ultra. The S26 and S26+ were added after 1.5.4 and still
-need testing on physical phones. The Exynos S26 and S26+ (`m1s` and
-`m2s`) are outside the supported family.
+**Root My Galaxy Ultra** recognizes the Galaxy S26, S26+ and S26 Ultra.
+The S26 and S26+ were added after 1.5.4 and still need testing on physical
+phones. The Exynos S26 and S26+ (`m1s` and `m2s`) are experimental
+candidates pending device validation.
 
 ## Eligibility
 
@@ -15,8 +15,8 @@ chipset.
 
 | Phone | Model prefix | Device codename | Japanese carrier names |
 |---|---|---|---|
-| Galaxy S26 | `SM-S942` | `m1q` | `SC-51G`, `SCG36` |
-| Galaxy S26+ | `SM-S947` | `m2q` | `SC-52G`, `SCG38` |
+| Galaxy S26 | `SM-S942` | `m1q` (Snapdragon), `m1s` (Exynos) | `SC-51G`, `SCG36` |
+| Galaxy S26+ | `SM-S947` | `m2q` (Snapdragon), `m2s` (Exynos) | `SC-52G`, `SCG38` |
 | Galaxy S26 Ultra | `SM-S948` | `m3q` | `SC-53G`, `SCG37` |
 
 The following requirements apply across the series.
@@ -43,9 +43,10 @@ families and 16 KB pages need matching bridges and backend builds before use.
 
 The exact SM-S948B / S948BXXS4AZHL identity continues to select M3Q/GhostLock
 with Shizuku. [CVE-2026-99491](cve-2026-99491.md) is offered when `uname -r` is
-one of the five recorded releases, or another family variant whose GKI prebuilt
+one of the seven recorded releases, or another family variant whose GKI prebuilt
 matches (`p84ec37b` on December One UI 9.0, `p79489ee` on One UI 9.5 Beta 3,
-or `pbf4a183` on the issue #94 Hong Kong BZL1 candidate).
+`pbf4a183` on the issue #94 Hong Kong BZL1 candidate, or the Exynos
+`pc8e829d`/`pef2bbf9` candidates).
 The [profile guide](cve-2026-99491.md) records the status of each build. DirtyFrag remains an explicit
 alternative there and is still the only method on every other eligible
 identity, including a different GKI prebuilt.
@@ -108,7 +109,7 @@ project alone cannot confirm behavior on your phone.
 community utility that reports One UI 9.5 Beta 3 working through
 CVE-2026-99491. RMGU ports that exploit with early kernel/profile validation,
 a null-credential guard and the existing five backend daemons. The
-[route guide](cve-2026-99491.md) lists the five recorded kernel releases, the
+[route guide](cve-2026-99491.md) lists the seven recorded kernel releases, the
 GKI prebuilts, the artifact hash and the
 remaining device-validation requirements.
 

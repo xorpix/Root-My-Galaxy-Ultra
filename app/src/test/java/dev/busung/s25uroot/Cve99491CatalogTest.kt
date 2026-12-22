@@ -8,6 +8,8 @@ class Cve99491CatalogTest {
     private fun catalog() = File("src/main/assets/df/catalog.json").readBytes()
 
     private val releases = mapOf(
+        "S942BXXS7BZL3" to "6.12.69-android16-6-pc8e829d-abogkiS942BXXS7BZL3-4k",
+        "S947BXXU7ZZLC" to "6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLC-4k",
         "S9480ZCU6BZL1" to "6.12.69-android16-6-pbf4a183-abogkiS9480ZCU6BZL1-4k",
         "S948BXXS7BZL3" to "6.12.69-android16-6-p84ec37b-abogkiS948BXXS7BZL3-4k",
         "S948BXXU7ZZLC" to "6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLC-4k",
@@ -27,9 +29,16 @@ class Cve99491CatalogTest {
         releases.forEach { (build, release) ->
             val snapshot = device.copy(
                 model = when {
+                    build.startsWith("S942") -> "SM-S942B"
+                    build.startsWith("S947") -> "SM-S947B"
                     build.startsWith("S948B") -> "SM-S948B"
                     build.startsWith("S948U") -> "SM-S948U"
                     else -> "SM-S9480"
+                },
+                device = when {
+                    build.startsWith("S942") -> "m1s"
+                    build.startsWith("S947") -> "m2s"
+                    else -> "m3q"
                 },
                 incremental = build,
                 kernelRelease = release,
@@ -162,9 +171,16 @@ class Cve99491CatalogTest {
         releases.forEach { (build, release) ->
             val snapshot = device.copy(
                 model = when {
+                    build.startsWith("S942") -> "SM-S942B"
+                    build.startsWith("S947") -> "SM-S947B"
                     build.startsWith("S948B") -> "SM-S948B"
                     build.startsWith("S948U") -> "SM-S948U"
                     else -> "SM-S9480"
+                },
+                device = when {
+                    build.startsWith("S942") -> "m1s"
+                    build.startsWith("S947") -> "m2s"
+                    else -> "m3q"
                 },
                 incremental = build,
                 kernelRelease = release,

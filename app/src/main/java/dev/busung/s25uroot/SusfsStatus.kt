@@ -76,7 +76,7 @@ internal sealed interface SusfsTarget {
 
 private val susfsFamilyModel =
     Regex("SM-S94[278][A-Z0-9]{1,2}(?:/DS)?|SC-51G|SCG36|SC-52G|SCG38|SC-53G|SCG37", RegexOption.IGNORE_CASE)
-private val susfsFamilyDevices = setOf("m1q", "m2q", "m3q")
+private val susfsFamilyDevices = setOf("m1q", "m1s", "m2q", "m2s", "m3q")
 private val susfsKernelSeries = Regex("6\\.12\\.[0-9]+-android16-[0-9]+(?:[-+].*)?")
 
 /** No firmware/model-specific profile is needed; the native loader resolves runtime symbols. */

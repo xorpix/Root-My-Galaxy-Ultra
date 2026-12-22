@@ -1,13 +1,18 @@
 package dev.busung.s25uroot
 
 /**
- * Snapdragon S26 family eligibility for the bundled Android 16 / Linux 6.12
- * DirtyFrag helper. Model tiers pair with their Build.DEVICE codenames:
- * SM-S942/m1q, SM-S947/m2q and SM-S948/m3q, plus the Japanese carrier
- * models. The Exynos S26/S26+ (m1s/m2s) are not eligible.
+ * S26 family eligibility for the bundled Android 16 / Linux 6.12 DirtyFrag
+ * helper. Model tiers pair with their Build.DEVICE codenames: SM-S942
+ * (Snapdragon m1q / Exynos m1s), SM-S947 (m2q / m2s) and SM-S948 (m3q),
+ * plus the Japanese carrier models. The Exynos tiers are candidates
+ * pending on-device validation.
  */
 internal object DfPort {
-    private val tierCodenames = mapOf("942" to "m1q", "947" to "m2q", "948" to "m3q")
+    private val tierCodenames = mapOf(
+        "942" to setOf("m1q", "m1s"),
+        "947" to setOf("m2q", "m2s"),
+        "948" to setOf("m3q"),
+    )
     private val carrierCodenames = mapOf(
         "SC-51G" to "m1q", "SCG36" to "m1q",
         "SC-52G" to "m2q", "SCG38" to "m2q",
@@ -40,18 +45,18 @@ internal object DfPort {
         ),
     )
 
-    private fun expectedCodename(model: String): String? =
-        carrierCodenames[model.uppercase()] ?: tierPattern.matchEntire(model)
+    private fun expectedCodenames(model: String): Set<String>? =
+        carrierCodenames[model.uppercase()]?.let { setOf(it) } ?: tierPattern.matchEntire(model)
             ?.groupValues?.get(1)?.let { tierCodenames[it] }
 
-    private fun isFamilyModel(model: String): Boolean = expectedCodename(model) != null
+    private fun isFamilyModel(model: String): Boolean = expectedCodenames(model) != null
 
     private fun isFamilyIdentity(model: String, device: String): Boolean =
-        expectedCodename(model)?.equals(device, ignoreCase = true) == true
+        expectedCodenames(model)?.any { it.equals(device, ignoreCase = true) } == true
 
     /** Recognizes the family even when a generic profile omits its firmware requirement. */
     fun isTargetDevice(snapshot: DeviceSnapshot): Boolean =
-        isFamilyModel(snapshot.model) || snapshot.device in tierCodenames.values
+        isFamilyModel(snapshot.model) || tierCodenames.values.any { codenames -> snapshot.device in codenames }
 
     private fun supportsIdentity(
         model: String, device: String, incremental: String, kernelRelease: String,
@@ -77,6 +82,6 @@ internal object DfPort {
     fun identityRefusal(snapshot: DeviceSnapshot): String? =
         if (matches(snapshot)) null else
             "DirtyFrag requires a Samsung Galaxy S26 family device " +
-                "(SM-S942/m1q, SM-S947/m2q or SM-S948/m3q), ARM64 with 4 KB pages, " +
+                "(SM-S942/m1q or m1s, SM-S947/m2q or m2s, or SM-S948/m3q), ARM64 with 4 KB pages, " +
                 "Android API 36 or newer, a non-empty firmware ID and an android16 / Linux 6.12 GKI kernel."
 }

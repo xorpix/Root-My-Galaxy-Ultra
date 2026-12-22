@@ -36,6 +36,8 @@ SOURCES = (
     "ko_images.S",
 )
 PROFILES = (
+    "S942BXXS7BZL3.profile",
+    "S947BXXU7ZZLC.profile",
     "S9480ZCU6BZL1.profile",
     "S948BXXS7BZL3.profile",
     "S948BXXU7ZZLC.profile",

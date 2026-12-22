@@ -22,7 +22,7 @@
 
 > [!NOTE]
 > **Galaxy S26 and S26+** support was added after 1.5.4 and still needs
-> testing on physical phones. Exynos variants are unsupported.
+> testing on physical phones, including the experimental Exynos variants.
 > See [release channels](#release-channels) for the builds that include these changes.
 
 > [!WARNING]
