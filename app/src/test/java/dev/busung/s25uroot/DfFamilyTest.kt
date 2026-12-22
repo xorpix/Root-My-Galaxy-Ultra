@@ -41,6 +41,59 @@ class DfFamilyTest {
         }
     }
 
+    @Test fun snapdragonS26AndS26PlusShareTheUltraBackendsAndCvePrebuilts() {
+        val s26Us = device.copy(
+            model = "SM-S942U", device = "m1q", incremental = "S942USQS7BZL5",
+            kernelRelease = "6.12.69-android16-6-p84ec37b-abogkiS942USQS7BZL5-4k",
+        )
+        val s26PlusUs = device.copy(
+            model = "SM-S947U", device = "m2q", incremental = "S947USQS7BZL5",
+            kernelRelease = "6.12.69-android16-6-p84ec37b-abogkiS947USQS7BZL5-4k",
+        )
+        val s26PlusBetaHotfix = device.copy(
+            model = "SM-S947U1", device = "m2q", incremental = "S947U1UES7ZZLF",
+            kernelRelease = "6.12.69-android16-6-p79489ee-abogkiS947USQU7ZZLF-4k",
+        )
+        // Same-prebuilt canonical profiles carry identical offsets; staging
+        // rewrites only the release line to the running kernel.
+        val cases = listOf(
+            s26Us to "S948BXXS7BZL3",
+            s26PlusUs to "S948BXXS7BZL3",
+            s26PlusBetaHotfix to "S948BXXU7ZZLC",
+        )
+        cases.forEach { (snapshot, canonicalBuild) ->
+            assertTrue("Family not recognized: ${snapshot.model}", DfPort.matches(snapshot))
+            assertNull(DfPort.identityRefusal(snapshot))
+            val targets = DfCatalog.forDevice(catalog(), snapshot)
+            KernelSuFlavor.entries.forEach { flavor ->
+                val cve = targets.single {
+                    it.matches(snapshot) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+                }
+                assertEquals(cve, targets.resolveFor(snapshot, flavor))
+                assertEquals(canonicalBuild, Cve99491Catalog.profileFor(cve)?.build)
+                assertNull(backendRunRefusal(cve, snapshot, flavor, null, false))
+                assertEquals(cve, DfCatalog.requireCurrent(catalog(), snapshot, cve))
+                assertEquals(SusfsTarget.Supported, susfsTargetFor(snapshot))
+            }
+        }
+        // Japanese Snapdragon carrier models pair with the same codenames.
+        listOf("SC-51G" to "m1q", "SCG36" to "m1q", "SC-52G" to "m2q", "SCG38" to "m2q").forEach { (model, codename) ->
+            val snapshot = device.copy(model = model, device = codename)
+            assertTrue("Family not recognized: $model", DfPort.matches(snapshot))
+            assertNotNull(DfCatalog.forDevice(catalog(), snapshot).resolveFor(snapshot))
+        }
+        // Exynos S26/S26+ (m1s/m2s) and mismatched model/codename pairs stay refused.
+        listOf(
+            device.copy(model = "SM-S942B", device = "m1s"),
+            device.copy(model = "SM-S947B", device = "m2s"),
+            device.copy(model = "SM-S942U", device = "m3q"),
+            device.copy(model = "SM-S947U", device = "m1q"),
+        ).forEach { snapshot ->
+            assertFalse("Unexpected DF route: $snapshot", DfPort.matches(snapshot))
+            assertNull(DfPort.firmwareFor(snapshot))
+        }
+    }
+
     @Test fun kernelSelectionUsesTheGkiFamilyAcrossAndroidVersionsAndFirmwareUpdates() {
         val snapshots = listOf(
             device.copy(sdk = 36, androidRelease = "16"),

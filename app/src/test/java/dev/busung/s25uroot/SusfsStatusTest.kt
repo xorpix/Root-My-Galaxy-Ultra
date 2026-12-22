@@ -95,6 +95,12 @@ class SusfsStatusTest {
             device().copy(model = "SM-S948U1"),
             device().copy(model = "SC-53G"),
             device().copy(model = "SCG37"),
+            device().copy(model = "SM-S942U", device = "m1q", incremental = "S942USQS7BZL5",
+                kernelRelease = "6.12.69-android16-6-p84ec37b-abogkiS942USQS7BZL5-4k"),
+            device().copy(model = "SM-S947U", device = "m2q", incremental = "S947USQS7BZL5",
+                kernelRelease = "6.12.69-android16-6-p84ec37b-abogkiS947USQS7BZL5-4k"),
+            device().copy(model = "SC-51G", device = "m1q"),
+            device().copy(model = "SCG38", device = "m2q"),
         )
         regions.forEach { assertEquals(it.model, SusfsTarget.Supported, susfsTargetFor(it)) }
         val bundle = JSONObject(java.io.File("src/main/assets/susfs/bundle.json").readText())

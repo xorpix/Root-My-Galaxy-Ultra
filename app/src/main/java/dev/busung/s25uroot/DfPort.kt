@@ -1,10 +1,20 @@
 package dev.busung.s25uroot
 
-/** S26 Ultra family eligibility for the bundled Android 16 / Linux 6.12 DirtyFrag helper. */
+/**
+ * Snapdragon S26 family eligibility for the bundled Android 16 / Linux 6.12
+ * DirtyFrag helper. Model tiers pair with their Build.DEVICE codenames:
+ * SM-S942/m1q, SM-S947/m2q and SM-S948/m3q, plus the Japanese carrier
+ * models. The Exynos S26/S26+ (m1s/m2s) are not eligible.
+ */
 internal object DfPort {
+    private val tierCodenames = mapOf("942" to "m1q", "947" to "m2q", "948" to "m3q")
+    private val carrierCodenames = mapOf(
+        "SC-51G" to "m1q", "SCG36" to "m1q",
+        "SC-52G" to "m2q", "SCG38" to "m2q",
+        "SC-53G" to "m3q", "SCG37" to "m3q",
+    )
     // Includes regional suffixes such as B, U1, W, N, 0, 0V and the Japanese SM models.
-    private val modelPattern = Regex("SM-S948[A-Z0-9]{1,2}(?:/DS)?", RegexOption.IGNORE_CASE)
-    private val carrierModels = setOf("SC-53G", "SCG37")
+    private val tierPattern = Regex("SM-S(942|947|948)[A-Z0-9]{1,2}(?:/DS)?", RegexOption.IGNORE_CASE)
     private val kernelPattern = Regex("6\\.12\\.\\d+-android16-\\d+(?:-\\S+)?")
 
     /** Recorded identities keep their existing catalog IDs; other builds get runtime profiles. */
@@ -30,17 +40,23 @@ internal object DfPort {
         ),
     )
 
-    private fun isFamilyModel(model: String): Boolean =
-        modelPattern.matches(model) || carrierModels.any { it.equals(model, ignoreCase = true) }
+    private fun expectedCodename(model: String): String? =
+        carrierCodenames[model.uppercase()] ?: tierPattern.matchEntire(model)
+            ?.groupValues?.get(1)?.let { tierCodenames[it] }
+
+    private fun isFamilyModel(model: String): Boolean = expectedCodename(model) != null
+
+    private fun isFamilyIdentity(model: String, device: String): Boolean =
+        expectedCodename(model)?.equals(device, ignoreCase = true) == true
 
     /** Recognizes the family even when a generic profile omits its firmware requirement. */
     fun isTargetDevice(snapshot: DeviceSnapshot): Boolean =
-        isFamilyModel(snapshot.model) || snapshot.device == "m3q"
+        isFamilyModel(snapshot.model) || snapshot.device in tierCodenames.values
 
     private fun supportsIdentity(
         model: String, device: String, incremental: String, kernelRelease: String,
         sdk: Int, abi: String, pageSize: Long,
-    ): Boolean = isFamilyModel(model) && device == "m3q" && incremental.isNotBlank() &&
+    ): Boolean = isFamilyIdentity(model, device) && incremental.isNotBlank() &&
         sdk >= 36 && abi == "arm64-v8a" && pageSize == 4096L && kernelPattern.matches(kernelRelease)
 
     fun supports(firmware: FirmwareRequirement): Boolean = firmware != AzhlPort.identity &&
@@ -60,6 +76,7 @@ internal object DfPort {
 
     fun identityRefusal(snapshot: DeviceSnapshot): String? =
         if (matches(snapshot)) null else
-            "DirtyFrag requires a Samsung Galaxy S26 Ultra (m3q), ARM64 with 4 KB pages, " +
+            "DirtyFrag requires a Samsung Galaxy S26 family device " +
+                "(SM-S942/m1q, SM-S947/m2q or SM-S948/m3q), ARM64 with 4 KB pages, " +
                 "Android API 36 or newer, a non-empty firmware ID and an android16 / Linux 6.12 GKI kernel."
 }

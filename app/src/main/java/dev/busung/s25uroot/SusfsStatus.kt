@@ -75,7 +75,8 @@ internal sealed interface SusfsTarget {
 }
 
 private val susfsFamilyModel =
-    Regex("SM-S948[A-Z0-9]{1,2}(?:/DS)?|SC-53G|SCG37", RegexOption.IGNORE_CASE)
+    Regex("SM-S94[278][A-Z0-9]{1,2}(?:/DS)?|SC-51G|SCG36|SC-52G|SCG38|SC-53G|SCG37", RegexOption.IGNORE_CASE)
+private val susfsFamilyDevices = setOf("m1q", "m2q", "m3q")
 private val susfsKernelSeries = Regex("6\\.12\\.[0-9]+-android16-[0-9]+(?:[-+].*)?")
 
 /** No firmware/model-specific profile is needed; the native loader resolves runtime symbols. */
@@ -83,8 +84,8 @@ internal fun susfsTargetFor(device: DeviceSnapshot): SusfsTarget {
     if (!device.manufacturer.equals("samsung", ignoreCase = true)) {
         return SusfsTarget.Unsupported("SusFS is built for Samsung devices.")
     }
-    if (!susfsFamilyModel.matches(device.model) && device.device != "m3q") {
-        return SusfsTarget.Unsupported("SusFS is built for the Samsung Galaxy S26 Ultra family.")
+    if (!susfsFamilyModel.matches(device.model) && device.device !in susfsFamilyDevices) {
+        return SusfsTarget.Unsupported("SusFS is built for the Samsung Galaxy S26 family.")
     }
     if (device.machine != "aarch64" || device.abi != "arm64-v8a" || device.pageSize != 4096L) {
         return SusfsTarget.Unsupported("SusFS requires an ARM64 kernel with 4 KB pages.")

@@ -225,11 +225,14 @@ supplied inventory. No native code or binary changed for this profile. Hardware
 validation of its backend loading remains pending; see
 `docs/device-candidates/SM-S948W-BZID.md` at the repository root.
 
-## S26 Ultra family profiles
+## S26 family profiles
 
-`DfPort` recognizes regional SM-S948 names and the SC-53G/SCG37 carrier aliases,
-with Samsung/m3q, ARM64/aarch64, 4 KB pages, API 36+ and an android16 / Linux 6.12
-kernel. The exact AZHL identity selects its existing GhostLock route.
+`DfPort` recognizes regional Snapdragon SM-S942/SM-S947/SM-S948 names paired
+with their m1q/m2q/m3q codenames and the Japanese carrier aliases
+(SC-51G/SCG36, SC-52G/SCG38, SC-53G/SCG37), with Samsung, ARM64/aarch64,
+4 KB pages, API 36+ and an android16 / Linux 6.12 kernel. The Exynos
+m1s/m2s tiers are excluded. The exact AZHL identity selects its existing
+GhostLock route.
 `DfCatalog.forDevice()` derives additional profiles from the checked bundled
 backend templates, binds them to the observed full identity and generates
 stable IDs from that identity. Staging reconstructs the current APK-owned

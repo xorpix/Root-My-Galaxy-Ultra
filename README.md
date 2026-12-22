@@ -37,7 +37,7 @@ optional automatic restoration, including
 |---|---|
 | **Temporary root, on demand** | Re-activate after any reboot from the app — or automate it. |
 | **Five backends** | KernelSU · KernelSU-Next · BakaSU · KowSU · SukiSU Nova, one per boot. |
-| **SusFS integration** | One shared module covers the whole S26 Ultra family. |
+| **SusFS integration** | One shared module covers the whole Snapdragon S26 family. |
 | **Fully offline payloads** | Every root payload ships inside the APK. |
 | **Boot automation** | Optional root-on-boot and root-before-first-unlock. |
 | **Self-updating** | Weekly CI rebuilds drivers from upstream and publishes releases. |
@@ -62,14 +62,17 @@ optional automatic restoration, including
 
 ## Device and kernel support
 
-The app recognizes regional `SM-S948` models, including dual-SIM names, and the
-Japanese carrier models `SC-53G` and `SCG37`. All routes require **m3q**,
-`arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
+The app recognizes regional Snapdragon S26 family models — `SM-S942`
+(**m1q**), `SM-S947` (**m2q**) and `SM-S948` (**m3q**), including dual-SIM
+names, and the Japanese carrier models `SC-51G`/`SCG36`, `SC-52G`/`SCG38`
+and `SC-53G`/`SCG37`. The model tier must pair with its codename. All routes
+require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**. The Exynos
+S26/S26+ (`m1s`/`m2s`) are not eligible.
 
 | Model / build | Kernel requirement | Root method | Shizuku required for rooting |
 |---|---|---|---|
 | SM-S948B / `S948BXXS4AZHL`, Android 16 / API 36 | Exact recorded AZHL kernel | M3Q / GhostLock | Yes, running as shell through wireless debugging |
-| S26 Ultra regional and carrier variants, Android API 36 or newer | `android16` / Linux `6.12` GKI family | DirtyFrag | No |
+| S26 family regional and carrier variants, Android API 36 or newer | `android16` / Linux `6.12` GKI family | DirtyFrag | No |
 | December One UI 9.0 and One UI 9.5 Beta 3, plus family unames on the same GKI prebuilt | `p84ec37b` or `p79489ee` in the [CVE profile guide](docs/cve-2026-99491.md) | CVE-2026-99491 | Yes, running as shell through wireless debugging |
 | Hong Kong SM-S9480 / `S9480ZCU6BZL1` | Exact `pbf4a183` kernel in the CVE guide; candidate pending device validation | CVE-2026-99491 | Yes, running as shell through wireless debugging |
 
@@ -80,7 +83,7 @@ The recorded BZIG and Canadian BZID entries keep their existing profile IDs.
 Five recorded kernel releases offer [CVE-2026-99491](docs/cve-2026-99491.md)
 with Shizuku and RMGU's existing five backend daemons. It is the default on
 December One UI 9.0 (`p84ec37b`), One UI 9.5 Beta 3 (`p79489ee`) and the issue #94
-Hong Kong BZL1 candidate (`pbf4a183`), including other S26 Ultra unames that
+Hong Kong BZL1 candidate (`pbf4a183`), including other S26 family unames that
 share the corresponding prebuilt. DirtyFrag remains an explicit alternative on
 those kernels. Nearby or unknown kernels keep DirtyFrag. BZJA (`S948BXXU5BZJA`)
 root and SusFS have been confirmed by the maintainer; users have also reported

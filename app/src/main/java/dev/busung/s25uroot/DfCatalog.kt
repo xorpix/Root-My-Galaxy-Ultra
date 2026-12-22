@@ -8,7 +8,7 @@ import org.json.JSONArray
 
 internal data class DfStageOptions(val disableModules: Boolean, val wipeModules: Boolean, val protectImages: Boolean)
 
-/** Closed DirtyFrag payloads, with profiles bound to eligible S26 Ultra devices at runtime. */
+/** Closed DirtyFrag payloads, with profiles bound to eligible S26 family devices at runtime. */
 internal object DfCatalog {
     const val SOURCE = "bundled-df"
     val route = ExploitRoutePolicy(attempts = 1, p0OffsetCache = false, prefersShellTransport = false)
@@ -127,7 +127,7 @@ internal object DfCatalog {
                     models = setOf(firmware.model),
                     kernelVersions = setOf(firmware.kernelRelease),
                     firmware = firmware,
-                    sourceLabel = "S26 Ultra bundled payloads",
+                    sourceLabel = "S26 family bundled payloads",
                 )
             }
         }
