@@ -56,7 +56,8 @@ payload integrity checks.
 - Generated profiles reuse the closed APK catalog's backend paths, versions,
   checksums, native marker and execution policy. Remote feeds cannot replace them.
 - CVE profiles substitute only the exploit artifact and route policy. An
-  exact release uses its pinned profile. Another family uname with the same
+  exact release uses its pinned profile even when the firmware incremental
+  differs (SM-S948U1 `S948U1UES7BZL5` on the `S948USQS7BZL5` kernel). Another family uname with the same
   GKI prebuilt reuses that prebuilt's offsets and rewrites `release=` to the
   phone's uname while staging. A different prebuilt does not receive these
   offsets. The selected daemon and DFRoot bridge stay the same; the native

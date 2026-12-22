@@ -97,7 +97,6 @@ class Cve99491CatalogTest {
             profile.copy(exploit = profile.exploit.copy(size = profile.exploit.size - 1)),
             profile.copy(routePolicy = DfCatalog.route),
             profile.copy(exploit = RemoteArtifact(DfCatalog.DF_NATIVE_URL, 0, verifySize = false)),
-            profile.copy(firmware = profile.firmware?.copy(incremental = "other")),
         )
         replacements.forEach { replacement ->
             assertNull(Cve99491Catalog.profileFor(replacement))
@@ -105,6 +104,13 @@ class Cve99491CatalogTest {
                 DfCatalog.requireCurrent(catalog(), snapshot, replacement)
             }.isFailure)
         }
+        // An exact uname stays authoritative even when the incremental is
+        // rewritten, but the regenerated current profile still refuses a
+        // firmware identity that does not match the running device.
+        val tamperedFirmware = profile.copy(firmware = profile.firmware?.copy(incremental = "other"))
+        assertTrue(runCatching {
+            DfCatalog.requireCurrent(catalog(), snapshot, tamperedFirmware)
+        }.isFailure)
         assertTrue(runCatching {
             DfCatalog.requireCurrent(catalog(), device, profile)
         }.isFailure)
@@ -240,6 +246,35 @@ class Cve99491CatalogTest {
         assertTrue(betaCve.displayName.contains("S948WVKU7ZZLC"))
         assertFalse(betaCve.displayName.contains("S948BXXU7ZZLC"))
         assertFalse(showsBeforeUnlockSwitch(beta, betaTargets, flavor))
+    }
+
+    @Test fun smS948U1SharingTheUsKernelUsesTheBzl5Profile() {
+        // Issue #97: SM-S948U1 reports firmware S948U1UES7BZL5, but its
+        // kernel is the canonical abogkiS948USQS7BZL5 image. The exact uname
+        // must select that profile instead of requiring incremental == build.
+        val snapshot = device.copy(
+            model = "SM-S948U1",
+            incremental = "S948U1UES7BZL5",
+            kernelRelease = releases.getValue("S948USQS7BZL5"),
+        )
+        val flavor = KernelSuFlavor.KernelSu
+        val targets = DfCatalog.forDevice(catalog(), snapshot)
+        val cve = targets.single {
+            it.matches(snapshot) && it.flavor == flavor && DfCatalog.isCve99491Payload(it)
+        }
+        assertEquals(
+            "cve-s26-392ce9466948e2b538217329140a946bf2ae1fe961e03cba4e16ea12570b1643-${flavor.id}",
+            cve.profileId,
+        )
+        assertEquals(cve, targets.resolveFor(snapshot, flavor))
+        assertEquals("S948USQS7BZL5", Cve99491Catalog.profileFor(cve)?.build)
+        assertEquals(snapshot.kernelRelease, cve.firmware?.kernelRelease)
+        assertTrue(cve.displayName.contains("S948U1UES7BZL5"))
+        assertFalse(cve.displayName.contains("S948USQS7BZL5"))
+        assertNull(backendRunRefusal(cve, snapshot, flavor, null, false))
+        assertEquals(cve, DfCatalog.requireCurrent(catalog(), snapshot, cve))
+        assertFalse(showsBeforeUnlockSwitch(snapshot, targets, flavor))
+        assertTrue(cveIsTheDefaultMethod(snapshot.kernelRelease))
     }
 
     @Test fun aDifferentGkiPrebuiltStaysOnDirtyFrag() {

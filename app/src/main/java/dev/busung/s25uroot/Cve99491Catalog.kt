@@ -7,10 +7,12 @@ import java.security.MessageDigest
 
 /** CVE-2026-99491 profiles imported from 1Root-S26 v1.2.
  *
- * An exact uname uses that profile. Any other S26 Ultra uname with the same
- * GKI prebuilt id shares that prebuilt's offsets. Staging rewrites only the
- * `release=` line so the native check still sees the running kernel. A
- * different prebuilt is refused rather than given these offsets.
+ * An exact uname uses that profile, whatever firmware incremental the
+ * device reports (SM-S948U1 reports S948U1UES7BZL5 on the USQS7BZL5 kernel).
+ * Any other S26 Ultra uname with the same GKI prebuilt id shares that
+ * prebuilt's offsets. Staging rewrites only the `release=` line so the
+ * native check still sees the running kernel. A different prebuilt is
+ * refused rather than given these offsets.
  */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
@@ -79,9 +81,12 @@ internal object Cve99491Catalog {
         val firmware = profile.firmware ?: return null
         val runtime = forKernel(firmware.kernelRelease) ?: return null
         if (profile.routePolicy != route || profile.exploit != exploitArtifact) return null
-        if (firmware.kernelRelease == runtime.release) {
-            return runtime.takeIf { firmware.incremental == runtime.build }
-        }
+        // The uname release is authoritative for these offsets. A device that
+        // shares the canonical kernel image can report a different firmware
+        // incremental: SM-S948U1 / S948U1UES7BZL5 runs the
+        // abogkiS948USQS7BZL5 kernel (issue #97). Require only a non-blank
+        // incremental plus the same GKI prebuilt here; DfCatalog.requireCurrent
+        // binds the exact observed device identity before staging.
         val prebuilt = gkiPrebuilt(firmware.kernelRelease)
         return runtime.takeIf {
             firmware.incremental.isNotBlank() && prebuilt != null && prebuilt == gkiPrebuilt(runtime.release)
