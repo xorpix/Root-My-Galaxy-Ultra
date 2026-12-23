@@ -2,10 +2,13 @@
 
 # Galaxy S26 series support
 
-**Root My Galaxy Ultra** recognizes the Galaxy S26, S26+ and S26 Ultra.
-The S26 and S26+ were added after 1.5.4 and still need testing on physical
-phones. The Exynos S26 and S26+ (`m1s` and `m2s`) are experimental
-candidates pending device validation.
+**Root My Galaxy Ultra** covers the Galaxy S26, S26+ and S26 Ultra.
+[Stable 1.5.5](release-notes/1.5.5.md) covers Snapdragon models. The Exynos
+S26 and S26+ first appeared as experimental candidates in CI build 186.
+They remain experimental on `main`.
+
+On-device testing is still pending for the S26 and S26+ on both chipsets.
+The Ultra reports below apply only to the models and builds they name.
 
 ## Eligibility
 
@@ -19,7 +22,7 @@ chipset.
 | Galaxy S26+ | `SM-S947` | `m2q` (Snapdragon), `m2s` (Exynos) | `SC-52G`, `SCG38` |
 | Galaxy S26 Ultra | `SM-S948` | `m3q` | `SC-53G`, `SCG37` |
 
-The following requirements apply across the series.
+The app checks the following requirements separately from model recognition.
 
 | Field | Requirement |
 |---|---|
@@ -88,16 +91,22 @@ new kernel family still requires matching native builds.
 
 ## Validation
 
-### Changes since 1.5.4
+<a id="changes-since-154"></a>
 
-- **Galaxy S26 and S26+.** The new model checks have automated coverage.
-  Results for the Ultra below apply only to the phones and builds named.
-  On-device testing of the two new models, their managers, modules and
-  SusFS remains outstanding.
+### Validation by model
+
+- **Snapdragon Galaxy S26 and S26+.** CI build 185 introduced these models
+  ahead of stable 1.5.5. The model checks have automated coverage.
+- **Exynos Galaxy S26 and S26+.** CI build 186 passed its automated checks.
+  Stable 1.5.5 predates this change. The shared 1.5.5 version number can
+  make the two builds difficult to distinguish.
 - **Galaxy S26 Ultra.** The US unlocked model (`SM-S948U1`) received a
   recognition fix tracked in [issue #97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97).
   The Hong Kong build in [issue #94](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/94)
   remains a candidate pending device validation.
+
+The S26 and S26+ still need separate results for the app, manager, modules
+and SusFS on each chipset.
 
 For reports, include the [release channel](../README.md#release-channels),
 build number and firmware. A successful build or a report from another
@@ -130,7 +139,8 @@ separate these visible fields from the requirements used by automated fixtures.
 
 The existing family route already recognizes this kernel. One UI's version
 label does not select a different exploit, native bridge or SusFS binary.
-The same recognition covers all regional and carrier model names listed above.
+This historical report concerns the Ultra. It provides no hardware results
+for the S26 or S26+.
 Regression coverage checks all five backend choices, full firmware/kernel
 binding, refusal of pre-beta profiles, SusFS eligibility and renewal of an
 existing root-on-boot policy after a verified manual run.

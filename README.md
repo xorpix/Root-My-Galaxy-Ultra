@@ -4,14 +4,14 @@
 
 # Root My Galaxy Ultra
 
-**Temporary root for the Samsung Galaxy S26 series (Snapdragon only).**
+**Temporary root for the Samsung Galaxy S26 series.**
 
 ![Android 16+](docs/assets/readme/android.svg?v=2)
 ![Galaxy S26, S26+ and S26 Ultra](docs/assets/readme/device.svg?v=3)
 [![Apache 2.0 license](docs/assets/readme/license.svg?v=2)](LICENSE)
 [![Repository checks](docs/assets/readme/repository-checks.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/actions/workflows/repository-checks.yml)
 
-[![Download latest release](docs/assets/readme/download.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
+[![Download stable release](docs/assets/readme/download.svg?v=3)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
 
 [![Documentation](docs/assets/readme/documentation.svg?v=2)](docs/README.md) &ensp;
 [![Release notes](docs/assets/readme/release-notes.svg?v=2)](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) &ensp;
@@ -21,9 +21,9 @@
 </div>
 
 > [!NOTE]
-> **Galaxy S26 and S26+** support was added after 1.5.4 and still needs
-> testing on physical phones, including the experimental Exynos variants.
-> See [release channels](#release-channels) for the builds that include these changes.
+> **Exynos S26 and S26+ support is experimental.** It first appeared in CI
+> build 186, after stable 1.5.5. Physical testing of the S26 and S26+ is
+> still pending on both chipsets. [Compare builds](#release-channels).
 
 > [!WARNING]
 > A root attempt can freeze or reboot the phone. Begin from a full reboot and
@@ -64,37 +64,39 @@ optional automatic restoration, including
 
 ## Release channels
 
-The download button and the in-app update check use the
+The download button and the app’s update check use the
 [latest stable release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest).
-The `main` branch can include changes that have yet to ship.
+Two builds carry the **1.5.5** version number.
 
-The [1.5.5 notes](docs/release-notes/1.5.5.md) cover two changes since 1.5.4.
+- **[Stable 1.5.5](docs/release-notes/1.5.5.md)** added the Snapdragon S26 and S26+.
+  It also fixed recognition of the US unlocked S26 Ultra
+  ([#97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97)).
+- **CI build 186** is a later prerelease. It introduced experimental
+  recognition for the Exynos S26 and S26+. These changes are also on `main`.
 
-- **CI build 184** corrected recognition of the US unlocked Galaxy S26 Ultra
-  (`SM-S948U1`, [#97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97)).
-- **CI build 185** added the Snapdragon Galaxy S26 and S26+.
-
-[CI prereleases](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases) can
-share a version number with a stable APK. Include the CI build number or commit
-when reporting a problem.
+The source on `main` can change between releases. For a [bug report](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/new?template=bug_report.yml),
+include the release channel and, for development builds, the CI run number
+or commit.
 
 <a id="device-support"></a>
 <a id="-device-and-kernel-support"></a>
 
 ## Device and kernel support
 
-The model and device codename must match. The same model prefix can appear
-on phones with different chipsets.
+The Galaxy S26 and S26+ come in two chipset variants. The app checks the
+model and device codename together.
 
-| Samsung model | Snapdragon codename | Validation |
+| Model | Snapdragon | Exynos |
 |---|---|---|
-| Galaxy S26 | `m1q` | On-device testing pending |
-| Galaxy S26+ | `m2q` | On-device testing pending |
-| Galaxy S26 Ultra | `m3q` | Results vary by firmware and backend |
+| Galaxy S26 | Included in 1.5.5 | Experimental in CI 186 and `main` |
+| Galaxy S26+ | Included in 1.5.5 | Experimental in CI 186 and `main` |
+| Galaxy S26 Ultra | Included in 1.5.5 | — |
 
-The [device support guide](docs/S26-ULTRA-SUPPORT.md) lists regional names,
-carrier variants and the evidence for each reported result. All three models
+The [device support guide](docs/S26-ULTRA-SUPPORT.md) lists device codenames,
+regional variants and results from individual phones. All three models
 require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
+
+### Snapdragon coverage in 1.5.5
 
 | Model / build | Kernel requirement | Root method | Shizuku required for rooting |
 |---|---|---|---|
@@ -103,16 +105,8 @@ require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
 | December One UI 9.0 and One UI 9.5 Beta 3, plus family unames on the same GKI prebuilt | `p84ec37b` or `p79489ee` in the [CVE profile guide](docs/cve-2026-99491.md) | CVE-2026-99491 | Yes, running as shell through wireless debugging |
 | Hong Kong SM-S9480 / `S9480ZCU6BZL1` | Exact `pbf4a183` kernel in the CVE guide; candidate pending device validation | CVE-2026-99491 | Yes, running as shell through wireless debugging |
 
-DirtyFrag selects the shared helper and matched backend payloads by kernel family.
-It automatically creates profiles containing the phone's actual model, firmware,
-full kernel release, SDK, ABI and page size; a firmware whitelist is not required.
-The recorded BZIG and Canadian BZID entries keep their existing profile IDs.
-Five recorded kernel releases offer [CVE-2026-99491](docs/cve-2026-99491.md)
-with Shizuku and RMGU's existing five backend daemons. It is the default on
-December One UI 9.0 (`p84ec37b`), One UI 9.5 Beta 3 (`p79489ee`) and the issue #94
-Hong Kong BZL1 candidate (`pbf4a183`), including other S26 family unames that
-share the corresponding prebuilt. DirtyFrag remains an explicit alternative on
-those kernels. Nearby or unknown kernels keep DirtyFrag.
+The [profile guide](docs/cve-2026-99491.md) records individual builds and
+their validation status.
 
 > [!IMPORTANT]
 > **Device recognition alone cannot confirm compatibility.** A firmware update
@@ -232,7 +226,8 @@ separate from the bundled root payloads.
 
 After activating root, grant Root My Galaxy Ultra superuser access in your manager,
 then enable SusFS in the app. The app ships one shared module.
-The new S26 and S26+ entries still need independent SusFS testing.
+SusFS still needs separate on-device testing on both Snapdragon and Exynos
+variants of the S26 and S26+.
 The basic target is an ARM64 Android 16 / Linux 6.12 kernel with 4 KB pages.
 
 The app verifies the shared bundle's module and helper checksums. The loader

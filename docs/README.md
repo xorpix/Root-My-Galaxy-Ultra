@@ -1,13 +1,14 @@
 # Documentation
 
-Start with the [project overview](../README.md) for the Snapdragon Galaxy S26,
-S26+ and S26 Ultra. The [support guide](S26-ULTRA-SUPPORT.md) separates model
-recognition from testing on physical devices.
+Start with the [project overview](../README.md) for the Galaxy S26, S26+
+and S26 Ultra. The [device guide](S26-ULTRA-SUPPORT.md) lists regional
+model names and distinguishes automated checks from on-device results.
 
-Check the [latest stable release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest)
-for published changes. A [CI prerelease](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
-can share its version number with a stable build. See [release channels](../README.md#release-channels)
-for the differences. Checked-in release notes may describe an upcoming build.
+[Stable 1.5.5](release-notes/1.5.5.md) covers Snapdragon models. CI build
+186 added experimental recognition for the Exynos S26 and S26+. The two
+builds share a version number. See [release channels](../README.md#release-channels)
+for the difference and [GitHub Releases](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
+for the published builds.
 
 ## Guides and repository references
 
