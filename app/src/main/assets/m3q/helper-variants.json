@@ -75,22 +75,22 @@
     },
     "resukisu": {
       "library": "libm3qroot_resukisu.so",
-      "driverVersion": 35348,
+      "driverVersion": 35350,
       "uapiVersion": 7,
       "size": 24232,
-      "sha256": "1a741fcaebedd8dd3a11c89359c8af29300ebe80985043d67e5677f80e291469",
+      "sha256": "11e86992277e138bc5fd574c0cafe3448688118a4923c8c0cb79a349ee2d1fa8",
       "changes": [
         {
           "virtual_address": "0x6c94",
           "file_offset": 11412,
           "before": "528fef89",
-          "after": "52914289"
+          "after": "529142c9"
         },
         {
           "virtual_address": "0x6cc8",
           "file_offset": 11464,
           "before": "528fef82",
-          "after": "52914282"
+          "after": "529142c2"
         },
         {
           "virtual_address": "0x6ca0",

@@ -45,10 +45,10 @@ index 8a20c5b7cd23d654e183683c27e34e9ffce5451b..d715bc0adde8a34180e2c2c60cc825b9
  # It is built against the installed UAPI headers of the target kernel
 diff --git a/kernel/compat/samsung_defex.c b/kernel/compat/samsung_defex.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e03f9e2c3c
+index 0000000000000000000000000000000000000000..ba8fee10b04f55c80fc840861d5427ef1a69ba53
 --- /dev/null
 +++ b/kernel/compat/samsung_defex.c
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,138 @@
 +#include <linux/cred.h>
 +#include <linux/errno.h>
 +#include <linux/kprobes.h>
@@ -116,22 +116,33 @@ index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e0
 +{
 +#ifdef CONFIG_KSU_SAMSUNG_DEFEX
 +    int ret;
++    bool have_creds;
 +
 +    defex_get_task_creds = (defex_get_task_creds_t)ksu_resolve_symbol_for_functable_hook("get_task_creds");
 +    defex_set_task_creds = (defex_set_task_creds_t)ksu_resolve_symbol_for_functable_hook("set_task_creds");
-+    if (!defex_get_task_creds || !defex_set_task_creds) {
-+        pr_err("Samsung DEFEX credential functions unavailable\n");
-+        return -ENOENT;
++    have_creds = defex_get_task_creds && defex_set_task_creds;
++    if (!have_creds) {
++        defex_get_task_creds = NULL;
++        defex_set_task_creds = NULL;
 +    }
 +
-+    ret = register_kprobe(&defex_enforce_kprobe);
-+    if (ret) {
-+        pr_err("Samsung DEFEX enforce hook unavailable: %d\n", ret);
-+        return ret;
++    if (ksu_resolve_symbol_for_functable_hook("task_defex_enforce")) {
++        ret = register_kprobe(&defex_enforce_kprobe);
++        if (ret)
++            pr_warn("Samsung DEFEX enforce hook unavailable: %d\n", ret);
++        else
++            defex_enforce_hooked = true;
 +    }
-+    defex_enforce_hooked = true;
 +
-+    pr_info("Samsung DEFEX credential synchronization and KSU-task bypass enabled\n");
++    if (have_creds && defex_enforce_hooked)
++        pr_info("Samsung DEFEX credential synchronization and KSU-task bypass enabled\n");
++    else if (have_creds)
++        pr_info("Samsung DEFEX credential synchronization enabled; enforce bypass unavailable\n");
++    else if (defex_enforce_hooked)
++        pr_info("Samsung DEFEX KSU-task bypass enabled; credential synchronization unavailable\n");
++    else
++        pr_info("Samsung DEFEX symbols unavailable; continuing without DEFEX compatibility\n");
++
 +#endif
 +    return 0;
 +}
@@ -155,6 +166,9 @@ index 0000000000000000000000000000000000000000..a73ac30255d8ac1e2fd4abcd2585f9e0
 +    unsigned int stored_egid;
 +    unsigned short cred_flags;
 +    int ret;
++
++    if (!defex_get_task_creds || !defex_set_task_creds)
++        return;
 +
 +    defex_get_task_creds(current, &stored_uid, &stored_fsuid, &stored_egid, &cred_flags);
 +
@@ -189,10 +203,10 @@ index 0000000000000000000000000000000000000000..f635af6581d3f89fe58dc8a951e16644
 +#endif
 diff --git a/kernel/compat/samsung_kdp.c b/kernel/compat/samsung_kdp.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dcf02df7ab
+index 0000000000000000000000000000000000000000..8a76e937ec2a836e14f3a2b39900697fe30445f5
 --- /dev/null
 +++ b/kernel/compat/samsung_kdp.c
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,222 @@
 +#include <linux/completion.h>
 +#include <linux/cred.h>
 +#include <linux/errno.h>
@@ -252,6 +266,7 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +static inc_rlimit_ucounts_t inc_rlimit_ucounts_fn;
 +static dec_rlimit_ucounts_t dec_rlimit_ucounts_fn;
 +#endif
++static bool samsung_kdp_enabled;
 +
 +static void samsung_kdp_commit_worker(struct work_struct *work)
 +{
@@ -320,6 +335,11 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +#ifdef CONFIG_KSU_SAMSUNG_KDP
 +    struct cred *mutable_cred = (struct cred *)cred;
 +
++    if (!samsung_kdp_enabled) {
++        put_cred(cred);
++        return;
++    }
++
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
 +    if (mutable_cred && kdp_usecount_sub_and_test_fn(1, mutable_cred))
 +#else
@@ -334,36 +354,39 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +int ksu_samsung_kdp_init(void)
 +{
 +#ifdef CONFIG_KSU_SAMSUNG_KDP
++    bool available;
++
 +    prepare_ro_creds_fn = (prepare_ro_creds_t)ksu_resolve_symbol_for_functable_hook("prepare_ro_creds");
 +    kdp_assign_pgd_fn = (kdp_assign_pgd_t)ksu_resolve_symbol_for_functable_hook("kdp_assign_pgd");
-+    if (!prepare_ro_creds_fn || !kdp_assign_pgd_fn) {
-+        pr_err("Samsung KDP credential functions unavailable\n");
-+        return -ENOENT;
-+    }
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
 +    kdp_usecount_sub_and_test_fn = (kdp_usecount_sub_and_test_t)ksu_resolve_symbol_for_functable_hook(
 +        "kdp_usecount_sub_and_test");
-+    if (!kdp_usecount_sub_and_test_fn) {
-+        pr_err("Samsung KDP credential functions unavailable\n");
-+        return -ENOENT;
-+    }
 +#else
 +    kdp_usecount_dec_and_test_fn = (kdp_usecount_dec_and_test_t)ksu_resolve_symbol_for_functable_hook(
 +        "kdp_usecount_dec_and_test");
-+    if (!kdp_usecount_dec_and_test_fn) {
-+        pr_err("Samsung KDP credential functions unavailable\n");
-+        return -ENOENT;
-+    }
 +#endif
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0)
 +    inc_rlimit_ucounts_fn = (inc_rlimit_ucounts_t)ksu_resolve_symbol_for_functable_hook("inc_rlimit_ucounts");
 +    dec_rlimit_ucounts_fn = (dec_rlimit_ucounts_t)ksu_resolve_symbol_for_functable_hook("dec_rlimit_ucounts");
-+    if (!inc_rlimit_ucounts_fn || !dec_rlimit_ucounts_fn) {
-+        pr_err("Samsung KDP ucounts functions unavailable\n");
-+        return -ENOENT;
-+    }
 +#endif
 +
++    available = prepare_ro_creds_fn && kdp_assign_pgd_fn;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
++    available = available && kdp_usecount_sub_and_test_fn;
++#else
++    available = available && kdp_usecount_dec_and_test_fn;
++#endif
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0)
++    available = available && inc_rlimit_ucounts_fn && dec_rlimit_ucounts_fn;
++#endif
++
++    if (!available) {
++        samsung_kdp_enabled = false;
++        pr_info("Samsung KDP symbols unavailable; using standard credential paths\n");
++        return 0;
++    }
++
++    samsung_kdp_enabled = true;
 +    pr_info("Samsung KDP task-scoped credential and native PGD path enabled\n");
 +#endif
 +    return 0;
@@ -381,6 +404,9 @@ index 0000000000000000000000000000000000000000..2104f2e9a82be77e46603bec3c4292dc
 +
 +    if (!cred)
 +        return -EINVAL;
++
++    if (!samsung_kdp_enabled)
++        return commit_creds(cred);
 +
 +    INIT_WORK(&commit_work.work, samsung_kdp_commit_worker);
 +    init_completion(&commit_work.completion);

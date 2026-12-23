@@ -22,8 +22,8 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-22",
-  "app_base_commit": "74f8bfcbf5d790f6372c0d16e5f862d8555b4b00",
+  "created_utc": "2026-12-23",
+  "app_base_commit": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
   "upstream_repository": "https://github.com/tiann/KernelSU",
   "upstream_commit": "dc48a9d7b929957d5d0204390aaa1d4f6e37f8e6",
   "upstream_commit_count": 2776,
@@ -42,12 +42,12 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 5559880,
-      "sha256": "863e93a9b5a692b16913a12f6c2b03770a1d7ef7bec14a40c04906caa1abd765"
+      "size": 5560264,
+      "sha256": "6f74ee24fb2ea1991c130d6cd6d9711329034d02402cc9b69bc696e2390f8f0a"
     },
     "kernelsu.ko": {
-      "size": 476664,
-      "sha256": "17c7ec7ee3a9333e3800524312fefe24896836965226a10baa0a9739a4372f8a"
+      "size": 477096,
+      "sha256": "fcf22482d7a75716141e3b8435d399197e8d9c5e78b5f5e1472c10ec724d9269"
     },
     "helper": {
       "size": 24232,
@@ -56,14 +56,14 @@
   },
   "rebased_patch": {
     "path": "samsung-compat-32776.patch",
-    "size": 74371,
-    "sha256": "8a92a6de995a73f7901e90a25b514c4a86f6d1f3fb239b898c797d4bbd9bb977"
+    "size": 75198,
+    "sha256": "acc74df82e0e92298868d94ab667b65d69af702fd98ad17ffa29633e262392c8"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "e55012e832d5acb5f72590948ac9a2dd63b444b9321e751b65f0c517ba5c6bf0",
-    "kernel/compat/samsung_defex.c": "d7615f3db9af2d5ba3d5e4580db6732a71a72ee9d29081da62dfdf73f860a148",
+    "kernel/compat/samsung_defex.c": "8343f76333cecf7c72449e557a4e418d8425d9209ebea1bcdf52bba7f31ae010",
     "kernel/compat/samsung_defex.h": "f50410ca28b421ba61f4bf10aca611f50b2ea150b8d0c508fbeb119194f0e387",
-    "kernel/compat/samsung_kdp.c": "d1f3da9d0a1c5eb85ef5c57808d395e1a32711acd73f42918098f2f2bd94ecc3",
+    "kernel/compat/samsung_kdp.c": "0d2e6ce151924485c9a68642989ee02a227b1b75da618aba514ea0ee498bcf29",
     "kernel/core/init.c": "e2a7e905e824d1fe207796419bb46871c4ef7fe4858e281cd6504052725279dd",
     "kernel/feature/selinux_hide.c": "55d1a21c93abc1da8d748fbc73c4c267768c332ac3699da41dc0daecda418b56",
     "kernel/feature/sucompat.c": "8b32fb52b1ba2208ece9f813be39252728a0a5bc073f013a812cb6f8ea34ce4a",
@@ -79,7 +79,7 @@
     "userspace/ksud/src/soft_reboot.rs": "894cbbd5c2a04718e8296efac6094568f3e8a46c993ea6090de99cd77048a7c8",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.5.5",
+  "app_version": "1.5.6",
   "previous_upstream_commit": "dc48a9d7b929957d5d0204390aaa1d4f6e37f8e6",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

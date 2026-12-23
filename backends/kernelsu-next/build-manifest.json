@@ -1,8 +1,8 @@
 {
   "schema": 2,
-  "created_utc": "2026-12-22",
-  "app_version": "1.5.5",
-  "app_base_commit": "74f8bfcbf5d790f6372c0d16e5f862d8555b4b00",
+  "created_utc": "2026-12-23",
+  "app_version": "1.5.6",
+  "app_base_commit": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
   "upstream_commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
   "previous_upstream_commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
@@ -35,12 +35,12 @@
   },
   "outputs": {
     "ksud": {
-      "size": 4394608,
-      "sha256": "981fe30add05dec4379fd9b87b8679c2784e88e14d6263c56cab3adabf76a2de"
+      "size": 4394992,
+      "sha256": "e8543e6ba0c5f98d667e15697a07aced9db47e56999369f014dcbc2c9adbea97"
     },
     "kernelsu.ko": {
-      "size": 587104,
-      "sha256": "c54aa9db06e551d011e5a6e6c768a43f609958a97170bc1cdce4f9c8650c99ed"
+      "size": 587536,
+      "sha256": "4b8f2dbfc9b93af5631e6dc23a4bc5ca1cacb83053d0922c5690fb3a3cd64e9f"
     },
     "helper": {
       "size": 24232,
@@ -49,8 +49,8 @@
   },
   "rebased_patch": {
     "path": "samsung-compat-33767.patch",
-    "size": 78832,
-    "sha256": "cefd57a462f20359b098c1989e2a45429cba509e1a0c62fa41257177db582d01"
+    "size": 79659,
+    "sha256": "81c6465b8002a87d5d9ae49e256a819a55ed76427e22d41916e08a8643626e83"
   },
   "validation": {
     "kernel_build": "passed",
@@ -64,9 +64,9 @@
   "patched_source_sha256": {
     "kernel/Kbuild": "40f152c202ac352ab07eaded00ed31f9e52b31befd58c334a129d23038258b78",
     "kernel/Kconfig": "021d5bd90475e2023257f72fffe72ff8cca40994e4e516d6b4f42781d4b0d272",
-    "kernel/compat/samsung_defex.c": "d7615f3db9af2d5ba3d5e4580db6732a71a72ee9d29081da62dfdf73f860a148",
+    "kernel/compat/samsung_defex.c": "8343f76333cecf7c72449e557a4e418d8425d9209ebea1bcdf52bba7f31ae010",
     "kernel/compat/samsung_defex.h": "f50410ca28b421ba61f4bf10aca611f50b2ea150b8d0c508fbeb119194f0e387",
-    "kernel/compat/samsung_kdp.c": "d1f3da9d0a1c5eb85ef5c57808d395e1a32711acd73f42918098f2f2bd94ecc3",
+    "kernel/compat/samsung_kdp.c": "0d2e6ce151924485c9a68642989ee02a227b1b75da618aba514ea0ee498bcf29",
     "kernel/core/init.c": "bf8f47568a62fe494be36889dcab429aecdae1d0ffb0813c5859e55078e5ff82",
     "kernel/feature/selinux_hide.c": "55d1a21c93abc1da8d748fbc73c4c267768c332ac3699da41dc0daecda418b56",
     "kernel/feature/sucompat.c": "8e599c452683d5005fc0c7e3d15ea2211295def8fc96064e341abdc79d418a72",

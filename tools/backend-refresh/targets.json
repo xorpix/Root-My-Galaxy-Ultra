@@ -1,7 +1,7 @@
 {
   "schema": 3,
-  "app_base": "74f8bfcbf5d790f6372c0d16e5f862d8555b4b00",
-  "checked_date": "2026-12-22",
+  "app_base": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
+  "checked_date": "2026-12-23",
   "build_status": "built",
   "backends": {
     "kernelsu": {
@@ -32,10 +32,10 @@
     },
     "resukisu": {
       "repository": "Baka-SU/BakaSU",
-      "commit": "fa2d5e6d9b12ad1afea5e3c36463aca3ef6b42cd",
-      "commit_count": 4648,
-      "version": 35348,
-      "daemon_version": "1.0.0-7-gfa2d5e6d",
+      "commit": "ed005f8dd0eef218ec2b8b7f06a22004797a9c09",
+      "commit_count": 4650,
+      "version": 35350,
+      "daemon_version": "1.0.0-9-ged005f8d",
       "rust": "nightly-2026-09-25",
       "rebuild": false,
       "compat_sha256": "092aa33bbc4129d18c8fe60b6abfa5bccc6fcfea984808a7d757f0e1731ffec4",
