@@ -3,9 +3,9 @@
 # Galaxy S26 series support
 
 **Root My Galaxy Ultra** covers the Galaxy S26, S26+ and S26 Ultra.
-[Stable 1.5.5](release-notes/1.5.5.md) covers Snapdragon models. The Exynos
-S26 and S26+ first appeared as experimental candidates in CI build 186.
-They remain experimental on `main`.
+Stable releases have included the Snapdragon S26 and S26+ since
+[1.5.5](release-notes/1.5.5.md) and the Exynos variants since
+[1.5.6](release-notes/1.5.6.md). **Exynos support is experimental.**
 
 On-device testing is still pending for the S26 and S26+ on both chipsets.
 The Ultra reports below apply only to the models and builds they name.
@@ -96,10 +96,10 @@ new kernel family still requires matching native builds.
 ### Validation by model
 
 - **Snapdragon Galaxy S26 and S26+.** CI build 185 introduced these models
-  ahead of stable 1.5.5. The model checks have automated coverage.
-- **Exynos Galaxy S26 and S26+.** CI build 186 passed its automated checks.
-  Stable 1.5.5 predates this change. The shared 1.5.5 version number can
-  make the two builds difficult to distinguish.
+  ahead of stable 1.5.5. Automated tests cover model recognition.
+- **Exynos Galaxy S26 and S26+.** CI build 186 introduced these variants
+  ahead of stable 1.5.6. The release passed automated checks. Both Exynos
+  models remain untested on physical devices.
 - **Galaxy S26 Ultra.** The US unlocked model (`SM-S948U1`) received a
   recognition fix tracked in [issue #97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97).
   The Hong Kong build in [issue #94](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/94)

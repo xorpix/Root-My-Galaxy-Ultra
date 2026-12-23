@@ -4,11 +4,12 @@ Start with the [project overview](../README.md) for the Galaxy S26, S26+
 and S26 Ultra. The [device guide](S26-ULTRA-SUPPORT.md) lists regional
 model names and distinguishes automated checks from on-device results.
 
-[Stable 1.5.5](release-notes/1.5.5.md) covers Snapdragon models. CI build
-186 added experimental recognition for the Exynos S26 and S26+. The two
-builds share a version number. See [release channels](../README.md#release-channels)
-for the difference and [GitHub Releases](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
-for the published builds.
+[Version 1.5.6](release-notes/1.5.6.md) is the first stable release to
+recognize the Exynos Galaxy S26 and S26+. Exynos support is experimental.
+On-device testing is pending for both phones on both chipsets.
+
+Compare [release channels](../README.md#release-channels) or browse the
+[published builds](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases).
 
 ## Guides and repository references
 

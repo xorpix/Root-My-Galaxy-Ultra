@@ -21,9 +21,9 @@
 </div>
 
 > [!NOTE]
-> **Exynos S26 and S26+ support is experimental.** It first appeared in CI
-> build 186, after stable 1.5.5. Physical testing of the S26 and S26+ is
-> still pending on both chipsets. [Compare builds](#release-channels).
+> **Stable 1.5.6 added experimental support for the Exynos Galaxy S26 and S26+.**
+> On-device testing is still pending for the S26 and S26+ on both Snapdragon
+> and Exynos. [See device support](#device-support).
 
 > [!WARNING]
 > A root attempt can freeze or reboot the phone. Begin from a full reboot and
@@ -64,15 +64,12 @@ optional automatic restoration, including
 
 ## Release channels
 
-The download button and the app’s update check use the
-[latest stable release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest).
-Two builds carry the **1.5.5** version number.
-
-- **[Stable 1.5.5](docs/release-notes/1.5.5.md)** added the Snapdragon S26 and S26+.
-  It also fixed recognition of the US unlocked S26 Ultra
-  ([#97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97)).
-- **CI build 186** is a later prerelease. It introduced experimental
-  recognition for the Exynos S26 and S26+. These changes are also on `main`.
+- **Stable.** The download button and the app’s update check both use the
+  [latest stable release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest).
+  [Version 1.5.6](docs/release-notes/1.5.6.md) brought experimental Exynos
+  support to this channel and updated all five backends.
+- **Prerelease.** Development builds appear on [GitHub Releases](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
+  with a CI build number. They can share a version number with a stable release.
 
 The source on `main` can change between releases. For a [bug report](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/new?template=bug_report.yml),
 include the release channel and, for development builds, the CI run number
@@ -83,20 +80,22 @@ or commit.
 
 ## Device and kernel support
 
-The Galaxy S26 and S26+ come in two chipset variants. The app checks the
-model and device codename together.
+The app checks the model and device codename together. The versions below
+show when each S26 and S26+ variant first appeared in a stable release.
 
 | Model | Snapdragon | Exynos |
 |---|---|---|
-| Galaxy S26 | Included in 1.5.5 | Experimental in CI 186 and `main` |
-| Galaxy S26+ | Included in 1.5.5 | Experimental in CI 186 and `main` |
-| Galaxy S26 Ultra | Included in 1.5.5 | — |
+| Galaxy S26 | Since 1.5.5 | Experimental since 1.5.6 |
+| Galaxy S26+ | Since 1.5.5 | Experimental since 1.5.6 |
+| Galaxy S26 Ultra | [Device reports](docs/S26-ULTRA-SUPPORT.md#validation-by-model) | — |
 
 The [device support guide](docs/S26-ULTRA-SUPPORT.md) lists device codenames,
 regional variants and results from individual phones. All three models
 require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
 
-### Snapdragon coverage in 1.5.5
+<a id="snapdragon-coverage-in-155"></a>
+
+### Snapdragon coverage
 
 | Model / build | Kernel requirement | Root method | Shizuku required for rooting |
 |---|---|---|---|

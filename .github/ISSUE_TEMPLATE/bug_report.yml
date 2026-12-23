@@ -41,7 +41,7 @@ body:
     attributes:
       label: App version
       description: Include the version and build code. For CI builds, add the run number or link. For a local build, include the commit.
-      placeholder: "For example, 1.5.5 stable or 1.5.5 CI build 186"
+      placeholder: "For example, 1.5.6 stable or 1.5.5 CI build 186"
     validations:
       required: true
 
