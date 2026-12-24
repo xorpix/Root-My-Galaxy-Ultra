@@ -161,4 +161,54 @@ class SusfsAutoAppsTest {
         assertNull(SusfsAutoApps.decodeRecord(text, null, 10123))
         assertNull(SusfsAutoApps.decodeRecord(text.replace("Automatic", "unknown"), "boot-a", 10123))
     }
+
+    @Test fun uninstalledCompanionsAreOrphansAndLiveOnesAreNot() {
+        val installed = listOf("com.topjohnwu.magisk", "moe.shizuku.privileged.api.x7k9p")
+        val orphans = susfsOrphanPackages(
+            listOf("moe.shizuku.privileged.api", "com.topjohnwu.magisk", "../not.a.package"),
+            installed,
+        )
+        assertEquals(listOf("moe.shizuku.privileged.api"), orphans)
+        assertTrue(susfsOrphanPackages(listOf("moe.shizuku.privileged.api"), listOf("moe.shizuku.privileged.api")).isEmpty())
+    }
+
+    @Test fun externalCleanupKeepsLiveDirsAndTakesIgnorableLookalikes() {
+        val zwsp = "\u200B"
+        val listing = """
+            /data/media/0/Android/data/moe.shizuku.privileged.api
+            /data/media/0/Android/data/moe.shizuku${zwsp}.privileged.api
+            /data/media/0/Android/data/moe.shizuku.privileged.api.x7k9p
+            /data/media/0/Android/obb/com.topjohnwu.magisk
+            /data/media/10/Android/media/Moe.Shizuku.Privileged.Api
+            /data/media/0/Android/data/ordinary.app
+            /sdcard/Android/data/moe.shizuku.privileged.api
+            /data/media/0/Android/data/../moe.shizuku.privileged.api
+            /data/media/0/Android/data/moe.shizuku.privileged.api/start.sh
+        """.trimIndent()
+        val installed = listOf("com.topjohnwu.magisk", "moe.shizuku.privileged.api.x7k9p")
+        val orphans = susfsOrphanPackages(
+            listOf("moe.shizuku.privileged.api", "com.topjohnwu.magisk"), installed)
+        val paths = susfsOrphanExternalPaths(listing, orphans, installed)
+        assertEquals(listOf(
+            "/data/media/0/Android/data/moe.shizuku.privileged.api",
+            "/data/media/0/Android/data/moe.shizuku${zwsp}.privileged.api",
+            "/data/media/10/Android/media/Moe.Shizuku.Privileged.Api",
+        ), paths)
+        val script = susfsExternalCleanupScript(paths)!!
+        assertTrue(script.contains("rm -f --"))
+        assertTrue(script.contains("rm -rf --"))
+        assertTrue(script.contains("'/data/media/0/Android/data/moe.shizuku.privileged.api'"))
+        assertNull(susfsExternalCleanupScript(emptyList()))
+        assertNull(susfsExternalCleanupScript(listOf("/sdcard/Android/data/moe.shizuku.privileged.api")))
+        assertNull(susfsExternalCleanupScript(listOf("/data/media/0/Android/data/..")))
+    }
+
+    @Test fun ignorableCodePointsFoldAwayAndOrdinaryLettersDoNot() {
+        assertEquals("android/data", susfsNormalizeExternalName("An\u034Fdroid/\uFEFFdata"))
+        assertEquals("moe.shizuku.privileged.api",
+            susfsNormalizeExternalName("moe.\u200Bshi\u200Czuku.\u200Dprivileged.\u2060api"))
+        assertFalse(susfsIgnorableCodePoint('a'.code))
+        assertTrue(susfsIgnorableCodePoint(0x200B))
+        assertTrue(susfsIgnorableCodePoint(0x034F))
+    }
 }

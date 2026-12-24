@@ -17,7 +17,7 @@ import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
-import java.util.zip.ZipFile
+import java.util.Locale
 import org.json.JSONObject
 
 internal data class SusfsInstalledApp(val name: String, val uid: Int)
@@ -91,6 +91,128 @@ internal fun parseSusfsRootInventory(result: ShizukuController.ShellResult?): Li
 internal fun susfsAutomaticInventory(
     visible: List<SusfsInstalledApp>, root: List<SusfsInstalledApp>?, discovered: Set<String>,
 ): List<String> = susfsAutomaticManagers(root ?: visible, discovered)
+
+/** Emulated storage as the kernel sees it. FUSE (/storage, /sdcard) is another
+ * inode of this tree, so a rule on one does not cover a stat of the other. */
+private val susfsExternalPath =
+    Regex("^/data/media/[0-9]+/Android/(?:data|obb|media)/[^/\u0000]+$")
+
+private fun susfsExternalPathOk(path: String): Boolean {
+    if (!susfsExternalPath.matches(path)) return false
+    val leaf = path.substringAfterLast('/')
+    return leaf != "." && leaf != ".."
+}
+
+/** Listing of every external package directory, from init's mount namespace.
+ * The globs stay literal when a directory is missing, and those leftovers fail
+ * the existence test rather than being treated as names. */
+internal const val SUSFS_EXTERNAL_LISTING =
+    "for d in /data/media/[0-9]*/Android/data /data/media/[0-9]*/Android/obb /data/media/[0-9]*/Android/media; do " +
+        "[ -d \"\$d\" ] || continue; " +
+        "for n in \"\$d\"/* \"\$d\"/.[!.]* \"\$d\"/..?*; do " +
+        "[ -e \"\$n\" ] || [ -L \"\$n\" ] || continue; " +
+        "printf '%s\\n' \"\$n\"; " +
+        "done; done; exit 0"
+
+/** True for a code point Unicode casefold (NFDI) drops. MediaProvider compares
+ * the raw path, so a lookup with one of these inserted is not recognized as
+ * Android/data and is allowed through; the lower filesystem then finds the
+ * real directory. Format characters cover the zero-width set. The rest are
+ * the Default_Ignorable points that are not format characters. */
+internal fun susfsIgnorableCodePoint(cp: Int): Boolean {
+    if (Character.getType(cp) == Character.FORMAT.toInt()) return true
+    if (cp == 0x034F || cp == 0x115F || cp == 0x1160 || cp == 0x17B4 || cp == 0x17B5) return true
+    if (cp in 0x180B..0x180E || cp == 0x3164 || cp == 0xFFA0) return true
+    if (cp in 0xFE00..0xFE0F || cp in 0xE0100..0xE01EF) return true
+    if (cp in 0x1D173..0x1D17A || cp in 0x1BCA0..0x1BCA3) return true
+    return false
+}
+
+/** The name a casefolded lookup compares: ignorables removed, ASCII case folded. */
+internal fun susfsNormalizeExternalName(raw: String): String {
+    val out = StringBuilder(raw.length)
+    var index = 0
+    while (index < raw.length) {
+        val cp = raw.codePointAt(index)
+        index += Character.charCount(cp)
+        if (!susfsIgnorableCodePoint(cp)) out.appendCodePoint(cp)
+    }
+    return out.toString().lowercase(Locale.US)
+}
+
+/** Companion ids that are not installed. A stealth rename uninstalls the
+ * original id and leaves its external directory, which is the mismatch a
+ * package probe reports. An id that is still installed is never returned:
+ * that directory belongs to the live app. */
+internal fun susfsOrphanPackages(candidates: Collection<String>, installed: Collection<String>): List<String> {
+    val installedNorm = installed.map(::susfsNormalizeExternalName).toSet()
+    return candidates.asSequence().map(::susfsNormalizeExternalName)
+        .filter { it.isNotEmpty() && rootPackageName.matches(it) && it !in installedNorm }
+        .distinct().sorted().toList()
+}
+
+/** Paths from a root listing whose casefolded name is an uninstalled companion.
+ * Anything that is not an emulated Android data, obb or media directory is
+ * ignored, including a name that only looks like one after a prefix trick. */
+internal fun susfsOrphanExternalPaths(
+    listing: String, orphans: Collection<String>, installed: Collection<String>,
+): List<String> {
+    val orphanNorm = orphans.map(::susfsNormalizeExternalName).toSet()
+    if (orphanNorm.isEmpty()) return emptyList()
+    val installedNorm = installed.map(::susfsNormalizeExternalName).toSet()
+    val found = linkedSetOf<String>()
+    for (line in listing.lineSequence()) {
+        val path = line.trim()
+        if (!susfsExternalPathOk(path)) continue
+        val leaf = path.substringAfterLast('/')
+        if (leaf == "." || leaf == "..") continue
+        val norm = susfsNormalizeExternalName(leaf)
+        if (norm in installedNorm || norm !in orphanNorm) continue
+        found.add(path)
+    }
+    return found.toList()
+}
+
+/** Removes only the paths already checked by [susfsOrphanExternalPaths].
+ * A symlink is unlinked and not followed; a directory is removed as a tree.
+ * One bad path refuses the whole script. */
+internal fun susfsExternalCleanupScript(paths: Collection<String>): String? {
+    if (paths.isEmpty() || paths.any { !susfsExternalPathOk(it) }) return null
+    return buildString {
+        append("removed=0\nfor p in")
+        for (path in paths) append(' ').append(shellQuote(path))
+        append("\ndo\n")
+        append("  if [ -L \"\$p\" ]; then rm -f -- \"\$p\" && printf 'removed:%s\\n' \"\$p\" && removed=1\n")
+        append("  elif [ -d \"\$p\" ]; then rm -rf -- \"\$p\" && printf 'removed:%s\\n' \"\$p\" && removed=1\n")
+        append("  fi\ndone\nexit 0\n")
+    }
+}
+
+/** Root inventory is required. Without it an installed app is indistinguishable
+ * from a leftover, and deleting the live directory would break that app. */
+private fun concealOrphanExternalStorage(installed: List<SusfsInstalledApp>) {
+    val names = installed.map { it.name }
+    val orphans = susfsOrphanPackages(rootRelatedPackages, names)
+    if (orphans.isEmpty()) return
+    val shell: SusfsShell = SuShell::runGlobal
+    val listed = shell(SUSFS_EXTERNAL_LISTING, 15)
+    if (listed == null || listed.exitCode != 0) {
+        AppLog.warn(AppLogTags.KERNEL_SU, "SusFS could not list leftover external directories")
+        return
+    }
+    val paths = susfsOrphanExternalPaths(listed.output, orphans, names)
+    val script = susfsExternalCleanupScript(paths) ?: return
+    val removed = shell(script, 20)
+    if (removed == null || removed.exitCode != 0) {
+        AppLog.warn(AppLogTags.KERNEL_SU, "SusFS could not remove leftover external directories")
+        return
+    }
+    val count = removed.output.lineSequence().count { it.startsWith("removed:") }
+    if (count > 0) {
+        AppLog.info(AppLogTags.KERNEL_SU,
+            "Removed $count leftover external directories for uninstalled root-related packages")
+    }
+}
 
 internal fun susfsCommandSucceeded(result: ShizukuController.ShellResult?): Boolean = runCatching {
     if (result == null || result.exitCode != 0) return false
@@ -252,6 +374,20 @@ internal object SusfsAutoApps {
         val rootInventory = parseSusfsRootInventory(
             SuShell.run("cmd package list packages -U --user 0", 10),
         )
+        // Duck Detector lists Android/data and Android/obb through a parent path
+        // that contains a zero-width or other default-ignorable code point.
+        // MediaProvider does not treat that as the restricted directory, and the
+        // lower filesystem still lists it. It also stats the FUSE path of each
+        // catalog name. Both hit while an uninstalled companion's directory is
+        // still on disk, which is the mismatch. A SusFS inode rule does not see
+        // that FUSE lookup. The previous Shizuku fork avoided it by not leaving
+        // the directory. Do the same for every uninstalled companion, and only
+        // when root could see whether the package is still installed.
+        if (rootInventory != null) {
+            runCatching { concealOrphanExternalStorage(rootInventory) }.onFailure {
+                AppLog.warn(AppLogTags.KERNEL_SU, "SusFS external cleanup: ${it.message}")
+            }
+        }
         val selected = susfsAutomaticInventory(packages, rootInventory, discovered)
         val names = selected.joinToString(",")
         check(names.length < 65535) { "Too many root managers for the SusFS package list" }
