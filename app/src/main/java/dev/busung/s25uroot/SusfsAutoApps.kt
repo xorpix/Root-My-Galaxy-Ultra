@@ -18,6 +18,7 @@ import java.io.RandomAccessFile
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.Locale
+import java.util.zip.ZipFile
 import org.json.JSONObject
 
 internal data class SusfsInstalledApp(val name: String, val uid: Int)
