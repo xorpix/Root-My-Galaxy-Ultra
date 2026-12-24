@@ -21,8 +21,8 @@
   "sources": [
     {
       "path": "app/src/main/cpp/cve99491/exp.c",
-      "size": 74134,
-      "sha256": "e8b872b3897580ee77271270b3938b5127bd5abc4ffb85337d9629cda7aabe34"
+      "size": 80824,
+      "sha256": "9d80ae782ba9186f520a11f6c9c90f558212c5441807a76c2abf598b81ce667e"
     },
     {
       "path": "app/src/main/cpp/cve99491/hold.c",
@@ -121,7 +121,7 @@
   ],
   "output": {
     "path": "app/src/main/assets/cve99491/exploit",
-    "size": 542832,
-    "sha256": "6577df0cd30543cd2b9695fb0090a4846618b8a032e27f0dc3319979639c5c79"
+    "size": 545328,
+    "sha256": "fbd6a063078e1fb777d876c873376e775e0856d42325f33f60fa939d5253f1c1"
   }
 }

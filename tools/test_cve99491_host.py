@@ -152,6 +152,15 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertIn("uint64_t evbit = 0x21;", self.exp)
         self.assertIn("uint64_t evbit = 0x20;", self.exp)
 
+    def test_exynos_netlink_spray_stays_off_the_eight_core_path(self):
+        # 8-core phones keep the unix even-split. Netlink is the GFP_KERNEL
+        # kmalloc-2k spray and is set up only when more than 8 cpus are online.
+        self.assertIn("if (g_nonline > 8 && nl_setup() != 0)", self.exp)
+        self.assertIn("NETLINK_USERSOCK", self.exp)
+        self.assertIn("ncpu == 1 && g_nonline > ncpu", self.exp)
+        self.assertIn("n / ncpu", self.exp)
+        self.assertIn("nl_fire(ids[0], n, buf);", self.exp)
+
     def test_capability_store_sequence_contains_sys_module(self):
         cred = bytearray(DEFAULT_LAYOUT["cred_alloc"])
         offsets = (0x30, 0x32, 0x38, 0x3A, 0x40, 0x42, 0x48, 0x4A, 0x50, 0x52)
