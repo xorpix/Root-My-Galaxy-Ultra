@@ -157,6 +157,8 @@ class Cve99491HostTests(unittest.TestCase):
         # kmalloc-2k spray and is set up only when more than 8 cpus are online.
         self.assertIn("if (g_nonline > 8 && nl_setup() != 0)", self.exp)
         self.assertIn("NETLINK_USERSOCK", self.exp)
+        self.assertIn("if (g_nonline <= 8)\n        return;", self.exp)
+        self.assertIn("syscall(__NR_add_key, \"user\"", self.exp)
         self.assertIn("ncpu == 1 && g_nonline > ncpu", self.exp)
         self.assertIn("n / ncpu", self.exp)
         self.assertIn("nl_fire(ids[0], n, buf);", self.exp)
