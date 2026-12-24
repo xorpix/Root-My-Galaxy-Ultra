@@ -16,8 +16,8 @@ import java.security.MessageDigest
  */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
-    const val EXPLOIT_SIZE = 541936L
-    const val EXPLOIT_SHA256 = "f98851cefb260a954c464aa33cf1e9676cd709a97e5ae580a636e34ab8276506"
+    const val EXPLOIT_SIZE = 542512L
+    const val EXPLOIT_SHA256 = "998f7109e796ed8bd2e22adfc07a3d54c5090eb7faa2aa3389fdd46b2f9c3ec4"
     const val PROFILE_FILE_NAME = "cve99491.profile"
 
     val route = ExploitRoutePolicy(
