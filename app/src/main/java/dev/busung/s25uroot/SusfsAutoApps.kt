@@ -189,30 +189,72 @@ internal fun susfsExternalCleanupScript(paths: Collection<String>): String? {
     }
 }
 
-/** Root inventory is required. Without it an installed app is indistinguishable
- * from a leftover, and deleting the live directory would break that app. */
-private fun concealOrphanExternalStorage(installed: List<SusfsInstalledApp>) {
-    val names = installed.map { it.name }
-    val orphans = susfsOrphanPackages(rootRelatedPackages, names)
-    if (orphans.isEmpty()) return
+/** Views of user 0's emulated storage. Deleting only /data/media leaves a
+ * FUSE node that stat and a bypassed ls still answer from. */
+private val susfsExternalViews = listOf(
+    "/data/media/0",
+    "/storage/emulated/0",
+    "/sdcard",
+    "/mnt/runtime/default/emulated/0",
+    "/mnt/runtime/write/emulated/0",
+    "/mnt/runtime/read/emulated/0",
+    "/mnt/runtime/full/emulated/0",
+    "/mnt/pass_through/0/emulated/0",
+    "/mnt/user/0/emulated/0",
+    "/mnt/androidwritable/0/emulated/0",
+)
+
+/** One root script: ask PackageManager about each companion, and remove user 0's
+ * external directory only when that exact id is not installed. A longer stealth
+ * name must not count as the original. The package query is the install check,
+ * so a rejected full-inventory snapshot cannot skip the removal. */
+internal fun susfsOrphanCleanupScript(candidates: Collection<String>): String? {
+    val packages = candidates.asSequence().map(::susfsNormalizeExternalName)
+        .filter { it.isNotEmpty() && rootPackageName.matches(it) }
+        .distinct().sorted().toList()
+    if (packages.isEmpty()) return null
+    return buildString {
+        append("removed=0\nkept=0\n")
+        append("rm_one() {\n")
+        append("  if [ -L \"\$1\" ]; then rm -f -- \"\$1\" && printf 'removed:%s\\n' \"\$1\" && removed=\$((removed+1))\n")
+        append("  elif [ -d \"\$1\" ]; then rm -rf -- \"\$1\" && printf 'removed:%s\\n' \"\$1\" && removed=\$((removed+1))\n")
+        append("  fi\n}\n")
+        append("for pkg in")
+        for (pkg in packages) append(' ').append(shellQuote(pkg))
+        append("\ndo\n")
+        append("  listed=\$(cmd package list packages -U --user 0 \"\$pkg\" 2>/dev/null) || {\n")
+        append("    printf 'skip:%s\\n' \"\$pkg\"\n")
+        append("    continue\n")
+        append("  }\n")
+        append("  case \"\n\$listed\n\" in\n")
+        append("    *\"\npackage:\$pkg uid:\"*) kept=\$((kept+1)); continue ;;\n")
+        append("  esac\n")
+        append("  for view in")
+        for (view in susfsExternalViews) append(' ').append(shellQuote(view))
+        append("\n  do\n")
+        append("    for kind in data obb media; do\n")
+        append("      rm_one \"\$view/Android/\$kind/\$pkg\"\n")
+        append("    done\n")
+        append("  done\n")
+        append("done\n")
+        append("printf 'external_cleanup removed=%s kept=%s\\n' \"\$removed\" \"\$kept\"\n")
+        append("exit 0\n")
+    }
+}
+
+/** Does not use the full package snapshot. That parser rejects the whole
+ * list when one line is unexpected, and the cleanup then removes nothing. */
+private fun concealOrphanExternalStorage() {
+    val script = susfsOrphanCleanupScript(rootRelatedPackages) ?: return
     val shell: SusfsShell = SuShell::runGlobal
-    val listed = shell(SUSFS_EXTERNAL_LISTING, 15)
-    if (listed == null || listed.exitCode != 0) {
-        AppLog.warn(AppLogTags.KERNEL_SU, "SusFS could not list leftover external directories")
+    val result = shell(script, 25)
+    if (result == null || result.exitCode != 0) {
+        AppLog.warn(AppLogTags.KERNEL_SU, "SusFS external cleanup did not finish")
         return
     }
-    val paths = susfsOrphanExternalPaths(listed.output, orphans, names)
-    val script = susfsExternalCleanupScript(paths) ?: return
-    val removed = shell(script, 20)
-    if (removed == null || removed.exitCode != 0) {
-        AppLog.warn(AppLogTags.KERNEL_SU, "SusFS could not remove leftover external directories")
-        return
-    }
-    val count = removed.output.lineSequence().count { it.startsWith("removed:") }
-    if (count > 0) {
-        AppLog.info(AppLogTags.KERNEL_SU,
-            "Removed $count leftover external directories for uninstalled root-related packages")
-    }
+    val summary = result.output.lineSequence().map(String::trim)
+        .lastOrNull { it.startsWith("external_cleanup ") } ?: "external_cleanup (no summary)"
+    AppLog.info(AppLogTags.KERNEL_SU, "SusFS $summary")
 }
 
 internal fun susfsCommandSucceeded(result: ShizukuController.ShellResult?): Boolean = runCatching {
@@ -375,19 +417,13 @@ internal object SusfsAutoApps {
         val rootInventory = parseSusfsRootInventory(
             SuShell.run("cmd package list packages -U --user 0", 10),
         )
-        // Duck Detector lists Android/data and Android/obb through a parent path
-        // that contains a zero-width or other default-ignorable code point.
-        // MediaProvider does not treat that as the restricted directory, and the
-        // lower filesystem still lists it. It also stats the FUSE path of each
-        // catalog name. Both hit while an uninstalled companion's directory is
-        // still on disk, which is the mismatch. A SusFS inode rule does not see
-        // that FUSE lookup. The previous Shizuku fork avoided it by not leaving
-        // the directory. Do the same for every uninstalled companion, and only
-        // when root could see whether the package is still installed.
-        if (rootInventory != null) {
-            runCatching { concealOrphanExternalStorage(rootInventory) }.onFailure {
-                AppLog.warn(AppLogTags.KERNEL_SU, "SusFS external cleanup: ${it.message}")
-            }
+        // Duck Detector lists Android/data through a parent path with a
+        // zero-width or other default-ignorable code point, then stats the FUSE
+        // path. Both see a directory whose package is no longer installed.
+        // The module is not rebuilt by CI, and an inode rule does not see that
+        // FUSE lookup, so the directory itself has to go.
+        runCatching { concealOrphanExternalStorage() }.onFailure {
+            AppLog.warn(AppLogTags.KERNEL_SU, "SusFS external cleanup: ${it.message}")
         }
         val selected = susfsAutomaticInventory(packages, rootInventory, discovered)
         val names = selected.joinToString(",")

@@ -203,6 +203,21 @@ class SusfsAutoAppsTest {
         assertNull(susfsExternalCleanupScript(listOf("/data/media/0/Android/data/..")))
     }
 
+    @Test fun orphanCleanupAsksPackageManagerAndRemovesEveryUserZeroView() {
+        val script = susfsOrphanCleanupScript(listOf(
+            "moe.shizuku.privileged.api", "com.topjohnwu.magisk", "../not.a.package"))!!
+        assertTrue(script.contains("'com.topjohnwu.magisk'"))
+        assertTrue(script.contains("'moe.shizuku.privileged.api'"))
+        assertFalse(script.contains(".."))
+        assertTrue(script.contains("package:\$pkg uid:"))
+        assertTrue(script.contains("'/data/media/0'"))
+        assertTrue(script.contains("'/storage/emulated/0'"))
+        assertTrue(script.contains("'/mnt/pass_through/0/emulated/0'"))
+        assertTrue(script.contains("rm -rf --"))
+        assertTrue(script.contains("external_cleanup removed="))
+        assertNull(susfsOrphanCleanupScript(listOf("../not.a.package", "")))
+    }
+
     @Test fun ignorableCodePointsFoldAwayAndOrdinaryLettersDoNot() {
         assertEquals("android/data", susfsNormalizeExternalName("An\u034Fdroid/\uFEFFdata"))
         assertEquals("moe.shizuku.privileged.api",
