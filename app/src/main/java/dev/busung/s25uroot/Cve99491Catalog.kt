@@ -47,6 +47,11 @@ internal object Cve99491Catalog {
             sha256 = "241288432ca6531bef97114dce0a5f479b87bd413f34cc33ae1bb9dff3ee3cf4",
         ),
         RuntimeProfile(
+            build = "S9480ZHS6BZL3",
+            release = "6.12.69-android16-6-p89c1a0b-abogkiS9480ZHS6BZL3-4k",
+            sha256 = "790c04bd66701b8789d25b0346a8a5473bce1ad0c557765894850de101025e7e",
+        ),
+        RuntimeProfile(
             build = "S948BXXS7BZL3",
             release = "6.12.69-android16-6-p84ec37b-abogkiS948BXXS7BZL3-4k",
             sha256 = "a485cc6ffecc74e22827f9fd5fd819f67254422d745bbc8e979354c86ff00a73",

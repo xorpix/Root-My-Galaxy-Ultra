@@ -46,8 +46,9 @@ families and 16 KB pages need matching bridges and backend builds before use.
 
 The exact SM-S948B / S948BXXS4AZHL identity continues to select M3Q/GhostLock
 with Shizuku. [CVE-2026-99491](cve-2026-99491.md) is offered when `uname -r` is
-one of the seven recorded releases, or another family variant whose GKI prebuilt
-matches (`p84ec37b` on December One UI 9.0, `p79489ee` on One UI 9.5 Beta 3,
+one of the eight recorded releases, or another family variant whose GKI prebuilt
+matches (`p84ec37b` on December One UI 9.0, `p89c1a0b` on the Hong Kong/Taiwan
+BZL3 candidate, `p79489ee` on One UI 9.5 Beta 3,
 `pbf4a183` on the issue #94 Hong Kong BZL1 candidate, or the Exynos
 `pc8e829d`/`pef2bbf9` candidates).
 The [profile guide](cve-2026-99491.md) records the status of each build. DirtyFrag remains an explicit
@@ -118,7 +119,7 @@ project alone cannot confirm behavior on your phone.
 community utility that reports One UI 9.5 Beta 3 working through
 CVE-2026-99491. RMGU ports that exploit with early kernel/profile validation,
 a null-credential guard and the existing five backend daemons. The
-[route guide](cve-2026-99491.md) lists the seven recorded kernel releases, the
+[route guide](cve-2026-99491.md) lists the eight recorded kernel releases, the
 GKI prebuilts, the artifact hash and the
 remaining device-validation requirements.
 

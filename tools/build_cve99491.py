@@ -39,6 +39,7 @@ PROFILES = (
     "S942BXXS7BZL3.profile",
     "S947BXXU7ZZLC.profile",
     "S9480ZCU6BZL1.profile",
+    "S9480ZHS6BZL3.profile",
     "S948BXXS7BZL3.profile",
     "S948BXXU7ZZLC.profile",
     "S948USQS7BZL5.profile",
@@ -187,6 +188,11 @@ def write_provenance(data: bytes) -> None:
             "S9480ZCU6BZL1": {
                 "source": "FROOT 1.1 assets/cve99491/payload.sh, issue #94",
                 "apk_sha256": "e835964eded7b371808eaf1e8cc80f846e82fa846001e45f3608e301c5fc1136",
+                "tested_by_upstream": False,
+            },
+            "S9480ZHS6BZL3": {
+                "source": "Samsung FUS boot.img; offsets derived from the S9480ZHS6BZL3 kernel",
+                "boot_sha256": "ada3e9e610c32ecfbda6b5b0659eab6808ea6f26c19562bfd7cea64afd060248",
                 "tested_by_upstream": False,
             },
         },
