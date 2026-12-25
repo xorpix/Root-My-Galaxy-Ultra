@@ -154,7 +154,8 @@ class DfBundleTest {
             val text = bytes.toString(Charsets.ISO_8859_1)
             val markers = mutableListOf("/dev/dfm0", "/dev/dfm1", "/dev/dfro", "/dev/dfwipe",
                 "/dev/dfwipeskip", "/dev/dfmoddis", "df-wipe-requested",
-                "df-disable-modules", "df-noro", "late-load")
+                "df-disable-modules", "df-noro", "late-load",
+                "already returns zero, skipping", "too small for 3-instruction patch")
             // KowSU's bridge deliberately blanks the manager override so its
             // daemon uses the compiled com.kowx712.supermanager default.
             if (!name.endsWith("-kowsu.ko") && !name.endsWith("-sukisu.ko")) markers += "late-load --package-name"

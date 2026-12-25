@@ -8,8 +8,8 @@
   },
   "source": {
     "path": "app/src/main/cpp/dirtyfrag/lkm/dfroot.c",
-    "size": 7088,
-    "sha256": "fc1cdb216b3364bd408acd76bb7943bcb6f5f257ec134962df96ac97b6b460be"
+    "size": 8606,
+    "sha256": "00b9686d65dce6d0b6ab2c303d5a19bd4c2b25cb26cd6f691c09c5ed344b30d2"
   },
   "bridge": {
     "staged": "/data/user_de/0/dev.experimental.azhlroot",
@@ -26,28 +26,28 @@
   },
   "images": {
     "dirtyfrag-android16-6.12-kernelsu-next.ko": {
-      "size": 12824,
-      "sha256": "a1f42c37ebf072f073ce722bdf49f16a587cfaeb0758b1ab140c4aaed5054c31"
+      "size": 13544,
+      "sha256": "b739ed747650c5cb3f97b36207759d35afd7e804803ff426fa4a74678378f500"
     },
     "dirtyfrag-android16-6.12-kernelsu.ko": {
-      "size": 12824,
-      "sha256": "273335808360deb4e2d2f84e1801e5c1c2ca56ebf837f390256b993dd286b218"
+      "size": 13544,
+      "sha256": "9085f39494ce1fd97e9a38e29b749de91381e1c195bc4f1dd6e98548a2c4a5e7"
     },
     "dirtyfrag-android16-6.12-kowsu.ko": {
-      "size": 12824,
-      "sha256": "dee93d7fc9259d62fd06ad896a3912b3228e57cf18dc9fe5c0ec534a0327a3c5"
+      "size": 13544,
+      "sha256": "49328862e219ae4a3ad0e354729489f5490758d0d8e7c0622e757ec336977041"
     },
     "dirtyfrag-android16-6.12-resukisu.ko": {
-      "size": 12824,
-      "sha256": "5c7a3f976813c60713f25fa0579ca01aa5540d61f973435fd6bd78323545f4d4"
-    },
-    "dirtyfrag-android16-6.12.ko": {
-      "size": 12824,
-      "sha256": "273335808360deb4e2d2f84e1801e5c1c2ca56ebf837f390256b993dd286b218"
+      "size": 13544,
+      "sha256": "272402fc995b22e017bd1d154aa11c53e9378e8b09a626bac54b03f9a79c5766"
     },
     "dirtyfrag-android16-6.12-sukisu.ko": {
-      "size": 12824,
-      "sha256": "dee93d7fc9259d62fd06ad896a3912b3228e57cf18dc9fe5c0ec534a0327a3c5"
+      "size": 13544,
+      "sha256": "49328862e219ae4a3ad0e354729489f5490758d0d8e7c0622e757ec336977041"
+    },
+    "dirtyfrag-android16-6.12.ko": {
+      "size": 13544,
+      "sha256": "9085f39494ce1fd97e9a38e29b749de91381e1c195bc4f1dd6e98548a2c4a5e7"
     }
   }
 }

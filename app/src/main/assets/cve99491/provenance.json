@@ -95,33 +95,33 @@
   "bridges": [
     {
       "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-kernelsu.ko",
-      "size": 12824,
-      "sha256": "273335808360deb4e2d2f84e1801e5c1c2ca56ebf837f390256b993dd286b218"
+      "size": 13544,
+      "sha256": "9085f39494ce1fd97e9a38e29b749de91381e1c195bc4f1dd6e98548a2c4a5e7"
     },
     {
       "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-kernelsu-next.ko",
-      "size": 12824,
-      "sha256": "a1f42c37ebf072f073ce722bdf49f16a587cfaeb0758b1ab140c4aaed5054c31"
+      "size": 13544,
+      "sha256": "b739ed747650c5cb3f97b36207759d35afd7e804803ff426fa4a74678378f500"
     },
     {
       "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-resukisu.ko",
-      "size": 12824,
-      "sha256": "5c7a3f976813c60713f25fa0579ca01aa5540d61f973435fd6bd78323545f4d4"
+      "size": 13544,
+      "sha256": "272402fc995b22e017bd1d154aa11c53e9378e8b09a626bac54b03f9a79c5766"
     },
     {
       "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-kowsu.ko",
-      "size": 12824,
-      "sha256": "dee93d7fc9259d62fd06ad896a3912b3228e57cf18dc9fe5c0ec534a0327a3c5"
+      "size": 13544,
+      "sha256": "49328862e219ae4a3ad0e354729489f5490758d0d8e7c0622e757ec336977041"
     },
     {
       "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-sukisu.ko",
-      "size": 12824,
-      "sha256": "dee93d7fc9259d62fd06ad896a3912b3228e57cf18dc9fe5c0ec534a0327a3c5"
+      "size": 13544,
+      "sha256": "49328862e219ae4a3ad0e354729489f5490758d0d8e7c0622e757ec336977041"
     }
   ],
   "output": {
     "path": "app/src/main/assets/cve99491/exploit",
-    "size": 542512,
-    "sha256": "998f7109e796ed8bd2e22adfc07a3d54c5090eb7faa2aa3389fdd46b2f9c3ec4"
+    "size": 546096,
+    "sha256": "947b77751b20fc269e1ebc968c2b1edf795554939b0e453d8e4bd35aea538f31"
   }
 }

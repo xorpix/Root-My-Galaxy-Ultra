@@ -12,7 +12,7 @@ import struct
 
 SOURCE = 'dirtyfrag-android16-6.12-kernelsu.ko'
 OUTPUT = 'dirtyfrag-android16-6.12-kowsu.ko'
-SOURCE_SHA256 = '273335808360deb4e2d2f84e1801e5c1c2ca56ebf837f390256b993dd286b218'
+SOURCE_SHA256 = '9085f39494ce1fd97e9a38e29b749de91381e1c195bc4f1dd6e98548a2c4a5e7'
 OVERRIDE = b' --package-name me.weishu.kernelsu'
 # Both daemons compile their own manager package. Blanking the KernelSU
 # override leaves that default in place; the instruction bytes stay identical.
@@ -29,7 +29,7 @@ def record(data):
 
 
 def variant(source):
-    if record(source) != {'size': 12824, 'sha256': SOURCE_SHA256}:
+    if record(source) != {'size': 13544, 'sha256': SOURCE_SHA256}:
         raise ValueError('Unrecognized DirtyFrag bridge; review before re-pinning')
     if (source[:7] != b'\x7fELF\x02\x01\x01'
             or struct.unpack_from('<HH', source, 16) != (1, 183)):

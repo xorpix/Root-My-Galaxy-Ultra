@@ -11,6 +11,10 @@ both the init and cleanup jump tables, loading it crashes in strcmp before
 the module can run. Upstream added the empty exit function for that reason;
 the command below also keeps the newer avc_has_perm guard, direct DEFEX
 patching and crash_dump64 page-cache invalidation that the old module lacked.
+Every three-instruction return patch is also bounded by the symbol size and
+skips functions that already return zero, because Samsung Exynos ships
+task_defex_user_exec as an eight-byte `mov w0, wzr; ret` stub directly before
+check_path_is_system.
 """
 from __future__ import annotations
 
@@ -81,6 +85,9 @@ REQUIRED_SOURCE = (
     'module_exit(dfroot_exit);',
     'cfi_init walks both',
     'aarch64_insn_patch_text',
+    'kallsyms_lookup_size_offset',
+    'fn_already_returns_zero',
+    'size < 12',
     'avc_has_perm',
     'task_defex_enforce',
 )

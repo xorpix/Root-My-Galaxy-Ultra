@@ -8,6 +8,8 @@ MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("DFRoot LKM");
 
 typedef unsigned long (*kallsyms_lookup_name_t)(const char *name);
+typedef int (*kallsyms_size_offset_t)(unsigned long addr, unsigned long *symbolsize,
+                                      unsigned long *offset);
 typedef unsigned long (*module_kallsyms_lookup_name_t)(const char *name);
 typedef void *(*umh_setup_t)(const char *path, char **argv, char **envp, gfp_t gfp,
                              void *init, void *cleanup, void *data);
@@ -19,10 +21,47 @@ typedef int  (*insn_patch_t)(void *addrs[], u32 insns[], int cnt);
 
 static insn_patch_t insn_patch_text;
 
-static __nocfi void patch_fn_ret_zero(void *fn)
+static bool fn_already_returns_zero(const void *fn)
+{
+    const u32 *insn = fn;
+    u32 first = READ_ONCE(insn[0]);
+    u32 second = READ_ONCE(insn[1]);
+
+    // Already patched to BTI C; MOV x0, #0; RET
+    if (first == 0xD503245F && second == 0xD2800000 &&
+        READ_ONCE(insn[2]) == 0xD65F03C0)
+        return true;
+
+    // A compiler-built return-zero stub, e.g. Exynos task_defex_user_exec
+    // is only `mov w0, wzr; ret` (8 bytes).
+    if (second == 0xD65F03C0 &&
+        (first == 0x2A1F03E0 || first == 0xAA1F03E0 ||
+         first == 0x52800000 || first == 0xD2800000))
+        return true;
+    return false;
+}
+
+static __nocfi void patch_fn_ret_zero(const char *name, void *fn,
+                                      kallsyms_size_offset_t lookup_size)
 {
     void *addrs[3];
     u32 insns[3];
+    unsigned long size = 0;
+    unsigned long offset = 0;
+
+    if (fn_already_returns_zero(fn)) {
+        pr_info("dfroot: %s already returns zero, skipping\n", name);
+        return;
+    }
+    if (!lookup_size || !lookup_size((unsigned long)fn, &size, &offset)) {
+        pr_warn("dfroot: %s size unknown, refusing 3-instruction patch\n", name);
+        return;
+    }
+    if (size < 12) {
+        pr_warn("dfroot: %s is %lu bytes, too small for 3-instruction patch, skipping\n",
+                name, size);
+        return;
+    }
 
     addrs[0] = fn;
     addrs[1] = (u8 *)fn + 4;
@@ -33,7 +72,9 @@ static __nocfi void patch_fn_ret_zero(void *fn)
     insns[2] = 0xD65F03C0;  // RET
 
     if (insn_patch_text(addrs, insns, 3))
-        pr_warn("dfroot: patch failed at %px\n", fn);
+        pr_warn("dfroot: %s patch failed at %px\n", name, fn);
+    else
+        pr_info("dfroot: %s patched (%lu bytes)\n", name, size);
 }
 
 static int __nocfi __init dfroot_init(void)
@@ -46,6 +87,7 @@ static int __nocfi __init dfroot_init(void)
     umh_setup_t umh_setup;
     umh_exec_t  umh_exec;
     bool *selinux_state;
+    kallsyms_size_offset_t lookup_size;
     module_kallsyms_lookup_name_t mkln;
     struct kprobe kln_kp;
     void *avc_fn, *avc_noaudit_fn, *oplus_exe_fn, *oplus_root_fn, *defex_enforce_fn, *defex_umh_fn;
@@ -76,6 +118,10 @@ static int __nocfi __init dfroot_init(void)
     }
 
     mkln = (module_kallsyms_lookup_name_t)get_addr("module_kallsyms_lookup_name");
+
+    lookup_size = (kallsyms_size_offset_t)get_addr("kallsyms_lookup_size_offset");
+    if (!lookup_size)
+        pr_err("dfroot: kallsyms_lookup_size_offset not found, text patches disabled\n");
 
     // Invalidate page_cache for crash_dump64
     // NOTE: this can cause issues if a process is currently executing
@@ -110,53 +156,41 @@ static int __nocfi __init dfroot_init(void)
         avc_fn = (void *)get_addr("avc_has_perm");
         if (!avc_fn)
             pr_err("dfroot: avc_has_perm not found, skipping\n");
-        else {
-            patch_fn_ret_zero(avc_fn);
-            pr_info("dfroot: avc_has_perm patched\n");
-        }
+        else
+            patch_fn_ret_zero("avc_has_perm", avc_fn, lookup_size);
 
         avc_noaudit_fn = (void *)get_addr("avc_has_perm_noaudit");
         if (!avc_noaudit_fn)
             pr_err("dfroot: avc_has_perm_noaudit not found, skipping\n");
-        else {
-            patch_fn_ret_zero(avc_noaudit_fn);
-            pr_info("dfroot: avc_has_perm_noaudit patched\n");
-        }
+        else
+            patch_fn_ret_zero("avc_has_perm_noaudit", avc_noaudit_fn, lookup_size);
     }
 
     // Oppo/OnePlus
     oplus_exe_fn = (void *)(mkln ? mkln("oplus_exe_block_ret_handler") : 0);
     if (!oplus_exe_fn)
         pr_err("dfroot: oplus_exe_block_ret_handler not found, skipping\n");
-    else {
-        patch_fn_ret_zero(oplus_exe_fn);
-        pr_info("dfroot: oplus_exe_block_ret_handler patched\n");
-    }
+    else
+        patch_fn_ret_zero("oplus_exe_block_ret_handler", oplus_exe_fn, lookup_size);
 
     oplus_root_fn = (void *)(mkln ? mkln("oplus_root_check_post_handler") : 0);
     if (!oplus_root_fn)
         pr_err("dfroot: oplus_root_check_post_handler not found, skipping\n");
-    else {
-        patch_fn_ret_zero(oplus_root_fn);
-        pr_info("dfroot: oplus_root_check_post_handler patched\n");
-    }
+    else
+        patch_fn_ret_zero("oplus_root_check_post_handler", oplus_root_fn, lookup_size);
 
     // Samsung
     defex_enforce_fn = (void *)get_addr("task_defex_enforce");
     if (!defex_enforce_fn)
         pr_err("dfroot: task_defex_enforce not found, skipping\n");
-    else {
-        patch_fn_ret_zero(defex_enforce_fn);
-        pr_info("dfroot: task_defex_enforce patched\n");
-    }
+    else
+        patch_fn_ret_zero("task_defex_enforce", defex_enforce_fn, lookup_size);
 
     defex_umh_fn = (void *)get_addr("task_defex_user_exec");
     if (!defex_umh_fn)
         pr_err("dfroot: task_defex_user_exec not found, skipping\n");
-    else {
-        patch_fn_ret_zero(defex_umh_fn);
-        pr_info("dfroot: task_defex_user_exec patched\n");
-    }
+    else
+        patch_fn_ret_zero("task_defex_user_exec", defex_umh_fn, lookup_size);
 
     // Run UMH command
     umh_setup = (umh_setup_t)get_addr("call_usermodehelper_setup");

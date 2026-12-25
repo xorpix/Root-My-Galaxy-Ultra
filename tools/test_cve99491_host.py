@@ -105,7 +105,7 @@ class Cve99491HostTests(unittest.TestCase):
         flavors = ("kernelsu", "kernelsu-next", "resukisu", "kowsu", "sukisu")
         for flavor in flavors:
             bridge = (DF / "ko" / f"dirtyfrag-android16-6.12-{flavor}.ko").read_bytes()
-            self.assertEqual(12824, len(bridge))
+            self.assertEqual(13544, len(bridge))
             self.assertIn(bridge, self.binary, flavor)
             self.assertIn(f'"{flavor}"', self.endgame)
 

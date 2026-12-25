@@ -61,6 +61,16 @@ class BundleTests(unittest.TestCase):
         # them, and the rendered bridge must not fall back to upstream's
         # bootstrap handoff.
         source_text = source.decode('utf-8')
+        # Exynos task_defex_user_exec is an 8-byte `mov w0, wzr; ret` stub
+        # followed by check_path_is_system. Every return patch must resolve
+        # the symbol size, skip functions that already return zero, and refuse
+        # anything shorter than the 12-byte 3-instruction patch.
+        for marker in ('kallsyms_lookup_size_offset', 'fn_already_returns_zero',
+                       'size < 12', 'already returns zero, skipping',
+                       '0x2A1F03E0', '0xD65F03C0'):
+            self.assertIn(marker, source_text)
+        for marker in ('kallsyms_lookup_size_offset', 'fn_already_returns_zero', 'size < 12'):
+            self.assertIn(marker, build_df_lkm.REQUIRED_SOURCE)
         for flavor, package in build_df_lkm.FLAVORS.items():
             text = build_df_lkm.render_source(source_text, package)
             self.assertIn(f'late-load --package-name {package}', text)
@@ -73,6 +83,8 @@ class BundleTests(unittest.TestCase):
             # Without .exit.text/cleanup_module, cfi_init walks a missing
             # jump-table entry and the load reboots the phone (issue #68).
             self.assertTrue(build_df_lkm.elf_has_exit(data), name)
+            self.assertIn(b'already returns zero, skipping', data, name)
+            self.assertIn(b'too small for 3-instruction patch', data, name)
         kernelsu = (folder / prepare_df_backends.SOURCE).read_bytes()
         derived, _ = build_df_lkm.derive_kowsu(kernelsu)
         self.assertEqual(derived, (folder / prepare_df_backends.OUTPUT).read_bytes())
@@ -125,10 +137,10 @@ class BundleTests(unittest.TestCase):
         self.assertIn('TEMP_FAILURE_RETRY(pread(fd, got, 16, 16))', exp)
         self.assertNotIn('this kernel is not vulnerable to DirtyFrag', exp)
         # Issue #94 is not an end-of-file/capacity failure. The selected module
-        # is 12824 bytes (12832 padded), so every reported BZL1 carrier fits.
-        padded = (12824 + 15) & ~15
-        self.assertEqual(12832, padded)
-        self.assertEqual(12816, padded - 16)
+        # is 13544 bytes (13552 padded), so every reported BZL1 carrier fits.
+        padded = (13544 + 15) & ~15
+        self.assertEqual(13552, padded)
+        self.assertEqual(13536, padded - 16)
         for size in (51632, 102864, 237560):
             self.assertGreater(size, padded)
 
