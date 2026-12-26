@@ -16,8 +16,8 @@ import java.security.MessageDigest
  */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
-    const val EXPLOIT_SIZE = 542832L
-    const val EXPLOIT_SHA256 = "6577df0cd30543cd2b9695fb0090a4846618b8a032e27f0dc3319979639c5c79"
+    const val EXPLOIT_SIZE = 546480L
+    const val EXPLOIT_SHA256 = "21bbc0fdd9cf3e10263f852928bbc1ae77e9abd9068e92c27611f3aa0fa8b386"
     const val PROFILE_FILE_NAME = "cve99491.profile"
 
     val route = ExploitRoutePolicy(
@@ -49,7 +49,7 @@ internal object Cve99491Catalog {
         RuntimeProfile(
             build = "S9480ZHS6BZL3",
             release = "6.12.69-android16-6-p89c1a0b-abogkiS9480ZHS6BZL3-4k",
-            sha256 = "790c04bd66701b8789d25b0346a8a5473bce1ad0c557765894850de101025e7e",
+            sha256 = "4b4497aa3b17cd89e9fe066ea61cbc74998be87519bd325800e6b8a8d81e609b",
         ),
         RuntimeProfile(
             build = "S948BXXS7BZL3",

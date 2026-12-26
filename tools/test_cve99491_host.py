@@ -106,7 +106,7 @@ class Cve99491HostTests(unittest.TestCase):
         flavors = ("kernelsu", "kernelsu-next", "resukisu", "kowsu", "sukisu")
         for flavor in flavors:
             bridge = (DF / "ko" / f"dirtyfrag-android16-6.12-{flavor}.ko").read_bytes()
-            self.assertEqual(12824, len(bridge))
+            self.assertEqual(13544, len(bridge))
             self.assertIn(bridge, self.binary, flavor)
             self.assertIn(f'"{flavor}"', self.endgame)
 
@@ -125,6 +125,16 @@ class Cve99491HostTests(unittest.TestCase):
                 self.assertGreater(parsed[key], 0, f"{path.name}:{key}")
             for key, expected in DEFAULT_LAYOUT.items():
                 self.assertEqual(expected, parsed[key], f"{path.name}:{key}")
+
+    def test_s9480_bzl3_cred_site_is_the_allocator_return_instruction(self):
+        # prepare_creds starts at 0xffffffc080144b98. Its allocator BL is at
+        # +0x28, so the trace site is the following instruction at +0x2c.
+        # The initial profile mistakenly used +0x48, after memmove, and every
+        # credential scan missed (issue #98).
+        p = profile(ASSETS / "profiles/S9480ZHS6BZL3.profile")
+        self.assertEqual(0xFFFFFFC080144BC4, p["site_cred"])
+        self.assertEqual(184, p["cred_req"])
+        self.assertEqual(192, p["cred_alloc"])
 
     def test_fake_input_builders_stay_inside_the_spray_and_model_the_stores(self):
         target = 0xFFFFFFC080123450

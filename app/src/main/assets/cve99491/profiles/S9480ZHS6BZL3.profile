@@ -1,6 +1,6 @@
 release=6.12.69-android16-6-p89c1a0b-abogkiS9480ZHS6BZL3-4k
 site_slide_input=0xffffffc080384850
-site_cred=0xffffffc080144be0
+site_cred=0xffffffc080144bc4
 site_paranoid=0xffffffc0826fb55c
 addr_selinux_state=0xffffffc0829aeec8
 addr_kptr_restrict=0xffffffc08270c190

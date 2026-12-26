@@ -33,8 +33,8 @@ WiFi needed.
   (12048/10920/11168/11168/7176/7624/8176 bytes), unchanged e47ea6e blobs.
 - `ko/dirtyfrag-android16-6.12.ko` and
   `ko/dirtyfrag-android16-6.12-{kernelsu,kernelsu-next,resukisu,kowsu,sukisu}.ko`
-  (12824 bytes each, stripped), rebuilt from the 7a6513a module by
-  `tools/build_df_lkm.py`. `select_ko_image()` in `exp.c:362` picks the
+  (13544 bytes each, stripped), rebuilt from the 7a6513a module plus the
+  return-stub guard below by `tools/build_df_lkm.py`. `select_ko_image()` in `exp.c:362` picks the
   per-flavor image when `uname` reports android16/6.12 and the flavor is
   known, and the generic image otherwise. The module's command is the same
   RMGU bridge the old e47ea6e blobs carried: stage the selected daemon at
@@ -150,14 +150,32 @@ so only it is rebased.
 - `splicehelper` builds into CMake's binary dir (never into sources) and is
   found by `.incbin` through the binary-dir include path.
 - `lkm/dfroot.c`: upstream's `bootstrap` exec is replaced with RMGU's
-  late-load command; `cmd[512]` grows to `cmd[4096]`. The source is otherwise
-  upstream 7a6513a, including `module_exit`, the SELinux guard and the DEFEX
-  patches. `tools/build_df_lkm.py` renders the per-flavor command and checks
-  that the source still contains those fixes.
+  late-load command; `cmd[512]` grows to `cmd[4096]`. The source is upstream
+  7a6513a plus the return-stub guard below, including `module_exit`, the
+  SELinux guard and the DEFEX patches. `tools/build_df_lkm.py` renders the
+  per-flavor command and checks that the source still contains those fixes.
 - `elf_parser.c`: e47ea6e base plus the upstream 7a6513a V3 shellcode
   placement (`find_code_cave`) and the full BTI/PAC preamble list. The
   e47ea6e blind tail placement is gone; see the second issue #68 root cause
   above. `exp.c` passes the padded shellcode size to the placement.
+
+## Exynos DEFEX return-stub guard
+
+Samsung's Exynos 6.12 DEFEX kernels (`pc8e829d` on SM-S942N and `p89c1a0b` on
+S9480ZHS6BZL3) build `task_defex_user_exec` as an eight-byte stub,
+`mov w0, wzr; ret`, immediately before `check_path_is_system`. The
+three-instruction return-zero patch used by upstream 7a6513a
+(`BTI C; MOV x0, #0; RET`) therefore overwrote the first instruction of
+`check_path_is_system` with `RET`. The Snapdragon S26 Ultra kernel has the
+same layout.
+
+The vendored module now resolves `kallsyms_lookup_size_offset` and bounds every
+return patch by the symbol size. Functions that already return zero
+(`mov w0, wzr; ret`, other bare return-zero stubs, or the existing
+three-instruction patch) are skipped, and symbols shorter than 12 bytes are
+refused with a kernel log message instead of patched. Each outcome is logged
+with the function name. The bridge command, markers and the other upstream
+patches are unchanged.
 
 ## Deliberately NOT vendored
 
@@ -245,7 +263,7 @@ validation remains required. See `docs/S26-ULTRA-SUPPORT.md` at the repo root.
 The resukisu image keeps its filename and is built from the same 7a6513a
 module with `--package-name org.bakasu.bakasu`. The manager literal is part of
 the command string, so the rebuilt image has one byte less in `.rodata` than
-the KernelSU image; the aligned file size is still 12824 bytes. The old 1.4.8
+the KernelSU image; the aligned file size is still 13544 bytes. The old 1.4.8
 resukisu blob was a space-padded edit of the KernelSU blob; the rebuild removes
 that special case. `tools/build_df_lkm.py` builds it directly and records its
 hash in `ko/provenance.json`.
