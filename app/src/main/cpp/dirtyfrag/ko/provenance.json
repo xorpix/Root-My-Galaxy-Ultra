@@ -25,6 +25,30 @@
     ]
   },
   "images": {
+    "dirtyfrag-android15-6.6-kernelsu-next.ko": {
+      "size": 13072,
+      "sha256": "05a0332cc6b23c5ca13d59931d62ec5329f33032c4c2a19f7fcee9e8848d0171"
+    },
+    "dirtyfrag-android15-6.6-kernelsu.ko": {
+      "size": 13072,
+      "sha256": "a0dbb9db889b345256f6c2434c290bf5892b98f96f56550ef05f111baaddeb97"
+    },
+    "dirtyfrag-android15-6.6-kowsu.ko": {
+      "size": 13072,
+      "sha256": "448c9ffd1a40aa37736e6905c7aced128c0a736de8fb3ed8a1287b8de4369d6d"
+    },
+    "dirtyfrag-android15-6.6-resukisu.ko": {
+      "size": 13072,
+      "sha256": "9c1941a25e673b22e6ec5ad6ddd6cc18962bd379ad03082eedaccf815898163a"
+    },
+    "dirtyfrag-android15-6.6-sukisu.ko": {
+      "size": 13072,
+      "sha256": "448c9ffd1a40aa37736e6905c7aced128c0a736de8fb3ed8a1287b8de4369d6d"
+    },
+    "dirtyfrag-android15-6.6.ko": {
+      "size": 13072,
+      "sha256": "a0dbb9db889b345256f6c2434c290bf5892b98f96f56550ef05f111baaddeb97"
+    },
     "dirtyfrag-android16-6.12-kernelsu-next.ko": {
       "size": 13544,
       "sha256": "b739ed747650c5cb3f97b36207759d35afd7e804803ff426fa4a74678378f500"

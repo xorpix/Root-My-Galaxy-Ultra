@@ -132,6 +132,12 @@ class DfBundleTest {
         val provenance = JSONObject(File(folder, "provenance.json").readText())
         val images = provenance.getJSONObject("images")
         listOf(
+            "dirtyfrag-android15-6.6.ko",
+            "dirtyfrag-android15-6.6-kernelsu.ko",
+            "dirtyfrag-android15-6.6-kernelsu-next.ko",
+            "dirtyfrag-android15-6.6-resukisu.ko",
+            "dirtyfrag-android15-6.6-kowsu.ko",
+            "dirtyfrag-android15-6.6-sukisu.ko",
             "dirtyfrag-android16-6.12.ko",
             "dirtyfrag-android16-6.12-kernelsu.ko",
             "dirtyfrag-android16-6.12-kernelsu-next.ko",

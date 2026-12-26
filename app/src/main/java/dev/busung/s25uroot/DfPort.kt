@@ -22,6 +22,17 @@ internal object DfPort {
     private val tierPattern = Regex("SM-S(942|947|948)[A-Z0-9]{1,2}(?:/DS)?", RegexOption.IGNORE_CASE)
     private val kernelPattern = Regex("6\\.12\\.\\d+-android16-\\d+(?:-\\S+)?")
 
+    /** Exact issue #92 candidate. Other Fold 7 builds are not implied to work. */
+    val fold7Firmware = FirmwareRequirement(
+        model = "SM-F966B",
+        device = "q7q",
+        incremental = "F966BXXSECZK2",
+        kernelRelease = "6.6.127-android15-8-p372788d-abogkiF966BXXSECZK2-4k",
+        sdk = 37,
+        abi = "arm64-v8a",
+        pageSize = 4096,
+    )
+
     /** Recorded identities keep their existing catalog IDs; other builds get runtime profiles. */
     val firmwares = mapOf(
         "bzig" to FirmwareRequirement(
@@ -54,9 +65,19 @@ internal object DfPort {
     private fun isFamilyIdentity(model: String, device: String): Boolean =
         expectedCodenames(model)?.any { it.equals(device, ignoreCase = true) } == true
 
+    private fun isFold7(snapshot: DeviceSnapshot): Boolean =
+        snapshot.model.equals(fold7Firmware.model, ignoreCase = true) &&
+            snapshot.device.equals(fold7Firmware.device, ignoreCase = true) &&
+            snapshot.incremental == fold7Firmware.incremental &&
+            snapshot.kernelRelease == fold7Firmware.kernelRelease &&
+            snapshot.sdk >= 36 && snapshot.abi == fold7Firmware.abi &&
+            snapshot.pageSize == fold7Firmware.pageSize
+
     /** Recognizes the family even when a generic profile omits its firmware requirement. */
     fun isTargetDevice(snapshot: DeviceSnapshot): Boolean =
-        isFamilyModel(snapshot.model) || tierCodenames.values.any { codenames -> snapshot.device in codenames }
+        isFamilyModel(snapshot.model) || tierCodenames.values.any { codenames -> snapshot.device in codenames } ||
+            snapshot.model.equals(fold7Firmware.model, ignoreCase = true) ||
+            snapshot.device.equals(fold7Firmware.device, ignoreCase = true)
 
     private fun supportsIdentity(
         model: String, device: String, incremental: String, kernelRelease: String,
@@ -65,23 +86,26 @@ internal object DfPort {
         sdk >= 36 && abi == "arm64-v8a" && pageSize == 4096L && kernelPattern.matches(kernelRelease)
 
     fun supports(firmware: FirmwareRequirement): Boolean = firmware != AzhlPort.identity &&
-        supportsIdentity(firmware.model, firmware.device, firmware.incremental, firmware.kernelRelease,
-            firmware.sdk, firmware.abi, firmware.pageSize)
+        (firmware == fold7Firmware || supportsIdentity(firmware.model, firmware.device, firmware.incremental,
+            firmware.kernelRelease, firmware.sdk, firmware.abi, firmware.pageSize))
 
     fun matches(snapshot: DeviceSnapshot): Boolean =
         snapshot.manufacturer.equals("samsung", ignoreCase = true) && snapshot.machine == "aarch64" &&
             !AzhlPort.identity.matches(snapshot) &&
-            supportsIdentity(snapshot.model, snapshot.device, snapshot.incremental, snapshot.kernelRelease,
-                snapshot.sdk, snapshot.abi, snapshot.pageSize)
+            (isFold7(snapshot) || supportsIdentity(snapshot.model, snapshot.device, snapshot.incremental,
+                snapshot.kernelRelease, snapshot.sdk, snapshot.abi, snapshot.pageSize))
 
     /** Bind every generated profile, cache and retry to the complete observed identity. */
-    fun firmwareFor(snapshot: DeviceSnapshot): FirmwareRequirement? = if (!matches(snapshot)) null else
-        FirmwareRequirement(snapshot.model, snapshot.device, snapshot.incremental, snapshot.kernelRelease,
+    fun firmwareFor(snapshot: DeviceSnapshot): FirmwareRequirement? = when {
+        isFold7(snapshot) -> fold7Firmware
+        !matches(snapshot) -> null
+        else -> FirmwareRequirement(snapshot.model, snapshot.device, snapshot.incremental, snapshot.kernelRelease,
             snapshot.sdk, snapshot.abi, snapshot.pageSize)
+    }
 
     fun identityRefusal(snapshot: DeviceSnapshot): String? =
         if (matches(snapshot)) null else
-            "DirtyFrag requires a Samsung Galaxy S26 family device " +
-                "(SM-S942/m1q or m1s, SM-S947/m2q or m2s, or SM-S948/m3q), ARM64 with 4 KB pages, " +
-                "Android API 36 or newer, a non-empty firmware ID and an android16 / Linux 6.12 GKI kernel."
+            "DirtyFrag requires a Samsung Galaxy S26 family device or the recorded Fold 7 candidate " +
+                "(SM-F966B/q7q/F966BXXSECZK2), ARM64 with 4 KB pages, Android API 36 or newer, " +
+                "a non-empty firmware ID and a matching GKI kernel."
 }

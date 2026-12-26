@@ -16,6 +16,7 @@ Compare [release channels](../README.md#release-channels) or browse the
 | Topic | Reference |
 |---|---|
 | Device support and validation scope | [Galaxy S26 series support](S26-ULTRA-SUPPORT.md) |
+| Galaxy Z Fold 7 experimental candidate | [Scope and validation](FOLD7-SUPPORT.md) |
 | CVE-2026-99491 route | [Integration, safety and validation](cve-2026-99491.md) |
 | Before-unlock setting | [Root before first unlock](root-before-unlock.md) |
 | Download Mode helper | [D2 helper guide](d2-fix.md) |

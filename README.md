@@ -93,6 +93,9 @@ The [device support guide](docs/S26-ULTRA-SUPPORT.md) lists device codenames,
 regional variants and results from individual phones. All three models
 require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
 
+An experimental [Galaxy Z Fold 7 candidate](docs/FOLD7-SUPPORT.md) is limited
+to the exact reported `SM-F966B / F966BXXSECZK2` identity and KernelSU.
+
 <a id="snapdragon-coverage-in-155"></a>
 
 ### Snapdragon coverage
