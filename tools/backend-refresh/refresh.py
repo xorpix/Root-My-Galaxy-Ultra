@@ -136,6 +136,13 @@ REVIEWED_HISTORY_BRIDGES = {
     # review.
     ('kowsu', '05fa1d8f58f9f31146c317c2e3ecd92eddf8101e'):
         'df4de3f2aaabdcbf87397c1e494996820ef22328',
+    # KowSU rewrote master again after df4de3f2. The endpoint runtime delta is
+    # limited to kernel/Makefile detecting the Linux 6.13 MO= output argument;
+    # the other changes are manager UI, icons and translations. UAPI stays 7,
+    # and the Samsung patch applies directly. Commit count rises 2803 -> 2805,
+    # so the next driver version is 32805. Exact base/anchor only.
+    ('kowsu', 'df4de3f2aaabdcbf87397c1e494996820ef22328'):
+        'caea0e21dea99cd090800b3bb950df52f59f5aa0',
 }
 
 
