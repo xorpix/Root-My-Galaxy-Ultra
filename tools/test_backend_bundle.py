@@ -72,6 +72,18 @@ class BackendBundleTests(unittest.TestCase):
                 # The UAPI comes from upstream, not a local header-only override.
                 self.assertNotIn(b"diff --git a/uapi/", patch)
 
+    def test_samsung_no_patch_text_fallback_is_enabled_for_every_backend(self):
+        build = (PROJECT / "tools/build_backend.py").read_text()
+        self.assertIn("'CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y'", build)
+        for flavor in VERSIONS:
+            with self.subTest(flavor=flavor):
+                manifest = json.loads((PROJECT / "backends" / flavor / "build-manifest.json").read_text())
+                self.assertEqual("y", manifest["kernel_config"]["CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT"])
+                record = manifest["rebased_patch"]
+                patch = (PROJECT / "backends" / flavor / record["path"]).read_bytes()
+                self.assertIn(b"CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT", patch)
+                self.assertIn(b"dispatcher unavailable", patch)
+
     def test_matching_built_driver_is_embedded_in_each_daemon(self):
         pending = pending_flavors()
         for flavor in VERSIONS:

@@ -21,6 +21,14 @@
       "sha256": "c7ef770fbb3801cf3466218683cd8e48451a193ec0892d27e9dbec6f9533b3dd"
     }
   },
+  "kernel_config": {
+    "CONFIG_KSU": "m",
+    "CONFIG_KSU_SAMSUNG_KDP": "y",
+    "CONFIG_KSU_SAMSUNG_RKP": "y",
+    "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+    "CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT": "y",
+    "CONFIG_DEBUG_INFO_BTF_MODULES": ""
+  },
   "toolchains": {
     "daemon_rust": "1.98.1"
   },
