@@ -23,15 +23,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-23",
-  "app_base_commit": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
+  "created_utc": "2026-12-26",
+  "app_base_commit": "4877964c1a934d9c0615feb8a1fd9df63c69214c",
   "upstream_repository": "https://github.com/KOWX712/KernelSU",
-  "upstream_commit": "df4de3f2aaabdcbf87397c1e494996820ef22328",
-  "upstream_commit_count": 2803,
-  "driver_version": 32803,
+  "upstream_commit": "caea0e21dea99cd090800b3bb950df52f59f5aa0",
+  "upstream_commit_count": 2805,
+  "driver_version": 32805,
   "uapi_version": 7,
   "manager_required_uapi": 7,
-  "daemon_version": "3.3.2-36-gdf4de3f2",
+  "daemon_version": "3.3.2-38-gcaea0e21",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -43,20 +43,20 @@
   "source_provenance": "RMGU KernelSU Samsung compatibility changes adapted to KowSU 6366f25b; upstream UAPI, version formula and manager signer retained.",
   "outputs": {
     "ksud": {
-      "size": 5573872,
-      "sha256": "3d1c3b81e75f3d6514856e72216d9047330d3604d5e12142fc3549ca5e171542"
+      "size": 5573232,
+      "sha256": "54172d9d3214d2804c05169ebe05b2b72737cf14a25aaeeceb345fa9863925c7"
     },
     "kernelsu.ko": {
-      "size": 597296,
-      "sha256": "83a99267177686c33cf73ed5e18e257a85fa59c986263b5ff783607f4ea521e9"
+      "size": 596168,
+      "sha256": "6d82c667dacc1b9911fcb857325d1dd4c393eed7a2b011ecc9ef7774d2e26360"
     },
     "helper": {
       "size": 24232,
-      "sha256": "b77a8bb22363b807f5454b6600f9876d4258ed54568fa94cbf4adb6095e5e296"
+      "sha256": "48d99b4d4763721bf05edf2584a7d33bd30790649d94cae07bcd618b0efdb3eb"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32803.patch",
+    "path": "samsung-compat-32805.patch",
     "size": 74780,
     "sha256": "b9edc38d1a256c582c106f72ddec227f3fddb0b05cf1de809bc81cd428559580"
   },
@@ -81,7 +81,7 @@
     "userspace/ksud/src/soft_reboot.rs": "894cbbd5c2a04718e8296efac6094568f3e8a46c993ea6090de99cd77048a7c8",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.5.6",
+  "app_version": "1.5.7",
   "previous_upstream_commit": "df4de3f2aaabdcbf87397c1e494996820ef22328",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

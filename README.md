@@ -170,10 +170,10 @@ The current source bundles these driver/daemon pairs:
 
 | Backend | Driver / UAPI | Manager sources |
 |---|---|---|
-| KernelSU | `32776 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/50732644091/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/50732644091) |
-| KernelSU-Next | `33767 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/50348807581/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/50348807581) |
-| BakaSU | `35350 / 7` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/51069336447/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/51069336447) |
-| KowSU | `32803 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
+| KernelSU | `32777 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/51332755371/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/51332755371) |
+| KernelSU-Next | `33768 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/51335503222/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/51335503222) |
+| BakaSU | `35353 / 7` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/51916724429/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/51916724429) |
+| KowSU | `32805 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
 | SukiSU Nova | `35204 / 7` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35201-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,

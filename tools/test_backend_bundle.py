@@ -98,6 +98,7 @@ class BackendBundleTests(unittest.TestCase):
                 self.assertEqual(sha256(driver), expected["sha256"])
                 self.assertIn(b"vermagic=", driver)
                 self.assertIn(b"name=kernelsu", driver)
+                self.assertIn(b"patch_text disabled for this Samsung target", driver)
 
 
 if __name__ == "__main__":
