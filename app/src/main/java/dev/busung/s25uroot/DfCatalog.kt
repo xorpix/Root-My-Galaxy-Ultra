@@ -127,7 +127,7 @@ internal object DfCatalog {
                 displayName = "${firmware.model} / ${firmware.incremental} / DirtyFrag / KernelSU (experimental)",
                 models = setOf(firmware.model),
                 kernelVersions = setOf(firmware.kernelRelease),
-                kernelSu = RemoteArtifact(DF_KSUD_ASSET, DF_KSUD_SIZE, DF_KSUD_SHA256),
+                kernelSu = RemoteArtifact(DF_KSUD_ASSET, DF_KSUD_SIZE, sha256 = DF_KSUD_SHA256),
                 kernelSuVersion = null,
                 firmware = firmware,
                 sourceLabel = "Fold7 experimental DirtyFrag",
