@@ -164,6 +164,17 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertIn("uint64_t evbit = 0x21;", self.exp)
         self.assertIn("uint64_t evbit = 0x20;", self.exp)
 
+    def test_touch_descriptor_allows_the_samsung_teardown(self):
+        touch = self.exp[self.exp.index("static const unsigned char rdesc_touch"):
+                         self.exp.index("static const unsigned char rdesc_pad")]
+        self.assertIn("0x09, 0x54, 0x15, 0x00, 0x25, 0x7f", touch)
+        self.assertNotIn("0x09, 0x42", touch)
+        self.assertNotIn("0x05, 0x01, 0x09, 0x30", touch)
+        self.assertIn("learn fallback value=0", self.exp)
+        self.assertIn("static int ncpu(void)", self.exp)
+        self.assertIn("kmprobe freed=", self.exp)
+        self.assertIn("trace_scan_min", self.exp)
+
     def test_capability_store_sequence_contains_sys_module(self):
         cred = bytearray(DEFAULT_LAYOUT["cred_alloc"])
         offsets = (0x30, 0x32, 0x38, 0x3A, 0x40, 0x42, 0x48, 0x4A, 0x50, 0x52)

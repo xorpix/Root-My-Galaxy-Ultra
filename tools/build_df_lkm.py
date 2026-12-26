@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the android16-6.12 DirtyFrag LKM variants for Root My Galaxy Ultra.
+"""Build DirtyFrag LKM variants for Root My Galaxy Ultra.
 
 The module source is vendored from diabl0w/DFRoot at 7a6513a (v4.7 plus the
 libbase hook fallback), GPL-2.0. Upstream's module execs a bootstrap binary;
@@ -192,6 +192,11 @@ def build(engine: str, image: str, package: str, work: Path) -> bytes:
 
 
 def write_provenance(images: dict[str, bytes], source: bytes, command: str) -> None:
+    existing = {}
+    if PROVENANCE.is_file():
+        existing = json.loads(PROVENANCE.read_text()).get('images', {})
+    merged = dict(existing)
+    merged.update({name: record(data) for name, data in images.items()})
     provenance = {
         'schema': 1,
         'upstream': {
@@ -208,7 +213,7 @@ def write_provenance(images: dict[str, bytes], source: bytes, command: str) -> N
             'markers': ['/dev/dfro', '/dev/dfwipe', '/dev/dfwipeskip', '/dev/dfmoddis',
                         '/dev/dfm0', '/dev/dfm1'],
         },
-        'images': {name: record(data) for name, data in sorted(images.items())},
+        'images': {name: merged[name] for name in sorted(merged)},
     }
     PROVENANCE.write_text(json.dumps(provenance, indent=2) + '\n', encoding='utf-8', newline='\n')
 
@@ -216,7 +221,9 @@ def write_provenance(images: dict[str, bytes], source: bytes, command: str) -> N
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--engine', default='docker')
-    parser.add_argument('--image', default='ghcr.io/ylarod/ddk-min:android16-6.12')
+    parser.add_argument('--kmi', default='android16-6.12',
+                        help='GKI release to build, for example android15-6.6')
+    parser.add_argument('--image', help='DDK image (defaults to the --kmi image)')
     parser.add_argument('--only', choices=sorted(FLAVORS), help='build one flavor (plus generic)')
     parser.add_argument('--check', action='store_true', help='verify provenance and source only')
     args = parser.parse_args()
@@ -241,18 +248,19 @@ def main() -> int:
         return 0
 
     selected = {args.only: FLAVORS[args.only]} if args.only else dict(FLAVORS)
+    image = args.image or f'ghcr.io/ylarod/ddk-min:{args.kmi}'
     images: dict[str, bytes] = {}
     with tempfile.TemporaryDirectory(prefix='rmgu-df-lkm-') as temp:
         temp_path = Path(temp)
-        generic = build(args.engine, args.image, GENERIC_PACKAGE, temp_path / 'generic')
-        images['dirtyfrag-android16-6.12.ko'] = generic
+        generic = build(args.engine, image, GENERIC_PACKAGE, temp_path / 'generic')
+        images[f'dirtyfrag-{args.kmi}.ko'] = generic
         for flavor, package in selected.items():
-            data = build(args.engine, args.image, package, temp_path / flavor)
-            images[f'dirtyfrag-android16-6.12-{flavor}.ko'] = data
-        kernelsu = images['dirtyfrag-android16-6.12-kernelsu.ko']
+            data = build(args.engine, image, package, temp_path / flavor)
+            images[f'dirtyfrag-{args.kmi}-{flavor}.ko'] = data
+        kernelsu = images[f'dirtyfrag-{args.kmi}-kernelsu.ko']
         derived, offset = derive_kowsu(kernelsu)
-        images['dirtyfrag-android16-6.12-kowsu.ko'] = derived
-        images['dirtyfrag-android16-6.12-sukisu.ko'] = derived
+        images[f'dirtyfrag-{args.kmi}-kowsu.ko'] = derived
+        images[f'dirtyfrag-{args.kmi}-sukisu.ko'] = derived
         for name, data in images.items():
             (KO_DIR / name).write_bytes(data)
         write_provenance(images, source, command)

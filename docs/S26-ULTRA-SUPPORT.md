@@ -99,8 +99,13 @@ new kernel family still requires matching native builds.
 - **Snapdragon Galaxy S26 and S26+.** CI build 185 introduced these models
   ahead of stable 1.5.5. Automated tests cover model recognition.
 - **Exynos Galaxy S26 and S26+.** CI build 186 introduced these variants
-  ahead of stable 1.5.6. The release passed automated checks. Both Exynos
-  models remain untested on physical devices.
+  ahead of stable 1.5.6. The release passed automated checks. `SM-S942N`
+  (`S942NKSU7ZZLF`, `pef2bbf9`) was then validated with SukiSU Nova on CI 203:
+  the touch-descriptor exploit, guarded DFRoot handoff and RKP backend path
+  reached `ROOT DONE`. The earlier bugreport had localized the remaining
+  watchdog to a `stop_machine` syscall-table patch. Exynos `s5e9965` now uses
+  the existing RKP kprobe path instead of direct `patch_text` writes. Other
+  Exynos models, the other four backends and SusFS still need device validation.
 - **Galaxy S26 Ultra.** The US unlocked model (`SM-S948U1`) received a
   recognition fix tracked in [issue #97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97).
   The Hong Kong/Taiwan `S9480ZHS6BZL3` profile was validated on SM-S9480 with

@@ -55,6 +55,7 @@ internal fun showsBeforeUnlockSwitch(
     flavor: KernelSuFlavor,
 ): Boolean {
     if (AzhlPort.identity.matches(snapshot) || !DfPort.matches(snapshot)) return false
+    if (DfPort.firmwareFor(snapshot) == DfPort.fold7Firmware) return false
     if (cveIsTheDefaultMethod(snapshot.kernelRelease)) return false
     if (profiles.isEmpty()) return true
     val matched = profiles.filter { it.flavor == flavor && it.matches(snapshot) }

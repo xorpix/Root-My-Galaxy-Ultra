@@ -8,7 +8,8 @@ module moved independently:
 
 - **e47ea6e** (`2026-09-30`, pre-v3.0) for the userspace chain: `exp.c`,
   `elf_parser.c`, `libcxx.S`, `include.inc`, `aes256.h`, `hmac_sha256.h`,
-  `reporter.h`, `splicehelper.c`, and the non-6.12 prebuilt KOs.
+  `reporter.h`, `splicehelper.c`, and the non-6.12 prebuilt KOs other than
+  the Android 15 / 6.6 variant.
 - **7a6513a** (`2026-11-06`, v4.7 plus the libbase fallback) for
   `lkm/dfroot.c` and `lkm/Makefile`. The 6.12 modules are rebuilt from this
   source by `tools/build_df_lkm.py`; see `ko/provenance.json`.
@@ -29,8 +30,12 @@ WiFi needed.
   `hmac_sha256.h`, `reporter.h`, `splicehelper.c` (built, not shipped),
   from e47ea6e.
 - `lkm/dfroot.c`, `lkm/Makefile`, `lkm/LICENSE`, from 7a6513a (GPL-2.0).
-- `ko/dirtyfrag-android{12-5.10,13-5.10,13-5.15,14-5.15,14-6.1,15-6.6,17-6.18}.ko`
-  (12048/10920/11168/11168/7176/7624/8176 bytes), unchanged e47ea6e blobs.
+- `ko/dirtyfrag-android{12-5.10,13-5.10,13-5.15,14-5.15,14-6.1,17-6.18}.ko`
+  (12048/10920/11168/11168/7176/8176 bytes), unchanged e47ea6e blobs.
+- `ko/dirtyfrag-android15-6.6.ko` and
+  `ko/dirtyfrag-android15-6.6-{kernelsu,kernelsu-next,resukisu,kowsu,sukisu}.ko`
+  (13072 bytes each, stripped), rebuilt from the same current module source
+  and return-stub guard for the Fold 7 candidate.
 - `ko/dirtyfrag-android16-6.12.ko` and
   `ko/dirtyfrag-android16-6.12-{kernelsu,kernelsu-next,resukisu,kowsu,sukisu}.ko`
   (13544 bytes each, stripped), rebuilt from the 7a6513a module plus the

@@ -555,7 +555,7 @@ index 68e4c2dad4222f287ecd2ad7a07031314568a57e..2ab033389675ccae73367b9089cdbbaf
  
  #if NEED_OWN_STACKPROTECTOR
 diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c
-index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3b6a4d78c 100644
+index f6cf64175f293c0bd4e91757ee6bf31ab3f51e7e..1dc830abbd773a303c843115150f5b114255df66 100644
 --- a/kernel/feature/selinux_hide.c
 +++ b/kernel/feature/selinux_hide.c
 @@ -21,6 +21,8 @@
@@ -575,8 +575,8 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
  
  /*
   * get the security ID of a set of credentials
-@@ -524,6 +527,270 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
-     return ret;
+@@ -527,6 +530,270 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
+     return 0;
  }
  
 +/*
@@ -846,7 +846,7 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
  static void hook_selinux_status_open();
  static void ksu_selinux_hide_unhook();
  static int ksu_selinux_hide_enable()
-@@ -570,33 +837,32 @@ static int ksu_selinux_hide_enable()
+@@ -573,33 +840,32 @@ static int ksu_selinux_hide_enable()
  
      context_write = &selinux_write_op[SEL_CONTEXT];
      pr_info("selinux_hide: context_write: 0x%lx [%pSb]\n", (unsigned long)*context_write, *context_write);
@@ -888,7 +888,7 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
      if (ret) {
          pr_err("selinux_hide: init: selinux_inode_setxattr_hook err: %d\n", ret);
          goto unhook;
-@@ -612,8 +878,12 @@ unhook:
+@@ -615,8 +881,12 @@ unhook:
  static void ksu_selinux_hide_unhook()
  {
      int ret;
@@ -903,7 +903,7 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
          ret =
              ksu_patch_text(context_write, &orig_context_write, sizeof(orig_context_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
          orig_context_write = NULL;
-@@ -621,14 +891,22 @@ static void ksu_selinux_hide_unhook()
+@@ -624,14 +894,22 @@ static void ksu_selinux_hide_unhook()
              pr_err("selinux_hide: exit: patch_text context_write err: %d\n", ret);
          }
      }
@@ -928,7 +928,7 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
          ret = ksu_patch_text(sel_open_handle_status_slot, &orig_sel_open_handle_status,
                               sizeof(orig_sel_open_handle_status), KSU_PATCH_TEXT_FLUSH_DCACHE);
          orig_sel_open_handle_status = NULL;
-@@ -636,7 +914,14 @@ static void ksu_selinux_hide_unhook()
+@@ -639,7 +917,14 @@ static void ksu_selinux_hide_unhook()
              pr_err("selinux_hide: exit: patch_text sel_open_handle_status err: %d\n", ret);
          }
      }
@@ -944,7 +944,7 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
  }
  
  static void ksu_selinux_hide_disable()
-@@ -657,7 +942,6 @@ static int selinux_hide_feature_set(u64 value)
+@@ -660,7 +945,6 @@ static int selinux_hide_feature_set(u64 value)
      int ret = 0;
      pr_info("selinux_hide: set to %d\n", enable);
      mutex_lock(&selinux_hide_mutex);
@@ -952,7 +952,7 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
      if (enable) {
          if (!ksu_selinux_hide_running) {
              ret = ksu_selinux_hide_enable();
-@@ -671,6 +955,10 @@ static int selinux_hide_feature_set(u64 value)
+@@ -674,6 +958,10 @@ static int selinux_hide_feature_set(u64 value)
              ksu_selinux_hide_running = false;
          }
      }
@@ -963,7 +963,7 @@ index 9d4dd6ffbff56ff65eda9aa5a91615c76cc3e3d1..49028394cd39804a51786d11ac295ec3
      mutex_unlock(&selinux_hide_mutex);
      return ret;
  }
-@@ -713,11 +1001,15 @@ static void hook_selinux_status_open()
+@@ -716,11 +1004,15 @@ static void hook_selinux_status_open()
          }
          sel_open_handle_status_slot = &ops->open;
      }
@@ -996,14 +996,23 @@ index 6274c47dadf9d94081170a77f5fd70544dbcb16b..d579a676d12d4adcbd1bad30a158cefd
  	ksu_unregister_feature_handler(KSU_FEATURE_SU_COMPAT);
  }
 diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
-index 016d16f7515db4d59cece805064ca53614928d29..05e35b56e2d7ab66f9fbbf19bac4c896601eaf6a 100644
+index 016d16f7515db4d59cece805064ca53614928d29..8de6577c78b95e28f7f646fea80d1aae2b4794fb 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -175,7 +175,11 @@ static int ksu_patch_text_cb(void *arg)
+@@ -173,9 +173,20 @@ static int ksu_patch_text_cb(void *arg)
+     return ret;
+ }
  
++#include <linux/of.h>
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  {
 -    int ret;
++#ifdef CONFIG_KSU_SAMSUNG_RKP
++    if (of_machine_is_compatible("samsung,s5e9965")) {
++        pr_warn("patch_text disabled for this Samsung target (Exynos s5e9965): dst=0x%lx\n", (unsigned long)dst);
++        return -EOPNOTSUPP;
++    }
++#endif
 +#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
 +    pr_warn("patch_text disabled for this Samsung target: dst=0x%lx len=%zu flags=0x%x\n", (unsigned long)dst, len,
 +            flags);
@@ -1012,7 +1021,7 @@ index 016d16f7515db4d59cece805064ca53614928d29..05e35b56e2d7ab66f9fbbf19bac4c896
      struct patch_text_info info = {
          .dst = dst,
          .src = src,
-@@ -184,10 +188,8 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+@@ -184,10 +195,8 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
          .flags = flags,
      };
  

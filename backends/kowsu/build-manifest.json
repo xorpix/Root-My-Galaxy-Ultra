@@ -22,15 +22,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-23",
-  "app_base_commit": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
+  "created_utc": "2026-12-26",
+  "app_base_commit": "6a1a2a5236e5020ee0be1b239f64e0b795af95b4",
   "upstream_repository": "https://github.com/KOWX712/KernelSU",
-  "upstream_commit": "df4de3f2aaabdcbf87397c1e494996820ef22328",
-  "upstream_commit_count": 2803,
-  "driver_version": 32803,
+  "upstream_commit": "caea0e21dea99cd090800b3bb950df52f59f5aa0",
+  "upstream_commit_count": 2805,
+  "driver_version": 32805,
   "uapi_version": 7,
   "manager_required_uapi": 7,
-  "daemon_version": "3.3.2-36-gdf4de3f2",
+  "daemon_version": "3.3.2-38-gcaea0e21",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -42,22 +42,22 @@
   "source_provenance": "RMGU KernelSU Samsung compatibility changes adapted to KowSU 6366f25b; upstream UAPI, version formula and manager signer retained.",
   "outputs": {
     "ksud": {
-      "size": 5573872,
-      "sha256": "3d1c3b81e75f3d6514856e72216d9047330d3604d5e12142fc3549ca5e171542"
+      "size": 5574000,
+      "sha256": "63b72dea5ac5fa625290905c7943e111d253c5df576f1258edf0ef1a762b2de3"
     },
     "kernelsu.ko": {
-      "size": 597296,
-      "sha256": "83a99267177686c33cf73ed5e18e257a85fa59c986263b5ff783607f4ea521e9"
+      "size": 597496,
+      "sha256": "680e476a7fb10da22a8728be47610fa34f5f31d333798e7eeb948ff616e349f0"
     },
     "helper": {
       "size": 24232,
-      "sha256": "b77a8bb22363b807f5454b6600f9876d4258ed54568fa94cbf4adb6095e5e296"
+      "sha256": "48d99b4d4763721bf05edf2584a7d33bd30790649d94cae07bcd618b0efdb3eb"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32803.patch",
-    "size": 74780,
-    "sha256": "b9edc38d1a256c582c106f72ddec227f3fddb0b05cf1de809bc81cd428559580"
+    "path": "samsung-compat-32805.patch",
+    "size": 75069,
+    "sha256": "cbc9bc77769c1952ae2790b5e809deac794dc3a1a72eeec904ac26d8ab0f617a"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "9f7461e9eccd399e94266a6dfb62a321121b26b1361509b937c9ee2acdff71a1",
@@ -67,7 +67,7 @@
     "kernel/core/init.c": "dcb8081b52ebb742f503eb3a8046aa55ceaeee91bba842f5a1dc7dab85de9da2",
     "kernel/feature/selinux_hide.c": "550f8a8ad6973fdc9fba96b8904466fd87b3e21dca1c80498ee548ce3db4aa53",
     "kernel/feature/sucompat.c": "47ef362dc1999d06daa13dff12bf7076206022c62e52ddbded85bd15e2116ff1",
-    "kernel/hook/arm64/patch_memory.c": "8f0bf34a6c3889628bb71f2879824806546c0aed42f02c69936651d069ca5647",
+    "kernel/hook/arm64/patch_memory.c": "9ca0f84ab556eda682c1ff159d460a06837fb2632ca269f37f70b3e63d941635",
     "kernel/hook/arm64/syscall_hook.c": "91700c8e01b9c323e5e32afd170a5270bccd620840bfbc9370298b8c9289ba4d",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
     "kernel/hook/syscall_hook_manager.c": "96ca88146575ceef42fcf86341f55e5021f1321e045a9678be7b587cdc533f55",
@@ -80,7 +80,7 @@
     "userspace/ksud/src/soft_reboot.rs": "894cbbd5c2a04718e8296efac6094568f3e8a46c993ea6090de99cd77048a7c8",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.5.6",
-  "previous_upstream_commit": "df4de3f2aaabdcbf87397c1e494996820ef22328",
+  "app_version": "1.5.7",
+  "previous_upstream_commit": "caea0e21dea99cd090800b3bb950df52f59f5aa0",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }

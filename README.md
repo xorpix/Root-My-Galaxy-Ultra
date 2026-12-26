@@ -21,9 +21,10 @@
 </div>
 
 > [!NOTE]
-> **Stable 1.5.6 added experimental support for the Exynos Galaxy S26 and S26+.**
-> On-device testing is still pending for the S26 and S26+ on both Snapdragon
-> and Exynos. [See device support](#device-support).
+> **Exynos support is now validated on one exact configuration.**
+> `SM-S942N / S942NKSU7ZZLF` works through CVE-2026-99491 with SukiSU Nova and
+> the Exynos RKP fallback. Other Exynos models and backends remain experimental.
+> [See device support](#device-support).
 
 > [!WARNING]
 > A root attempt can freeze or reboot the phone. Begin from a full reboot and
@@ -66,8 +67,8 @@ optional automatic restoration, including
 
 - **Stable.** The download button and the app’s update check both use the
   [latest stable release](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases/latest).
-  [Version 1.5.6](docs/release-notes/1.5.6.md) brought experimental Exynos
-  support to this channel and updated all five backends.
+  [Version 1.5.7](docs/release-notes/1.5.7.md) adds the validated Exynos CVE
+  handoff, all-backend Exynos RKP fallback and updated backend pairs.
 - **Prerelease.** Development builds appear on [GitHub Releases](https://github.com/xorpix/Root-My-Galaxy-Ultra/releases)
   with a CI build number. They can share a version number with a stable release.
 
@@ -85,13 +86,16 @@ show when each S26 and S26+ variant first appeared in a stable release.
 
 | Model | Snapdragon | Exynos |
 |---|---|---|
-| Galaxy S26 | Since 1.5.5 | Experimental since 1.5.6 |
+| Galaxy S26 | Since 1.5.5 | SM-S942N with SukiSU validated (CI 203); other builds experimental |
 | Galaxy S26+ | Since 1.5.5 | Experimental since 1.5.6 |
 | Galaxy S26 Ultra | [Device reports](docs/S26-ULTRA-SUPPORT.md#validation-by-model) | — |
 
 The [device support guide](docs/S26-ULTRA-SUPPORT.md) lists device codenames,
 regional variants and results from individual phones. All three models
 require `arm64-v8a`, an `aarch64` kernel and **4 KB pages**.
+
+An experimental [Galaxy Z Fold 7 candidate](docs/FOLD7-SUPPORT.md) is limited
+to the exact reported `SM-F966B / F966BXXSECZK2` identity and KernelSU.
 
 <a id="snapdragon-coverage-in-155"></a>
 
@@ -170,10 +174,10 @@ The current source bundles these driver/daemon pairs:
 
 | Backend | Driver / UAPI | Manager sources |
 |---|---|---|
-| KernelSU | `32776 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/50732644091/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/50732644091) |
-| KernelSU-Next | `33767 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/50348807581/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/50348807581) |
-| BakaSU | `35350 / 7` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/51069336447/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/51069336447) |
-| KowSU | `32803 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
+| KernelSU | `32778 / 7` | [Manager APK (ZIP)](https://nightly.link/tiann/KernelSU/actions/runs/51957293983/manager.zip) · [Official build](https://github.com/tiann/KernelSU/actions/runs/51957293983) |
+| KernelSU-Next | `33769 / 7` | [Manager APK (ZIP)](https://nightly.link/KernelSU-Next/KernelSU-Next/actions/runs/51958879144/manager.zip) · [Official build](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/51958879144) |
+| BakaSU | `35353 / 7` | [Manager APKs (ZIP)](https://nightly.link/Baka-SU/BakaSU/actions/runs/51916724429/Manager-release.zip) · [Official build](https://github.com/Baka-SU/BakaSU/actions/runs/51916724429) |
+| KowSU | `32805 / 7` | [Manager APK (ZIP)](https://nightly.link/KOWX712/KernelSU/actions/runs/50653182071/manager.zip) · [Official build](https://github.com/KOWX712/KernelSU/actions/runs/50653182071) |
 | SukiSU Nova | `35204 / 7` | [Manager APK](https://codeberg.org/zako_nya/SukiSU/releases/download/manager-ci/SukiSU_Nova_v3.0.0-r1_35201-arm64-v8a-release.apk) · [Official build](https://codeberg.org/zako_nya/SukiSU/releases/tag/manager-ci) |
 
 Download the ZIP, extract it, and install the APK. For BakaSU on a Samsung phone,

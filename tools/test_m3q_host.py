@@ -76,7 +76,7 @@ class BundleTests(unittest.TestCase):
             self.assertIn(f'late-load --package-name {package}', text)
             self.assertIn('module_exit(dfroot_exit);', text)
             self.assertNotIn('/data/user_de/0/df.root/bootstrap', text)
-        self.assertEqual(6, len(provenance['images']))
+        self.assertEqual(12, len(provenance['images']))
         for name, expected in provenance['images'].items():
             data = (folder / name).read_bytes()
             self.assertEqual(expected, build_df_lkm.record(data), name)

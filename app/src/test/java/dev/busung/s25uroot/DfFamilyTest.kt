@@ -189,6 +189,53 @@ class DfFamilyTest {
         }
     }
 
+    @Test fun fold7CandidateUsesOnlyTheDiabloKernelSuDriver() {
+        val fold7 = device.copy(
+            model = "SM-F966B", device = "q7q", incremental = "F966BXXSECZK2",
+            kernelRelease = "6.6.127-android15-8-p372788d-abogkiF966BXXSECZK2-4k",
+        )
+        assertTrue(DfPort.matches(fold7))
+        assertEquals(DfPort.fold7Firmware, DfPort.firmwareFor(fold7))
+        assertTrue(DfPort.supports(DfPort.fold7Firmware))
+        val targets = DfCatalog.forDevice(catalog(), fold7)
+        assertEquals(1, targets.size)
+        val profile = targets.single()
+        assertEquals(KernelSuFlavor.Default, profile.flavor)
+        assertTrue(profile.profileId.startsWith("df-fold7-"))
+        assertEquals(DfCatalog.DF_KSUD_ASSET, profile.kernelSu.url)
+        assertEquals(DfCatalog.DF_KSUD_SIZE, profile.kernelSu.size)
+        assertEquals(DfCatalog.DF_KSUD_SHA256, profile.kernelSu.sha256)
+        assertNull(profile.kernelSuVersion)
+        assertNull(backendRunRefusal(profile, fold7, KernelSuFlavor.Default, null, false))
+        assertEquals(profile, DfCatalog.requireCurrent(catalog(), fold7, profile))
+        assertTrue(susfsTargetFor(fold7) is SusfsTarget.Unsupported)
+        assertFalse(showsBeforeUnlockSwitch(fold7, targets, KernelSuFlavor.Default))
+        KernelSuFlavor.entries.filter { it != KernelSuFlavor.Default }.forEach { flavor ->
+            assertNull("Fold 7 must not offer ${flavor.label}'s Android 16 driver", targets.resolveFor(fold7, flavor))
+        }
+    }
+
+    @Test fun fold7CandidateRejectsOtherFirmwareAndKernelBuilds() {
+        val fold7 = device.copy(
+            model = "SM-F966B", device = "q7q", incremental = "F966BXXSECZK2",
+            kernelRelease = "6.6.127-android15-8-p372788d-abogkiF966BXXSECZK2-4k",
+        )
+        val bundledCount = DfCatalog.parse(catalog()).size
+        listOf(
+            fold7.copy(model = "SM-F966U"),
+            fold7.copy(device = "m3q"),
+            fold7.copy(incremental = "F966BXXSECZK3"),
+            fold7.copy(kernelRelease = "6.6.127-android15-8-other-abogkiF966BXXSECZK2-4k"),
+            fold7.copy(pageSize = 16384),
+            fold7.copy(sdk = 35),
+        ).forEach { changed ->
+            assertFalse("Unexpected Fold 7 route: $changed", DfPort.matches(changed))
+            assertNull(DfPort.firmwareFor(changed))
+            assertNotNull(DfPort.identityRefusal(changed))
+            assertEquals(bundledCount, DfCatalog.forDevice(catalog(), changed).size)
+        }
+    }
+
     @Test fun unrelatedHardwareAndUnsupportedKernelFamiliesHaveNoAutomaticProfile() {
         val wrong = listOf(
             device.copy(model = "SM-S947B"), device.copy(model = "SM-S942B"),
