@@ -103,6 +103,8 @@ new kernel family still requires matching native builds.
   models remain untested on physical devices.
 - **Galaxy S26 Ultra.** The US unlocked model (`SM-S948U1`) received a
   recognition fix tracked in [issue #97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97).
+  The Hong Kong/Taiwan `S9480ZHS6BZL3` profile was validated on SM-S9480 with
+  CI 199 in [issue #98](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/98).
   The Hong Kong build in [issue #94](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/94)
   remains a candidate pending device validation.
 

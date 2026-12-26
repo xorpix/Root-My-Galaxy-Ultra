@@ -135,6 +135,7 @@ class Cve99491HostTests(unittest.TestCase):
         self.assertEqual(0xFFFFFFC080144BC4, p["site_cred"])
         self.assertEqual(184, p["cred_req"])
         self.assertEqual(192, p["cred_alloc"])
+        self.assertEqual(1, p["tested"], "CI 199 validated this exact profile on SM-S9480")
 
     def test_fake_input_builders_stay_inside_the_spray_and_model_the_stores(self):
         target = 0xFFFFFFC080123450

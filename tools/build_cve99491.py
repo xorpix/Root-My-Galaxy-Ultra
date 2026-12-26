@@ -194,6 +194,7 @@ def write_provenance(data: bytes) -> None:
                 "source": "Samsung FUS boot.img; offsets derived from the S9480ZHS6BZL3 kernel",
                 "boot_sha256": "ada3e9e610c32ecfbda6b5b0659eab6808ea6f26c19562bfd7cea64afd060248",
                 "tested_by_upstream": False,
+                "rmgu_validated": "SM-S9480, issue #98, ci-1.5.6-199",
             },
         },
         "toolchain": {
