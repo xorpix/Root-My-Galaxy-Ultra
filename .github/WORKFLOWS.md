@@ -8,7 +8,7 @@ exact event filters, permissions and job conditions.
 | Workflow | Responsibility |
 |---|---|
 | [Repository checks](workflows/repository-checks.yml) | Local documentation targets and offline back-merge regression tests on relevant pushes and pull requests |
-| [Back-merge](workflows/backmerge.yml) | Sync `dev` after a `main` push or manual request. Opening a PR for diverged branches requires permission from the repository. |
+| [Back-merge](workflows/backmerge.yml) | Sync `dev` after a `main` push or manual request. Opening a PR for diverged branches requires `can_approve_pull_request_reviews` in the repository Actions settings. |
 | [CI Build](workflows/ci.yml) | Publish prereleases on `dev` pushes or from the branch selected for a manual run. CI builds can share a stable version number. |
 | [Release Build](workflows/release.yml) | Publish on qualifying release-note commits or by manual request. Adding draft notes alone does not publish a release. |
 | [Daily backend compatibility](workflows/backend-compatibility.yml) | Check compatibility daily at 02:43 UTC and report failures without publishing a release. |
@@ -31,3 +31,10 @@ branch is also retained because issue comments can link to its files.
 
 Repository checks use read-only permissions and no signing credentials. Their
 success validates repository maintenance, not an Android build or a device run.
+
+Workflows that create pull requests also require **Settings > Actions > General
+> Allow GitHub Actions to create and approve pull requests**
+(`can_approve_pull_request_reviews = true`). This is a repository setting and is
+separate from a job's `pull-requests: write` permission. It is enabled for this
+repository; without it, `createPullRequest` fails with a GraphQL permission
+error.

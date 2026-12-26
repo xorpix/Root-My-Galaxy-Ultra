@@ -143,6 +143,13 @@ class RefreshTests(unittest.TestCase):
         self.assertFalse(refresh.reviewed_history_transition('kernelsu', previous, replacement))
         self.assertFalse(refresh.reviewed_history_transition('kowsu', replacement, previous))
 
+    def test_kowsu_5e7d7666_rebase_has_one_bounded_history_anchor(self):
+        previous = 'caea0e21dea99cd090800b3bb950df52f59f5aa0'
+        replacement = '5e7d7666c302c8aa4fb2bbfcbde761550f3ec2e2'
+        self.assertTrue(refresh.reviewed_history_transition('kowsu', previous, replacement))
+        self.assertFalse(refresh.reviewed_history_transition('kernelsu', previous, replacement))
+        self.assertFalse(refresh.reviewed_history_transition('kowsu', replacement, previous))
+
     def test_exynos_runtime_no_patch_text_guard_is_reviewed(self):
         build = (PROJECT / 'tools/build_backend.py').read_text()
         self.assertNotIn("'CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y'", build)

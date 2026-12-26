@@ -143,6 +143,14 @@ REVIEWED_HISTORY_BRIDGES = {
     # so the next driver version is 32805. Exact base/anchor only.
     ('kowsu', 'df4de3f2aaabdcbf87397c1e494996820ef22328'):
         'caea0e21dea99cd090800b3bb950df52f59f5aa0',
+    # KowSU rewrote master after caea0e21 and added a small SELinux status-file
+    # change (my_sel_open_handle_status now calls the original first and only
+    # initializes fake status after a successful open). The tree delta is only
+    # kernel/feature/selinux_hide.c (6 additions, 3 deletions); UAPI stays 7.
+    # The Samsung patch merges through its three-way path and commit count
+    # rises 2805 -> 2806 (driver 32806). Exact base/anchor only.
+    ('kowsu', 'caea0e21dea99cd090800b3bb950df52f59f5aa0'):
+        '5e7d7666c302c8aa4fb2bbfcbde761550f3ec2e2',
 }
 
 
