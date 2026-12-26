@@ -941,10 +941,12 @@ index 690792b58ee0d1c41c9bc20903b076586c3caf9a..0724db4c93510fffb31e2046bdd42b7d
      ksu_unregister_feature_handler(KSU_FEATURE_SU_COMPAT);
  }
 diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
-index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..ddde9b7fb1b45812768f3bc9afc073d75ffa6acf 100644
+index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..70c74cf6df37b6c7085ad5824403db64de57ee79 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -176,6 +176,18 @@ static int ksu_patch_text_cb(void *arg)
+@@ -174,8 +174,20 @@ static int ksu_patch_text_cb(void *arg)
+     return ret;
+ }
  
 +#include <linux/of.h>
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
@@ -963,7 +965,7 @@ index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..ddde9b7fb1b45812768f3bc9afc073d7
      int ret;
      struct patch_text_info info = {
          .dst = dst,
-@@ -189,6 +194,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+@@ -189,6 +201,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
      if (ret)
          pr_err("failed to patch kernel address 0x%lx: %d\n", (unsigned long)dst, ret);
      return ret;

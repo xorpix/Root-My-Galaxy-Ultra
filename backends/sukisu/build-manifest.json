@@ -4,17 +4,17 @@
   "upstream_commit": "0635e35c6e6348f3be3502b1cadc56dfa9684ba5",
   "rebased_patch": {
     "path": "samsung-compat-35204.patch",
-    "size": 76749,
-    "sha256": "78d06f222a06a88aa0c5a935eabc2210fb5c035a676aa9a90fdbde6e9bda9231"
+    "size": 77038,
+    "sha256": "5b7325f70c187c57f5cfe9fde4f66d11e8350595075a5dd78ffe9af8032b4e06"
   },
   "outputs": {
     "ksud": {
-      "size": 6666560,
-      "sha256": "3c6dee6efd8c922ba80e1f3562daf25a9228e2265c309c4d2921498682b7e5b8"
+      "size": 6667456,
+      "sha256": "1ef0778aa8b0f4ee1d9159dcd8527f2e0fd3618bcf19c48ab691a707e2545454"
     },
     "kernelsu.ko": {
-      "size": 640648,
-      "sha256": "cdcb465ad4090b02ad0e6d5bba10fd5aeaeea7c752550a06e2dfe36f468a973a"
+      "size": 641912,
+      "sha256": "74c35233ee40e9cd6d809440cbdb01290ff02f97e52572cb7a715bac9a9f5cb1"
     },
     "helper": {
       "size": 24232,
@@ -32,7 +32,7 @@
     "daemon_rust": "1.98.1"
   },
   "created_utc": "2026-12-26",
-  "app_base_commit": "4877964c1a934d9c0615feb8a1fd9df63c69214c",
+  "app_base_commit": "6a1a2a5236e5020ee0be1b239f64e0b795af95b4",
   "upstream_repository": "https://git.nya.shirkneko.top:20003/shirkneko/SukiSU",
   "previous_upstream_commit": "0635e35c6e6348f3be3502b1cadc56dfa9684ba5",
   "upstream_commit_count": 4208,
@@ -54,7 +54,7 @@
     "kernel/core/init.c": "3fc8286cb730d9a0989418039c2d9e959b0c8fd0084621dfb2865f1e8ea9c9e4",
     "kernel/feature/selinux_hide.c": "55d1a21c93abc1da8d748fbc73c4c267768c332ac3699da41dc0daecda418b56",
     "kernel/feature/sucompat.c": "8b32fb52b1ba2208ece9f813be39252728a0a5bc073f013a812cb6f8ea34ce4a",
-    "kernel/hook/arm64/patch_memory.c": "f21056d5c780c52f6e42cb7eb8c976555b9c4ff6da7368bc03094cac23dca4eb",
+    "kernel/hook/arm64/patch_memory.c": "deb4ee35ad51dd44539acde4ac003eefd1cf223f71758c236cb7cf0cf71c2280",
     "kernel/hook/arm64/syscall_hook.c": "74d41d8bee979df90343954bd423babfc4fee2bd4aa435e80c3f51da42a2ba07",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
     "kernel/hook/syscall_hook_manager.c": "c1d998524797c682588463a04e400a304315a2bd50d5861966512bc7f7b11663",

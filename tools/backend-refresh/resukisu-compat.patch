@@ -981,10 +981,12 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
          pr_err("selinux_hide: init: selinux_inode_setxattr_hook err: %d\n", ret);
          goto unhook;
 diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
-index 89302b955c7b67b752e4841e314e79d1325fd951..b944237b515868e847311c49d6770ab62238c09b 100644
+index 89302b955c7b67b752e4841e314e79d1325fd951..58d9a90a485993ea9fe45255b158897790254874 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -347,6 +347,24 @@ static int ksu_patch_text_cb(void *arg)
+@@ -345,8 +345,26 @@ static int ksu_patch_text_cb(void *arg)
+     return ret;
+ }
  
 +#include <linux/of.h>
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
@@ -1009,7 +1011,7 @@ index 89302b955c7b67b752e4841e314e79d1325fd951..b944237b515868e847311c49d6770ab6
      struct patch_text_info info = {
          .dst = dst,
          .src = src,
-@@ -374,6 +385,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+@@ -374,6 +392,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  #else
      return stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
  #endif

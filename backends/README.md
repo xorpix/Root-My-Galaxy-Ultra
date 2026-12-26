@@ -2,8 +2,8 @@
 
 | Backend | Driver / UAPI | Source | Daemon |
 |---|---|---|---|
-| KernelSU | 32777 / 7 | [a142d896](https://github.com/tiann/KernelSU/commit/a142d89611cdc1accbb633da050fee30673f4a2b) | 3.3.2-10-ga142d896 |
-| KernelSU-Next | 33768 / 7 | [32cfed95](https://github.com/KernelSU-Next/KernelSU-Next/commit/32cfed953ae8f23ad826f365c36edb3fd56417f0) | 3.4.2-413-g32cfed95 |
+| KernelSU | 32778 / 7 | [28e7f5ed](https://github.com/tiann/KernelSU/commit/28e7f5edcb1cf5b8384b6b6fcb6f8ab9792591ca) | 3.3.2-11-g28e7f5ed |
+| KernelSU-Next | 33769 / 7 | [020e3080](https://github.com/KernelSU-Next/KernelSU-Next/commit/020e3080723f0bbff49f823f577608240a615888) | 3.4.2-414-g020e3080 |
 | BakaSU | 35353 / 7 | [591cb528](https://github.com/Baka-SU/BakaSU/commit/591cb52819a0c2fb5f4e3d1cf239eba5a201a842) | 1.0.0-12-g591cb528 |
 | KowSU | 32805 / 7 | [caea0e21](https://github.com/KOWX712/KernelSU/commit/caea0e21dea99cd090800b3bb950df52f59f5aa0) | 3.3.2-38-gcaea0e21 |
 | SukiSU Nova | 35204 / 7 | [0635e35c](https://git.nya.shirkneko.top:20003/shirkneko/SukiSU/commit/0635e35c6e6348f3be3502b1cadc56dfa9684ba5) | 3.0.1-1-g0635e35c |

@@ -962,21 +962,23 @@ index 003f86b615ffa26f4e50da452d5dcba2cd5ea6f9..f0acd5007942c027639ec72c3ce1297f
      ksu_unregister_feature_handler(KSU_FEATURE_SU_COMPAT);
  }
 diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
-index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..b489a975de48ece2480745d2ea47920a4110d25c 100644
+index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..be8f56ef573d9971a5ead0012728957db6d3a2de 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -176,7 +176,18 @@ static int ksu_patch_text_cb(void *arg)
+@@ -174,9 +174,20 @@ static int ksu_patch_text_cb(void *arg)
+     return ret;
+ }
  
 +#include <linux/of.h>
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  {
+-    int ret;
 +#ifdef CONFIG_KSU_SAMSUNG_RKP
 +    if (of_machine_is_compatible("samsung,s5e9965")) {
 +        pr_warn("patch_text disabled for this Samsung target (Exynos s5e9965): dst=0x%lx\n", (unsigned long)dst);
 +        return -EOPNOTSUPP;
 +    }
 +#endif
--    int ret;
 +#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
 +    pr_warn("patch_text disabled for this Samsung target: dst=0x%lx len=%zu flags=0x%x\n", (unsigned long)dst, len,
 +            flags);
@@ -985,7 +987,7 @@ index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..b489a975de48ece2480745d2ea47920a
      struct patch_text_info info = {
          .dst = dst,
          .src = src,
-@@ -185,10 +189,8 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+@@ -185,10 +196,8 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
          .flags = flags,
      };
  

@@ -99,6 +99,7 @@ class BackendBundleTests(unittest.TestCase):
                 self.assertIn(b"vermagic=", driver)
                 self.assertIn(b"name=kernelsu", driver)
                 self.assertIn(b"patch_text disabled for this Samsung target", driver)
+                self.assertIn(b"samsung,s5e9965", driver)
 
 
 if __name__ == "__main__":

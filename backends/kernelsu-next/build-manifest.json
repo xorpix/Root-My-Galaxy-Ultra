@@ -2,14 +2,14 @@
   "schema": 2,
   "created_utc": "2026-12-26",
   "app_version": "1.5.7",
-  "app_base_commit": "4877964c1a934d9c0615feb8a1fd9df63c69214c",
+  "app_base_commit": "6a1a2a5236e5020ee0be1b239f64e0b795af95b4",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
-  "upstream_commit": "32cfed953ae8f23ad826f365c36edb3fd56417f0",
-  "previous_upstream_commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
-  "upstream_commit_count": 3768,
-  "driver_version": 33768,
+  "upstream_commit": "020e3080723f0bbff49f823f577608240a615888",
+  "previous_upstream_commit": "32cfed953ae8f23ad826f365c36edb3fd56417f0",
+  "upstream_commit_count": 3769,
+  "driver_version": 33769,
   "uapi_version": 7,
-  "daemon_version": "3.4.2-413-g32cfed95",
+  "daemon_version": "3.4.2-414-g020e3080",
   "source_provenance": "Existing complete Samsung compatibility patch rebased onto the pinned UAPI 5 upstream; late-load Rust hunks carried forward with current ScriptWait API.",
   "companion_patch": {
     "repository": "https://github.com/rushiranpise/Root-My-Galaxy-Payloads",
@@ -35,22 +35,22 @@
   },
   "outputs": {
     "ksud": {
-      "size": 4394352,
-      "sha256": "def406ba0982896ee972ed5d9e7622e69b7a8df60d2c1943100f523b9a399720"
+      "size": 4394992,
+      "sha256": "5dc870d0a8a122390ee4161434d5eabfb3d29cce27538e2258ace1430cdb1a34"
     },
     "kernelsu.ko": {
-      "size": 586496,
-      "sha256": "e9ff594353ccdb9944b1e30a184cd20b28be54f616b2be728067c6f0069c439b"
+      "size": 587752,
+      "sha256": "84eca91d1d19abf1d4efd53818d06fe06d461fba6f59681c39dab611eae7f46f"
     },
     "helper": {
       "size": 24232,
-      "sha256": "17e51c197a79e29286a70309349f1e42479d6887100a48fe29c1b4c46a00508f"
+      "sha256": "92b2b52917d24e3cf6623e442bf2efc6b16a13f14d3a425b8076945841cf196c"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-33768.patch",
-    "size": 79659,
-    "sha256": "81c6465b8002a87d5d9ae49e256a819a55ed76427e22d41916e08a8643626e83"
+    "path": "samsung-compat-33769.patch",
+    "size": 79946,
+    "sha256": "b6d06c310a375d512573930b389b62b9fa46116a998f2ae6b8b5ec5d0ac9e6aa"
   },
   "validation": {
     "kernel_build": "passed",
@@ -68,9 +68,9 @@
     "kernel/compat/samsung_defex.h": "f50410ca28b421ba61f4bf10aca611f50b2ea150b8d0c508fbeb119194f0e387",
     "kernel/compat/samsung_kdp.c": "0d2e6ce151924485c9a68642989ee02a227b1b75da618aba514ea0ee498bcf29",
     "kernel/core/init.c": "bf8f47568a62fe494be36889dcab429aecdae1d0ffb0813c5859e55078e5ff82",
-    "kernel/feature/selinux_hide.c": "55d1a21c93abc1da8d748fbc73c4c267768c332ac3699da41dc0daecda418b56",
+    "kernel/feature/selinux_hide.c": "d7a2195cbf5b7d332b13410d39c33e39374435dc9a6144267523e4a31e7165c1",
     "kernel/feature/sucompat.c": "8e599c452683d5005fc0c7e3d15ea2211295def8fc96064e341abdc79d418a72",
-    "kernel/hook/arm64/patch_memory.c": "24eb4d79feea999c42971cc92f4aec9adfeebf0635e6a7965201dce2c5475bbe",
+    "kernel/hook/arm64/patch_memory.c": "4330fd2783f13c9c0ade00f5cde21b2b63f4ef439df1c4be6009ef55a5a30367",
     "kernel/hook/arm64/syscall_hook.c": "30b08c711e1dd79c92717b20579cd0c5a973d73fb2a86a88a5e2e9da0e8401c9",
     "kernel/hook/syscall_hook.h": "3d266eee4bdfdd1f4feff2c47cafe488033f1e04eb56711665dc944ce63b8882",
     "kernel/hook/syscall_hook_manager.c": "3ae44e1bfaac0006665772b73b75baa03daf77dc71f615c8bbca5af987ed18cc",

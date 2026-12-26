@@ -24,7 +24,7 @@
     "sha256": "6f4be33d5f558865f02e6d0010f40320f540c78f80c999ad6bf0b8f22275b4f4"
   },
   "created_utc": "2026-12-26",
-  "app_base_commit": "4877964c1a934d9c0615feb8a1fd9df63c69214c",
+  "app_base_commit": "6a1a2a5236e5020ee0be1b239f64e0b795af95b4",
   "upstream_repository": "https://github.com/Baka-SU/BakaSU",
   "upstream_commit": "591cb52819a0c2fb5f4e3d1cf239eba5a201a842",
   "upstream_commit_count": 4653,
@@ -43,12 +43,12 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 4603120,
-      "sha256": "1a15dc20fd67fd735e3a7f205248285ac35251245077043c88f2e28e04de79e4"
+      "size": 4604144,
+      "sha256": "a3ed109a255ca07c13a886f4f9c8634d3ddb42ea0118bcc2d6498404e12891ba"
     },
     "kernelsu.ko": {
-      "size": 542408,
-      "sha256": "f7ec8ef4f8a9051f088b24f8a0f3402493934f54a7ca35640b00c702ecf15b00"
+      "size": 548072,
+      "sha256": "adf0b10d7b3b5e080f4ad6875532f1a373612d9475d93480a6be1ea30ca594fb"
     },
     "helper": {
       "size": 24232,
@@ -57,8 +57,8 @@
   },
   "rebased_patch": {
     "path": "samsung-compat-35353.patch",
-    "size": 83749,
-    "sha256": "092aa33bbc4129d18c8fe60b6abfa5bccc6fcfea984808a7d757f0e1731ffec4"
+    "size": 84038,
+    "sha256": "fb842a6731e2a66e0156a20da5423771b9555b8683353351cd134928f2204f86"
   },
   "patched_source_sha256": {
     "kernel/Kbuild": "a45960d2aee7dadf5291744b93845541d799e31c67c8f87a17d5065dc71c6184",
@@ -69,7 +69,7 @@
     "kernel/core/init.c": "52eecd3a9507cb191c1aeef98acc65209c024dde93bcad528eb798cefbc6351b",
     "kernel/feature/selinux_hide/selinux_hide.c": "52bd56d6fcf352d3a98fec9d1dc2230080baa99b9ef5d79042a5eb676abffd57",
     "kernel/feature/selinux_hide/selinux_hide_auto.c": "59f036a7950f1b73cb4851c53c0ef56d0e5cbc74c59475c65d55569ca4fc3e82",
-    "kernel/hook/arm64/patch_memory.c": "20b468f2752a69e1949ea26f6aff59ab43f31f86e27214bb9d9087d8bb0a45e1",
+    "kernel/hook/arm64/patch_memory.c": "009c57462cc5b5cf203d436c7b778d0be8cf0ba4053d913e35277f21d9e280c5",
     "kernel/hook/arm64/syscall_hook.c": "a1f0e49d608346ed4ca953fa771753043e177b4c2668a55fcedcd8a3a7873328",
     "kernel/hook/syscall_hook.h": "584cbc7e307c85b79353fa075cf819466e1c19701b90cb6726d688797c99d5c0",
     "kernel/hook/syscall_hook_manager.c": "dbd7d0493e3fa7de2617ef9c34502f9fc58cb45cb7bf6a4afb7627b4f105cd76",
@@ -85,6 +85,6 @@
     "userspace/ksuinit/src/lib.rs": "44d21ff0c74a7fca0b043c3a1780a853d8c942a9eb2139ec59436b8aba9cdf5f"
   },
   "app_version": "1.5.7",
-  "previous_upstream_commit": "ed005f8dd0eef218ec2b8b7f06a22004797a9c09",
+  "previous_upstream_commit": "591cb52819a0c2fb5f4e3d1cf239eba5a201a842",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }
