@@ -79,9 +79,9 @@ class BackendBundleTests(unittest.TestCase):
             with self.subTest(flavor=flavor):
                 manifest = json.loads((PROJECT / "backends" / flavor / "build-manifest.json").read_text())
                 self.assertNotEqual("y", manifest["kernel_config"].get("CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT"))
-                patch = (PROJECT / "tools/backend-refresh" / f"{flavor}-compat.patch").read_bytes()
-                self.assertIn(b'of_machine_is_compatible("samsung,s5e9965")', patch)
-                self.assertIn(b"CONFIG_KSU_SAMSUNG_RKP", patch)
+                record = manifest["rebased_patch"]
+                patch = (PROJECT / "backends" / flavor / record["path"]).read_bytes()
+                self.assertIn(b"CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT", patch)
                 self.assertIn(b"dispatcher unavailable", patch)
 
     def test_matching_built_driver_is_embedded_in_each_daemon(self):

@@ -143,6 +143,15 @@ class RefreshTests(unittest.TestCase):
         self.assertFalse(refresh.reviewed_history_transition('kernelsu', previous, replacement))
         self.assertFalse(refresh.reviewed_history_transition('kowsu', replacement, previous))
 
+    def test_exynos_runtime_no_patch_text_guard_is_reviewed(self):
+        build = (PROJECT / 'tools/build_backend.py').read_text()
+        self.assertNotIn("'CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y'", build)
+        for name in common.REPOSITORIES:
+            patch = (PROJECT / 'tools/backend-refresh' / f'{name}-compat.patch').read_bytes()
+            self.assertIn(b'of_machine_is_compatible("samsung,s5e9965")', patch)
+            self.assertIn(b'patch_text disabled for this Samsung target (Exynos s5e9965)', patch)
+            self.assertIn(b'CONFIG_KSU_SAMSUNG_RKP', patch)
+
     def test_forks_with_overlapping_driver_numbers_keep_their_own_versions(self):
         previous = {n: t['version'] for n, t in common.load_config()['backends'].items()}
         paths = ['README.md', 'tools/prepare_m3q_helpers.py', str(common.JAVA / 'AzhlCatalog.kt'),
