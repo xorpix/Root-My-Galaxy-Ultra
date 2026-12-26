@@ -944,10 +944,17 @@ diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
 index fdbb5dea8bde0c951c47d78d9accafb53e805e9d..ddde9b7fb1b45812768f3bc9afc073d75ffa6acf 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -176,6 +176,11 @@ static int ksu_patch_text_cb(void *arg)
+@@ -176,6 +176,18 @@ static int ksu_patch_text_cb(void *arg)
  
++#include <linux/of.h>
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  {
++#ifdef CONFIG_KSU_SAMSUNG_RKP
++    if (of_machine_is_compatible("samsung,s5e9965")) {
++        pr_warn("patch_text disabled for this Samsung target (Exynos s5e9965): dst=0x%lx\n", (unsigned long)dst);
++        return -EOPNOTSUPP;
++    }
++#endif
 +#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
 +    pr_warn("patch_text disabled for this Samsung target: dst=0x%lx len=%zu flags=0x%x\n", (unsigned long)dst, len,
 +            flags);

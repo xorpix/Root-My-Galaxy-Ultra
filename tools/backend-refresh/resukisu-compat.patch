@@ -984,10 +984,17 @@ diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
 index 89302b955c7b67b752e4841e314e79d1325fd951..b944237b515868e847311c49d6770ab62238c09b 100644
 --- a/kernel/hook/arm64/patch_memory.c
 +++ b/kernel/hook/arm64/patch_memory.c
-@@ -347,6 +347,17 @@ static int ksu_patch_text_cb(void *arg)
+@@ -347,6 +347,24 @@ static int ksu_patch_text_cb(void *arg)
  
++#include <linux/of.h>
  int ksu_patch_text(void *dst, void *src, size_t len, int flags)
  {
++#ifdef CONFIG_KSU_SAMSUNG_RKP
++    if (of_machine_is_compatible("samsung,s5e9965")) {
++        pr_warn("patch_text disabled for this Samsung target (Exynos s5e9965): dst=0x%lx\n", (unsigned long)dst);
++        return -EOPNOTSUPP;
++    }
++#endif
 +#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT
 +    // A Samsung kernel with its bootloader's RKP can have this page protected where
 +    // the hypervisor, not the kernel, decides: the write faults and the module is

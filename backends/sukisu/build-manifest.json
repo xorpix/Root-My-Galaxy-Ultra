@@ -26,7 +26,6 @@
     "CONFIG_KSU_SAMSUNG_KDP": "y",
     "CONFIG_KSU_SAMSUNG_RKP": "y",
     "CONFIG_KSU_SAMSUNG_DEFEX": "y",
-    "CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT": "y",
     "CONFIG_DEBUG_INFO_BTF_MODULES": ""
   },
   "toolchains": {

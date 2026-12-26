@@ -12,7 +12,7 @@
       "daemon_version": "3.3.2-10-ga142d896",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "acc74df82e0e92298868d94ab667b65d69af702fd98ad17ffa29633e262392c8",
+      "compat_sha256": "0e00eb3d0ea60d2739bc8aa909e1eac776bf0e98331d42cce2e02260c1a52053",
       "branch": "main",
       "version_offset": 30000,
       "uapi": 7
@@ -25,7 +25,7 @@
       "daemon_version": "3.4.2-413-g32cfed95",
       "rust": "1.98.1",
       "rebuild": false,
-      "compat_sha256": "81c6465b8002a87d5d9ae49e256a819a55ed76427e22d41916e08a8643626e83",
+      "compat_sha256": "e125ce685c4fa474b4a0e3462ee3904c793c0b3f545be5c6099d0f90223a2fb0",
       "branch": "dev",
       "version_offset": 30000,
       "uapi": 7
@@ -38,7 +38,7 @@
       "daemon_version": "1.0.0-12-g591cb528",
       "rust": "nightly-2026-09-25",
       "rebuild": false,
-      "compat_sha256": "092aa33bbc4129d18c8fe60b6abfa5bccc6fcfea984808a7d757f0e1731ffec4",
+      "compat_sha256": "7e9a43cedaf11756a9d654bfe8f6ae710fde3abb449c50a467c94a23db1b37a0",
       "branch": "main",
       "version_offset": 30700,
       "uapi": 7
@@ -54,7 +54,7 @@
       "rust": "1.98.1",
       "uapi": 7,
       "rebuild": false,
-      "compat_sha256": "b9edc38d1a256c582c106f72ddec227f3fddb0b05cf1de809bc81cd428559580"
+      "compat_sha256": "22e50b55a7a2227d28e4a9a19f8535accc993e6771405fe8004e5acf82fa0f90"
     },
     "sukisu": {
       "repository": "shirkneko/SukiSU",
@@ -68,7 +68,7 @@
       "rust": "1.98.1",
       "uapi": 7,
       "rebuild": false,
-      "compat_sha256": "78d06f222a06a88aa0c5a935eabc2210fb5c035a676aa9a90fdbde6e9bda9231"
+      "compat_sha256": "8e371258a500ad1772d6648a6d1ac434b0ae30d5492bd2f33118ecb77ab76489"
     }
   },
   "local_app_base": "df7c69670851a031ab81b95ee7557254d078440a"

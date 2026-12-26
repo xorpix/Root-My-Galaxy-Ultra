@@ -22,14 +22,12 @@ for name in git('ls-files','*Cargo.toml','*Cargo.lock').splitlines():
 env=os.environ.copy()
 env['PATH']='/opt/ddk/clang/clang-r536225/bin:/opt/ddk/rust/rust-1.82.0/bin:'+env['PATH']
 kernel=repo/'kernel'
-# Exynos S26 RKP protects sys_call_table. SukiSU's stop_machine fixmap write
-# wedged every CPU in multi_cpu_stop and caused a hardware watchdog reset.
-# Every backend already has a Samsung kprobe fallback when the dispatcher is
-# unavailable, so disable direct patch_text writes and select that path.
+# The compatibility source disables patch_text at runtime only on Exynos s5e9965.
+# Other Samsung targets keep the existing direct-patch path.
 args=['make','-C','/opt/ddk/kdir/android16-6.12','M='+str(kernel),'src='+str(kernel),
  'ARCH=arm64','CROSS_COMPILE=aarch64-linux-gnu-','LLVM=1','LLVM_IAS=1','CONFIG_KSU=m',
  'CONFIG_KSU_SAMSUNG_KDP=y','CONFIG_KSU_SAMSUNG_RKP=y','CONFIG_KSU_SAMSUNG_DEFEX=y',
- 'CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y','CONFIG_DEBUG_INFO_BTF_MODULES=']
+ 'CONFIG_DEBUG_INFO_BTF_MODULES=']
 if flavor=='resukisu':args+=['CONFIG_KSU_TRACEPOINT_HOOK=y','CONFIG_KSU_MULTI_MANAGER_SUPPORT=y']
 subprocess.run(args+['modules','-j4'],env=env,check=True)
 module=kernel/'kernelsu.ko'
