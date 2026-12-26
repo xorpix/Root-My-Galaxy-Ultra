@@ -16,8 +16,8 @@ import java.security.MessageDigest
  */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
-    const val EXPLOIT_SIZE = 546480L
-    const val EXPLOIT_SHA256 = "21bbc0fdd9cf3e10263f852928bbc1ae77e9abd9068e92c27611f3aa0fa8b386"
+    const val EXPLOIT_SIZE = 546096L
+    const val EXPLOIT_SHA256 = "947b77751b20fc269e1ebc968c2b1edf795554939b0e453d8e4bd35aea538f31"
     const val PROFILE_FILE_NAME = "cve99491.profile"
 
     val route = ExploitRoutePolicy(
@@ -71,8 +71,8 @@ internal object Cve99491Catalog {
             release = "6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k",
             sha256 = "df628e361b707c4f86936bcb1df57e16f4ac67f367268f798d87b7c2cd2f37f0",
         ),
-        // Exynos candidates from upstream (tested=0 there); RMGU device
-        // validation is still pending.
+        // Exynos upstream candidates. S947BXXU7ZZLC offsets are also
+        // validated on SM-S942N; the canonical S947 build remains untested.
         RuntimeProfile(
             build = "S942BXXS7BZL3",
             release = "6.12.69-android16-6-pc8e829d-abogkiS942BXXS7BZL3-4k",
@@ -85,7 +85,7 @@ internal object Cve99491Catalog {
         ),
     )
 
-    /** `6.12.69-android16-<n>-p<hex>-abogki…-4k`, capturing the GKI prebuilt id. */
+    /** `6.12.69-android16-<n>-p<hex>-abogkiвЂ¦-4k`, capturing the GKI prebuilt id. */
     private val releaseShape = Regex("^6\\.12\\.69-android16-\\d+-p([0-9a-f]{7,16})-abogki\\S+-4k$")
 
     fun forKernel(release: String): RuntimeProfile? {

@@ -100,7 +100,12 @@ new kernel family still requires matching native builds.
   ahead of stable 1.5.5. Automated tests cover model recognition.
 - **Exynos Galaxy S26 and S26+.** CI build 186 introduced these variants
   ahead of stable 1.5.6. The release passed automated checks. Both Exynos
-  models remain untested on physical devices.
+  models remain untested on physical devices. The build 198 bugreport showed
+  the DFRoot return-stub guard completing, followed by a watchdog reset when
+  SukiSU attempted a `stop_machine` syscall-table patch. All five backend
+  builds therefore select `CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y` and the existing
+  Samsung RKP kprobe path instead of direct fixmap writes. Their matched
+  driver/daemon pairs still require device validation.
 - **Galaxy S26 Ultra.** The US unlocked model (`SM-S948U1`) received a
   recognition fix tracked in [issue #97](https://github.com/xorpix/Root-My-Galaxy-Ultra/issues/97).
   The Hong Kong/Taiwan `S9480ZHS6BZL3` profile was validated on SM-S9480 with

@@ -9,23 +9,31 @@
   },
   "outputs": {
     "ksud": {
-      "size": 6667200,
-      "sha256": "0889b066a6609b93a81fa0836bc601ea83ea4fa8f2707d5a073dcd9d7be9405d"
+      "size": 6666560,
+      "sha256": "3c6dee6efd8c922ba80e1f3562daf25a9228e2265c309c4d2921498682b7e5b8"
     },
     "kernelsu.ko": {
-      "size": 641688,
-      "sha256": "4a53f6ff891227c8a3b664d616e8361ed674bf1707ec73d5f9a8d31fb844d0dd"
+      "size": 640648,
+      "sha256": "cdcb465ad4090b02ad0e6d5bba10fd5aeaeea7c752550a06e2dfe36f468a973a"
     },
     "helper": {
       "size": 24232,
       "sha256": "c7ef770fbb3801cf3466218683cd8e48451a193ec0892d27e9dbec6f9533b3dd"
     }
   },
+  "kernel_config": {
+    "CONFIG_KSU": "m",
+    "CONFIG_KSU_SAMSUNG_KDP": "y",
+    "CONFIG_KSU_SAMSUNG_RKP": "y",
+    "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+    "CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT": "y",
+    "CONFIG_DEBUG_INFO_BTF_MODULES": ""
+  },
   "toolchains": {
     "daemon_rust": "1.98.1"
   },
-  "created_utc": "2026-12-23",
-  "app_base_commit": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
+  "created_utc": "2026-12-26",
+  "app_base_commit": "4877964c1a934d9c0615feb8a1fd9df63c69214c",
   "upstream_repository": "https://git.nya.shirkneko.top:20003/shirkneko/SukiSU",
   "previous_upstream_commit": "0635e35c6e6348f3be3502b1cadc56dfa9684ba5",
   "upstream_commit_count": 4208,
@@ -59,5 +67,5 @@
     "userspace/ksud/src/soft_reboot.rs": "26bfebc22ac9c9ed9b32abd757c75920f1db7dff57942f29af4298b549fc7af9",
     "userspace/ksud/src/utils.rs": "22bc085e31cce92a6ea2b1c42ee08c17eaed16402afff227ef70717dc3b4f37a"
   },
-  "app_version": "1.5.6"
+  "app_version": "1.5.7"
 }

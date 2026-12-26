@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "created_utc": "2026-12-23",
-  "app_version": "1.5.6",
-  "app_base_commit": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
+  "created_utc": "2026-12-26",
+  "app_version": "1.5.7",
+  "app_base_commit": "4877964c1a934d9c0615feb8a1fd9df63c69214c",
   "upstream_repository": "https://github.com/KernelSU-Next/KernelSU-Next",
-  "upstream_commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
+  "upstream_commit": "32cfed953ae8f23ad826f365c36edb3fd56417f0",
   "previous_upstream_commit": "637c18ba359ea6e63bb7d32e1876853513dc447c",
-  "upstream_commit_count": 3767,
-  "driver_version": 33767,
+  "upstream_commit_count": 3768,
+  "driver_version": 33768,
   "uapi_version": 7,
-  "daemon_version": "3.4.2-412-g637c18ba",
+  "daemon_version": "3.4.2-413-g32cfed95",
   "source_provenance": "Existing complete Samsung compatibility patch rebased onto the pinned UAPI 5 upstream; late-load Rust hunks carried forward with current ScriptWait API.",
   "companion_patch": {
     "repository": "https://github.com/rushiranpise/Root-My-Galaxy-Payloads",
@@ -31,24 +31,25 @@
     "CONFIG_KSU_SAMSUNG_KDP": "y",
     "CONFIG_KSU_SAMSUNG_RKP": "y",
     "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+    "CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT": "y",
     "CONFIG_DEBUG_INFO_BTF_MODULES": ""
   },
   "outputs": {
     "ksud": {
-      "size": 4394992,
-      "sha256": "e8543e6ba0c5f98d667e15697a07aced9db47e56999369f014dcbc2c9adbea97"
+      "size": 4394352,
+      "sha256": "def406ba0982896ee972ed5d9e7622e69b7a8df60d2c1943100f523b9a399720"
     },
     "kernelsu.ko": {
-      "size": 587536,
-      "sha256": "4b8f2dbfc9b93af5631e6dc23a4bc5ca1cacb83053d0922c5690fb3a3cd64e9f"
+      "size": 586496,
+      "sha256": "e9ff594353ccdb9944b1e30a184cd20b28be54f616b2be728067c6f0069c439b"
     },
     "helper": {
       "size": 24232,
-      "sha256": "71bef1adfb525d9f40d4f7e4eb9a28e6caa1bf37aced2b0107984ee7393486c1"
+      "sha256": "17e51c197a79e29286a70309349f1e42479d6887100a48fe29c1b4c46a00508f"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-33767.patch",
+    "path": "samsung-compat-33768.patch",
     "size": 79659,
     "sha256": "81c6465b8002a87d5d9ae49e256a819a55ed76427e22d41916e08a8643626e83"
   },

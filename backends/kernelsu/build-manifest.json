@@ -13,6 +13,7 @@
     "CONFIG_KSU_SAMSUNG_KDP": "y",
     "CONFIG_KSU_SAMSUNG_RKP": "y",
     "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+    "CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT": "y",
     "CONFIG_DEBUG_INFO_BTF_MODULES": ""
   },
   "companion_patch": {
@@ -22,15 +23,15 @@
     "size": 54634,
     "sha256": "8bea92389e8b9ddcf63de83b776e7baed25636d6c85d07490c9c7016a969fb29"
   },
-  "created_utc": "2026-12-23",
-  "app_base_commit": "fbec52955c68962ad51cf93d1ecb926c3e223ed6",
+  "created_utc": "2026-12-26",
+  "app_base_commit": "4877964c1a934d9c0615feb8a1fd9df63c69214c",
   "upstream_repository": "https://github.com/tiann/KernelSU",
-  "upstream_commit": "dc48a9d7b929957d5d0204390aaa1d4f6e37f8e6",
-  "upstream_commit_count": 2776,
-  "driver_version": 32776,
+  "upstream_commit": "a142d89611cdc1accbb633da050fee30673f4a2b",
+  "upstream_commit_count": 2777,
+  "driver_version": 32777,
   "uapi_version": 7,
   "manager_required_uapi": 7,
-  "daemon_version": "3.3.2-9-gdc48a9d7",
+  "daemon_version": "3.3.2-10-ga142d896",
   "validation": {
     "kernel_build": "passed",
     "daemon_build": "passed",
@@ -42,20 +43,20 @@
   "source_provenance": "Existing Samsung compatibility changes rebased onto pinned upstream.",
   "outputs": {
     "ksud": {
-      "size": 5560264,
-      "sha256": "6f74ee24fb2ea1991c130d6cd6d9711329034d02402cc9b69bc696e2390f8f0a"
+      "size": 5559624,
+      "sha256": "cf382d46f96eb2e97a47d926a2d54d47cf09651f835256c54bc2b2a4ebcb974b"
     },
     "kernelsu.ko": {
-      "size": 477096,
-      "sha256": "fcf22482d7a75716141e3b8435d399197e8d9c5e78b5f5e1472c10ec724d9269"
+      "size": 476064,
+      "sha256": "c5ebbe7a3727c94f6dca8ed24ec15f3332e9d4169d07ad3c95fc1014f8469783"
     },
     "helper": {
       "size": 24232,
-      "sha256": "216a83aa6466a1eb1c6c11e106e114ab7f60f6589dbe4e27a6d7bdcd46fa7a5c"
+      "sha256": "3c97eb50e2757312329407899f98a51cfd99feed707b1c0d6fd9bc6c127b727b"
     }
   },
   "rebased_patch": {
-    "path": "samsung-compat-32776.patch",
+    "path": "samsung-compat-32777.patch",
     "size": 75198,
     "sha256": "acc74df82e0e92298868d94ab667b65d69af702fd98ad17ffa29633e262392c8"
   },
@@ -79,7 +80,7 @@
     "userspace/ksud/src/soft_reboot.rs": "894cbbd5c2a04718e8296efac6094568f3e8a46c993ea6090de99cd77048a7c8",
     "userspace/ksud/src/utils.rs": "f1300cad6f81900e7cfb04dad768bc0125c8538c39634835c9f0f677479922bb"
   },
-  "app_version": "1.5.6",
+  "app_version": "1.5.7",
   "previous_upstream_commit": "dc48a9d7b929957d5d0204390aaa1d4f6e37f8e6",
   "local_app_base_commit": "df7c69670851a031ab81b95ee7557254d078440a"
 }
