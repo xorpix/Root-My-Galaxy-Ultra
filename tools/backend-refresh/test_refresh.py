@@ -136,6 +136,13 @@ class HistoryTests(unittest.TestCase):
 
 
 class RefreshTests(unittest.TestCase):
+    def test_kowsu_caea0e21_rebase_has_one_bounded_history_anchor(self):
+        previous = 'df4de3f2aaabdcbf87397c1e494996820ef22328'
+        replacement = 'caea0e21dea99cd090800b3bb950df52f59f5aa0'
+        self.assertTrue(refresh.reviewed_history_transition('kowsu', previous, replacement))
+        self.assertFalse(refresh.reviewed_history_transition('kernelsu', previous, replacement))
+        self.assertFalse(refresh.reviewed_history_transition('kowsu', replacement, previous))
+
     def test_forks_with_overlapping_driver_numbers_keep_their_own_versions(self):
         previous = {n: t['version'] for n, t in common.load_config()['backends'].items()}
         paths = ['README.md', 'tools/prepare_m3q_helpers.py', str(common.JAVA / 'AzhlCatalog.kt'),
