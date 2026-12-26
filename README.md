@@ -21,9 +21,10 @@
 </div>
 
 > [!NOTE]
-> **Stable 1.5.6 added experimental support for the Exynos Galaxy S26 and S26+.**
-> On-device testing is still pending for the S26 and S26+ on both Snapdragon
-> and Exynos. [See device support](#device-support).
+> **Exynos support is now validated on one exact configuration.**
+> `SM-S942N / S942NKSU7ZZLF` works through CVE-2026-99491 with SukiSU Nova and
+> the Exynos RKP fallback. Other Exynos models and backends remain experimental.
+> [See device support](#device-support).
 
 > [!WARNING]
 > A root attempt can freeze or reboot the phone. Begin from a full reboot and
@@ -85,7 +86,7 @@ show when each S26 and S26+ variant first appeared in a stable release.
 
 | Model | Snapdragon | Exynos |
 |---|---|---|
-| Galaxy S26 | Since 1.5.5 | Experimental since 1.5.6 |
+| Galaxy S26 | Since 1.5.5 | SM-S942N with SukiSU validated (CI 203); other builds experimental |
 | Galaxy S26+ | Since 1.5.5 | Experimental since 1.5.6 |
 | Galaxy S26 Ultra | [Device reports](docs/S26-ULTRA-SUPPORT.md#validation-by-model) | — |
 
