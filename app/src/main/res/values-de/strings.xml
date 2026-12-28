@@ -821,11 +821,11 @@
     <string name="d2_ready">Bereit zum Einschalten</string>
     <string name="d2_verified">Ein · aktiv</string>
     <string name="d2_unconfirmed">Ein · nicht bestätigt. Starte das Telefon neu und öffne diese Einstellungen erneut.</string>
-    <string name="d2_setup_steps">Root wird einmal benötigt, um den Helfer vorzubereiten. Starte das Telefon bei Aufforderung neu und kehre danach hierher zurück, um die Einrichtung abzuschließen.</string>
-    <string name="d2_install_steps">Installiere den mitgelieferten Helfer und starte danach das Telefon neu, um die Einrichtung abzuschließen.</string>
+    <string name="d2_setup_steps">Root wird einmal benötigt, um den Helfer vorzubereiten. Bestätige die Einrichtung; das Telefon startet danach automatisch neu. Kehre nach dem Neustart hierher zurück, um den Helfer zu installieren.</string>
+    <string name="d2_install_steps">Installiere den mitgelieferten Helfer und starte danach das Telefon neu, um die Einrichtung abzuschließen. Wenn die Installation fehlschlägt, führe Helfer einrichten erneut aus, um sein Zertifikatsvertrauen zu erneuern.</string>
     <string name="d2_prepare">Helfer einrichten</string>
-    <string name="d2_prepare_confirm">Dem signierten Helfer Android-Systemrechte gewähren? Die Einrichtung nutzt Root, um Androids Zertifikatsvertrauen zu aktualisieren. Andere Apps, die mit demselben RMGU-Schlüssel signiert sind, können diese Rechte ebenfalls erhalten. Starte das Telefon bei Aufforderung sofort neu.</string>
-    <string name="d2_remove_confirm">Den Helfer und seine Einrichtungsberechtigungen entfernen? Root ist erforderlich. Starte danach das Telefon neu, um das Entfernen abzuschließen.</string>
+    <string name="d2_prepare_confirm">Dem signierten Helfer Android-Systemrechte gewähren? Die Einrichtung nutzt Root, um Androids Zertifikatsvertrauen zu aktualisieren. Andere Apps, die mit demselben RMGU-Schlüssel signiert sind, können diese Rechte ebenfalls erhalten. Das Telefon startet automatisch neu, sobald die Einrichtung abgeschlossen ist.</string>
+    <string name="d2_remove_confirm">Den Helfer und seine Einrichtungsberechtigungen entfernen? Root ist erforderlich. Das Telefon startet automatisch neu, sobald das Entfernen abgeschlossen ist.</string>
     <string name="d2_continue">Weiter</string>
     <string name="d2_install">Helfer installieren</string>
     <string name="d2_update">Helfer aktualisieren</string>
@@ -839,6 +839,8 @@
     <string name="d2_reboot_manual">Starte das Telefon über sein Ein/Aus-Menü neu. Ein Soft-Neustart schließt die Einrichtung nicht ab.</string>
     <string name="d2_commit_uncertain">Die Einrichtung wurde geändert, konnte aber nicht abgeschlossen werden. Starte das Telefon neu, bevor du fortfährst.</string>
     <string name="d2_prepared">Der Helfer ist vorbereitet. Starte das Telefon neu und kehre dann hierher zurück, um ihn zu installieren.</string>
+    <string name="d2_already_active">Das Zertifikatsvertrauen des Helfers ist bereits aktiv. Installiere jetzt den Helfer und starte danach einmal das Telefon neu.</string>
+    <string name="d2_install_incomplete">Der Helfer wurde nicht installiert. Versuche es erneut mit Helfer installieren oder wähle Helfer einrichten, um das Zertifikatsvertrauen zu erneuern und das Telefon neu zu starten.</string>
     <string name="d2_removed">Der Helfer wurde entfernt. Starte das Telefon neu, um den Vorgang abzuschließen.</string>
     <string name="d2_setup_failed">Die Einrichtung konnte nicht abgeschlossen werden. Starte das Telefon neu, aktiviere Root und versuche es erneut.</string>
     <string name="d2_remove_failed">Das Entfernen konnte nicht abgeschlossen werden. Starte das Telefon neu, aktiviere Root und versuche es erneut.</string>

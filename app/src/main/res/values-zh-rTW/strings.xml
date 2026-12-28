@@ -816,11 +816,11 @@
     <string name="d2_ready">可以開啟</string>
     <string name="d2_verified">已開啟 · 運作中</string>
     <string name="d2_unconfirmed">已開啟 · 無法確認。請重新啟動手機，然後重新開啟這些設定。</string>
-    <string name="d2_setup_steps">準備輔助程式時需要使用一次 root 許可權。收到提示後請重新啟動，然後返回此處完成設定。</string>
-    <string name="d2_install_steps">請安裝隨附的輔助程式，然後重新啟動手機以完成設定。</string>
+    <string name="d2_setup_steps">準備輔助程式時需要使用一次 root 許可權。確認設定後手機會自動重新啟動，重新啟動完成後請返回此處安裝輔助程式。</string>
+    <string name="d2_install_steps">請安裝隨附的輔助程式，然後重新啟動手機以完成設定。如果安裝失敗，請再次執行「設定輔助程式」以更新其憑證信任。</string>
     <string name="d2_prepare">設定輔助程式</string>
-    <string name="d2_prepare_confirm">是否允許已簽署的輔助程式以 Android 系統許可權執行？設定過程會使用 root 更新 Android 的憑證信任設定。使用同一 RMGU 金鑰簽署的其他應用程式也可能取得這些許可權。收到提示後，請立即重新啟動。</string>
-    <string name="d2_remove_confirm">是否移除輔助程式及其設定許可權？此操作需要 root。操作後請重新啟動手機，以完成移除。</string>
+    <string name="d2_prepare_confirm">是否允許已簽署的輔助程式以 Android 系統許可權執行？設定過程會使用 root 更新 Android 的憑證信任設定。使用同一 RMGU 金鑰簽署的其他應用程式也可能取得這些許可權。設定完成後手機會自動重新啟動。</string>
+    <string name="d2_remove_confirm">是否移除輔助程式及其設定許可權？此操作需要 root。移除完成後手機會自動重新啟動。</string>
     <string name="d2_continue">繼續</string>
     <string name="d2_install">安裝輔助程式</string>
     <string name="d2_update">更新輔助程式</string>
@@ -834,6 +834,8 @@
     <string name="d2_reboot_manual">請透過手機電源選單重新啟動。軟重新啟動無法完成設定。</string>
     <string name="d2_commit_uncertain">設定已發生變更，但未能完成。繼續前請重新啟動手機。</string>
     <string name="d2_prepared">輔助程式已準備就緒。請重新啟動手機，然後返回此處安裝。</string>
+    <string name="d2_already_active">輔助程式的憑證信任已生效。請立即安裝輔助程式，安裝完成後再重新啟動一次手機。</string>
+    <string name="d2_install_incomplete">輔助程式未安裝。請重試安裝輔助程式，或選擇設定輔助程式以更新憑證信任並重新啟動手機。</string>
     <string name="d2_removed">輔助程式已移除。請重新啟動手機以完成操作。</string>
     <string name="d2_setup_failed">無法完成設定。請重新啟動手機、啟用 root 後重試。</string>
     <string name="d2_remove_failed">無法完成移除。請重新啟動手機、啟用 root 後重試。</string>
