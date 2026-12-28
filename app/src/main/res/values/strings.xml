@@ -872,6 +872,7 @@ Hold Power and Volume Down together for 7 seconds to restart it from there.</str
     <string name="d2_unavailable">The helper is unavailable. Restart your phone and reopen these settings.</string>
     <string name="d2_update_required">Update the helper to continue</string>
     <string name="d2_helper_reboot">Restart your phone to continue</string>
+    <string name="d2_helper_installed_reboot">The helper is installed. Restart your phone one more time to load it into Android’s system process, then return here to finish setup.</string>
     <string name="d2_ready">Ready to turn on</string>
     <string name="d2_verified">On · active</string>
     <string name="d2_unconfirmed">On · could not confirm. Restart your phone and reopen these settings.</string>

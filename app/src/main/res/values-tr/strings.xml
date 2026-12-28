@@ -818,6 +818,7 @@
     <string name="d2_unavailable">Yardımcı kullanılamıyor. Telefonu yeniden başlatıp bu ayarları tekrar açın.</string>
     <string name="d2_update_required">Devam etmek için yardımcıyı güncelleyin</string>
     <string name="d2_helper_reboot">Devam etmek için telefonu yeniden başlatın</string>
+    <string name="d2_helper_installed_reboot">Yardımcı yüklendi. Android sistem işlemine yüklenmesi için telefonu bir kez daha yeniden başlatın, ardından kurulumu tamamlamak için buraya dönün.</string>
     <string name="d2_ready">Açılmaya hazır</string>
     <string name="d2_verified">Açık · etkin</string>
     <string name="d2_unconfirmed">Açık · doğrulanamadı. Telefonu yeniden başlatıp bu ayarları tekrar açın.</string>

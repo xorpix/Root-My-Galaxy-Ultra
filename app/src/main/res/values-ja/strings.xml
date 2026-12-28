@@ -813,6 +813,7 @@
     <string name="d2_unavailable">ヘルパーを利用できません。端末を再起動してから、この設定を開き直してください。</string>
     <string name="d2_update_required">続行するにはヘルパーを更新してください</string>
     <string name="d2_helper_reboot">続行するには端末を再起動してください</string>
+    <string name="d2_helper_installed_reboot">ヘルパーはインストールされました。Androidのシステムプロセスに読み込ませるため、もう一度端末を再起動し、その後ここに戻って設定を完了してください。</string>
     <string name="d2_ready">有効にできます</string>
     <string name="d2_verified">オン · 動作中</string>
     <string name="d2_unconfirmed">オン · 確認できませんでした。端末を再起動してから、この設定を開き直してください。</string>

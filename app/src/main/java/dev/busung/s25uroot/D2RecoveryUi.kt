@@ -149,7 +149,9 @@ internal fun D2RecoverySection() {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val reading = when {
                     running -> R.string.d2_working
-                    pendingReboot || status.needsReboot -> R.string.d2_helper_reboot
+                    pendingReboot -> R.string.d2_helper_reboot
+                    status.installed && status.needsReboot -> R.string.d2_helper_installed_reboot
+                    status.needsReboot -> R.string.d2_helper_reboot
                     !status.installed && prepared -> R.string.d2_install_needed
                     !status.installed -> R.string.d2_not_installed
                     status.needsUpdate -> R.string.d2_update_required

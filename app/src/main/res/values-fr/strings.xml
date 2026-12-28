@@ -823,6 +823,7 @@
     <string name="d2_unavailable">L’assistant est indisponible. Redémarrez le téléphone et rouvrez ces paramètres.</string>
     <string name="d2_update_required">Mettez à jour l’assistant pour continuer</string>
     <string name="d2_helper_reboot">Redémarrez le téléphone pour continuer</string>
+    <string name="d2_helper_installed_reboot">L’assistant est installé. Redémarrez une dernière fois le téléphone pour le charger dans le processus système Android, puis revenez ici pour terminer la configuration.</string>
     <string name="d2_ready">Prêt à être activé</string>
     <string name="d2_verified">Activé · actif</string>
     <string name="d2_unconfirmed">Activé · impossible de confirmer. Redémarrez le téléphone et rouvrez ces paramètres.</string>

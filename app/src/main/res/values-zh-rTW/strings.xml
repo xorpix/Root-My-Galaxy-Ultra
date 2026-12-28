@@ -813,6 +813,7 @@
     <string name="d2_unavailable">輔助程式無法使用。請重新啟動手機，然後重新開啟這些設定。</string>
     <string name="d2_update_required">請更新輔助程式以繼續</string>
     <string name="d2_helper_reboot">請重新啟動手機以繼續</string>
+    <string name="d2_helper_installed_reboot">輔助程式已安裝。請再重新啟動手機一次，讓它載入 Android 系統程序，然後返回此處完成設定。</string>
     <string name="d2_ready">可以開啟</string>
     <string name="d2_verified">已開啟 · 運作中</string>
     <string name="d2_unconfirmed">已開啟 · 無法確認。請重新啟動手機，然後重新開啟這些設定。</string>

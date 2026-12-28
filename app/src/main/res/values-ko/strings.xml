@@ -813,6 +813,7 @@
     <string name="d2_unavailable">도우미를 사용할 수 없습니다. 휴대전화를 재부팅한 후 이 설정을 다시 여세요.</string>
     <string name="d2_update_required">계속하려면 도우미를 업데이트하세요</string>
     <string name="d2_helper_reboot">계속하려면 휴대전화를 재부팅하세요</string>
+    <string name="d2_helper_installed_reboot">도우미가 설치되었습니다. Android 시스템 프로세스에 도우미를 불러오려면 휴대전화를 한 번 더 재부팅한 후 여기로 돌아와 설정을 완료하세요.</string>
     <string name="d2_ready">켜기 준비 완료</string>
     <string name="d2_verified">켜짐 · 활성</string>
     <string name="d2_unconfirmed">켜짐 · 확인하지 못했습니다. 휴대전화를 재부팅한 후 이 설정을 다시 여세요.</string>

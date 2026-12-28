@@ -813,6 +813,7 @@
     <string name="d2_unavailable">助手不可用。请重启手机，然后重新打开这些设置。</string>
     <string name="d2_update_required">请更新助手以继续</string>
     <string name="d2_helper_reboot">请重启手机以继续</string>
+    <string name="d2_helper_installed_reboot">助手已安装。请再重启一次手机，让它加载到 Android 系统进程，然后返回此处完成设置。</string>
     <string name="d2_ready">可以开启</string>
     <string name="d2_verified">已开启 · 运行中</string>
     <string name="d2_unconfirmed">已开启 · 无法确认。请重启手机，然后重新打开这些设置。</string>

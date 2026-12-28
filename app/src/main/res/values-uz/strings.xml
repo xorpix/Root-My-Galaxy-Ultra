@@ -818,6 +818,7 @@
     <string name="d2_unavailable">Yordamchi mavjud emas. Telefonni qayta ishga tushiring va ushbu sozlamalarni qayta oching.</string>
     <string name="d2_update_required">Davom etish uchun yordamchini yangilang</string>
     <string name="d2_helper_reboot">Davom etish uchun telefonni qayta ishga tushiring</string>
+    <string name="d2_helper_installed_reboot">Yordamchi o‘rnatildi. Uni Android tizim jarayoniga yuklash uchun telefonni yana bir marta qayta ishga tushiring, keyin sozlashni tugatish uchun shu yerga qayting.</string>
     <string name="d2_ready">Yoqishga tayyor</string>
     <string name="d2_verified">Yoqilgan · faol</string>
     <string name="d2_unconfirmed">Yoqilgan · tasdiqlanmadi. Telefonni qayta ishga tushiring va ushbu sozlamalarni qayta oching.</string>

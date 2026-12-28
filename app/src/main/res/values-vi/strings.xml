@@ -813,6 +813,7 @@
     <string name="d2_unavailable">Không thể sử dụng trợ lý. Khởi động lại điện thoại và mở lại phần cài đặt này.</string>
     <string name="d2_update_required">Cập nhật trợ lý để tiếp tục</string>
     <string name="d2_helper_reboot">Khởi động lại điện thoại để tiếp tục</string>
+    <string name="d2_helper_installed_reboot">Trợ lý đã được cài đặt. Hãy khởi động lại điện thoại thêm một lần để nạp trợ lý vào tiến trình hệ thống Android, rồi quay lại đây để hoàn tất thiết lập.</string>
     <string name="d2_ready">Sẵn sàng bật</string>
     <string name="d2_verified">Đã bật · đang hoạt động</string>
     <string name="d2_unconfirmed">Đã bật · chưa thể xác nhận. Khởi động lại điện thoại và mở lại phần cài đặt này.</string>

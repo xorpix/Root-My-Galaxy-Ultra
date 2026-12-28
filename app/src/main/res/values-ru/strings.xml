@@ -828,6 +828,7 @@
     <string name="d2_unavailable">Помощник недоступен. Перезагрузите телефон и откройте этот раздел настроек заново.</string>
     <string name="d2_update_required">Обновите помощник, чтобы продолжить</string>
     <string name="d2_helper_reboot">Перезагрузите телефон, чтобы продолжить</string>
+    <string name="d2_helper_installed_reboot">Помощник установлен. Перезагрузите телефон еще раз, чтобы загрузить его в системный процесс Android, затем вернитесь сюда для завершения настройки.</string>
     <string name="d2_ready">Можно включить</string>
     <string name="d2_verified">Включено · работает</string>
     <string name="d2_unconfirmed">Включено · проверить работу не удалось. Перезагрузите телефон и откройте этот раздел настроек заново.</string>

@@ -823,6 +823,7 @@
     <string name="d2_unavailable">O auxiliar está indisponível. Reinicie o telefone e abra estas configurações novamente.</string>
     <string name="d2_update_required">Atualize o auxiliar para continuar</string>
     <string name="d2_helper_reboot">Reinicie o telefone para continuar</string>
+    <string name="d2_helper_installed_reboot">O auxiliar está instalado. Reinicie o telefone mais uma vez para carregá-lo no processo de sistema do Android e volte aqui para concluir a configuração.</string>
     <string name="d2_ready">Pronto para ativar</string>
     <string name="d2_verified">Ligado · ativo</string>
     <string name="d2_unconfirmed">Ligado · não foi possível confirmar. Reinicie o telefone e abra estas configurações novamente.</string>

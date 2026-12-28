@@ -818,6 +818,7 @@
     <string name="d2_unavailable">Der Helfer ist nicht verfügbar. Starte das Telefon neu und öffne diese Einstellungen erneut.</string>
     <string name="d2_update_required">Aktualisiere den Helfer, um fortzufahren</string>
     <string name="d2_helper_reboot">Starte das Telefon neu, um fortzufahren</string>
+    <string name="d2_helper_installed_reboot">Der Helfer ist installiert. Starte das Telefon einmal neu, damit er in den Android-Systemprozess geladen wird, und kehre danach hierher zurück, um die Einrichtung abzuschließen.</string>
     <string name="d2_ready">Bereit zum Einschalten</string>
     <string name="d2_verified">Ein · aktiv</string>
     <string name="d2_unconfirmed">Ein · nicht bestätigt. Starte das Telefon neu und öffne diese Einstellungen erneut.</string>
