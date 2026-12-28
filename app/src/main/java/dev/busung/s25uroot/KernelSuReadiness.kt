@@ -15,10 +15,10 @@ internal enum class MountNamespace {
 /**
  * What a post-root probe found about the modules a restart would pick up.
  *
- * [expected] is what the module directories say should be mounted - every enabled module carrying a
- * `system` overlay - and [mounted] is how many of those mounts are actually visible. Counting the
- * directory and counting the mounts are different questions, which is the whole point: a module that
- * is enabled but not mounted is one a Zygote restart cannot load.
+ * [expected] is what the module directories say should be mounted - every enabled module whose
+ * `system` overlay actually holds files - and [mounted] is how many of those modules have an overlay
+ * mount visible. Both count modules rather than mountinfo lines, and an enabled module that cannot be
+ * mounted (or was skipped) is one a Zygote restart cannot load from mounts.
  */
 internal data class ModuleMountState(
     val bootToken: String,
@@ -60,35 +60,96 @@ internal object KernelSuReadiness {
     internal const val REPORT_PREFIX = "RMG_MODULE_MOUNTS"
 
     /**
+     * Sets `rmg_want` and space-separated `rmg_modules` to the enabled modules that actually carry
+     * files or symlinks inside `system/` (or `skip_mount`-free overlays). An empty `system/` directory
+     * mounts nothing, so expecting a mount from it only produces false "not mounted" refusals.
+     */
+    internal fun expectedModulesScript(moduleRoot: String): String = """
+        rmg_want=0
+        rmg_modules=''
+        for rmg_module in ${shellQuote(moduleRoot)}/*/; do
+            [ -e "${'$'}rmg_module/disable" ] && continue
+            [ -e "${'$'}rmg_module/remove" ] && continue
+            [ -e "${'$'}rmg_module/skip_mount" ] && continue
+            [ -d "${'$'}rmg_module/system" ] || continue
+            rmg_first=$(find "${'$'}rmg_module/system" -type f 2>/dev/null | head -n 1)
+            [ -n "${'$'}rmg_first" ] || rmg_first=$(find "${'$'}rmg_module/system" -type l 2>/dev/null | head -n 1)
+            [ -n "${'$'}rmg_first" ] || continue
+            rmg_dir="${'$'}{rmg_module%/}"
+            rmg_id="${'$'}{rmg_dir##*/}"
+            rmg_modules="${'$'}rmg_modules ${'$'}rmg_id"
+            rmg_want=${'$'}((rmg_want + 1))
+        done
+    """.trimIndent()
+
+    /**
+     * Counts, into `rmg_mc` (also printed), how many ids in `rmg_modules` have at least one mount of
+     * their `system` overlay in `mountinfoPath`, in the mount namespace this shell belongs to.
+     *
+     * Mountinfo never carries a bind source as an absolute VFS path: its `root` field is relative to
+     * the backing filesystem root and its source field is the superblock device or `tmpfs`/`overlay`.
+     * A bind of `/data/adb/modules/<id>/system/...` therefore shows `root` as `/adb/modules/<id>/...`,
+     * `/modules/<id>/...` or `/<id>/...` depending on which directory is a mount point, never literally
+     * `/data/adb/modules/...`. Grepping the whole file for `/data/adb/modules` missed every magic-mount
+     * bind mount and counted only overlayfs `lowerdir` lines or mounts on the module storage itself.
+     * Checking each module's `<id>/system` against `root` (or overlay `lowerdir`) and ignoring mount
+     * points under `/data/adb` counts each module once rather than counting its files' bind mounts.
+     */
+    internal fun mountedCountScript(mountinfoPath: String): String = """
+        rmg_mc=0
+        for rmg_id in ${'$'}rmg_modules; do
+            if grep -F "/${'$'}rmg_id/system" ${shellQuote(mountinfoPath)} 2>/dev/null | while IFS= read -r rmg_l; do
+                set -- ${'$'}rmg_l
+                case "${'$'}5" in /data/adb/*) continue ;; esac
+                case "${'$'}4" in */"${'$'}rmg_id"/system*) echo yes; break ;; esac
+                case "${'$'}rmg_l" in *lowerdir=*"/${'$'}rmg_id/system"*) echo yes; break ;; esac
+            done | grep -q yes; then
+                rmg_mc=${'$'}((rmg_mc + 1))
+            fi
+        done
+        printf '%s' "${'$'}rmg_mc"
+    """.trimIndent()
+
+    private fun countFunction(mountinfoPath: String): String =
+        "rmg_count_mounted() {\n" + mountedCountScript(mountinfoPath) + "\n}"
+
+    /** Host-testable probe over [moduleRoot] and [mountinfoPath] without namespace entry. */
+    internal fun localProbeScript(moduleRoot: String, mountinfoPath: String): String =
+        expectedModulesScript(moduleRoot) + "\n" + countFunction(mountinfoPath) + "\n" + """
+        rmg_got=$(rmg_count_mounted)
+        printf 'want=%s got=%s\n' "${'$'}rmg_want" "${'$'}rmg_got"
+        """.trimIndent() + "\n"
+
+    /**
      * The shared half: sets `rmg_boot`, `rmg_uid`, `rmg_ns`, `rmg_want` and `rmg_got`.
      *
      * Shared with the scripts that repair modules rather than written twice, because "what counts as
      * a module that should be mounted" is one rule, and two copies of it would be two rules the day
-     * one of them changed.
+     * one of them changed. `want` and `got` both count modules (not mountinfo lines), so `got >= want`
+     * means every module expected to be mounted has a mount visible.
      */
-    internal fun variables(): String = """
+    internal fun variables(): String {
+        val fnDef = countFunction("/proc/self/mountinfo")
+        val nsScript = fnDef + "\nrmg_modules=\"${'$'}1\"\nrmg_count_mounted\n"
+        return expectedModulesScript("/data/adb/modules") + "\n" + """
         rmg_boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
         rmg_uid=$(id -u 2>/dev/null)
         rmg_init_ns=$(readlink /proc/1/ns/mnt 2>/dev/null)
         rmg_self_ns=$(readlink /proc/self/ns/mnt 2>/dev/null)
-        rmg_want=0
-        for rmg_module in /data/adb/modules/*/; do
-            [ -e "${'$'}rmg_module/disable" ] && continue
-            [ -e "${'$'}rmg_module/remove" ] && continue
-            [ -d "${'$'}rmg_module/system" ] && rmg_want=$((rmg_want + 1))
-        done
-        rmg_count='grep -c /data/adb/modules /proc/self/mountinfo 2>/dev/null || true'
+        $fnDef
         if [ "${'$'}rmg_init_ns" = "${'$'}rmg_self_ns" ]; then
             rmg_ns=same
-            rmg_got=$(eval "${'$'}rmg_count")
+            rmg_got=$(rmg_count_mounted)
         elif command -v nsenter >/dev/null 2>&1 && nsenter -t 1 -m -- true 2>/dev/null; then
             rmg_ns=entered
-            rmg_got=$(nsenter -t 1 -m -- /system/bin/sh -c "${'$'}rmg_count" 2>/dev/null)
+            rmg_got=$(nsenter -t 1 -m -- /system/bin/sh -c ${shellQuote(nsScript)} -- "${'$'}rmg_modules" 2>/dev/null)
         else
             rmg_ns=unavailable
             rmg_got=-1
         fi
-    """.trimIndent()
+        case "${'$'}rmg_got" in ''|*[!0-9]*) rmg_ns=unavailable; rmg_got=-1 ;; esac
+        """.trimIndent()
+    }
 
     internal fun command(): String = variables() + "\n" + """
         printf '%s boot=%s uid=%s ns=%s want=%s got=%s\n' \
