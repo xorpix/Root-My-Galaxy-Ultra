@@ -63,7 +63,10 @@ internal fun D2RecoverySection() {
             }
         }
     }
-    val installer = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
+    val installer = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode != Activity.RESULT_OK) message = context.getString(R.string.d2_install_incomplete)
+        refresh()
+    }
     val activate = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode != Activity.RESULT_OK) message = context.getString(R.string.d2_activation_failed)
         refresh()
@@ -84,15 +87,17 @@ internal fun D2RecoverySection() {
                     if (status.controllable) D2Helper.query(context, enabled = false)
                 }
                 val result = D2Helper.setup(context, mode)
-                message = context.getString(when {
-                    result.rootRequired -> R.string.d2_root_required
-                    result.committed && !result.ok -> R.string.d2_commit_uncertain
-                    result.ok && mode == "prepare" -> R.string.d2_prepared
-                    result.ok -> R.string.d2_removed
-                    mode == "prepare" -> R.string.d2_setup_failed
-                    else -> R.string.d2_remove_failed
-                })
-                status = D2Helper.query(context)
+                message = when {
+                    result.rebootRequested -> null // The phone is already restarting.
+                    result.rootRequired -> context.getString(R.string.d2_root_required)
+                    result.committed && !result.ok -> context.getString(R.string.d2_commit_uncertain)
+                    result.active && mode == "prepare" -> context.getString(R.string.d2_already_active)
+                    result.ok && mode == "prepare" -> context.getString(R.string.d2_prepared)
+                    result.ok -> context.getString(R.string.d2_removed)
+                    mode == "prepare" -> context.getString(R.string.d2_setup_failed)
+                    else -> context.getString(R.string.d2_remove_failed)
+                }
+                if (!result.rebootRequested) status = D2Helper.query(context)
             } catch (error: CancellationException) { throw error }
             catch (_: Exception) {
                 message = context.getString(if (mode == "prepare") R.string.d2_setup_failed else R.string.d2_remove_failed)
@@ -144,7 +149,9 @@ internal fun D2RecoverySection() {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val reading = when {
                     running -> R.string.d2_working
-                    pendingReboot || status.needsReboot -> R.string.d2_helper_reboot
+                    pendingReboot -> R.string.d2_helper_reboot
+                    status.installed && status.needsReboot -> R.string.d2_helper_installed_reboot
+                    status.needsReboot -> R.string.d2_helper_reboot
                     !status.installed && prepared -> R.string.d2_install_needed
                     !status.installed -> R.string.d2_not_installed
                     status.needsUpdate -> R.string.d2_update_required
@@ -193,6 +200,12 @@ internal fun D2RecoverySection() {
                             finally { running = false }
                         }
                     }) { Text(stringResource(R.string.d2_activate)) }
+                }
+                // Never trap a prepared flag on an Install-only screen when disk trust was lost.
+                if (!status.installed && prepared && !pendingReboot && !status.needsReboot) {
+                    TextButton(enabled = !running, onClick = { confirming = "prepare" }) {
+                        Text(stringResource(R.string.d2_prepare))
+                    }
                 }
                 if ((status.installed || prepared) && !pendingReboot && !status.needsReboot) {
                     TextButton(enabled = !running, onClick = { confirming = "remove" }) {
