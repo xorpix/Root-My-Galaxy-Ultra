@@ -826,11 +826,11 @@
     <string name="d2_ready">Prêt à être activé</string>
     <string name="d2_verified">Activé · actif</string>
     <string name="d2_unconfirmed">Activé · impossible de confirmer. Redémarrez le téléphone et rouvrez ces paramètres.</string>
-    <string name="d2_setup_steps">L’accès root est nécessaire une seule fois pour préparer l’assistant. Redémarrez lorsque cela vous est demandé, puis revenez ici pour terminer la configuration.</string>
-    <string name="d2_install_steps">Installez l’assistant fourni, puis redémarrez le téléphone pour terminer la configuration.</string>
+    <string name="d2_setup_steps">L’accès root est nécessaire une seule fois pour préparer l’assistant. Confirmez la configuration et le téléphone redémarrera automatiquement ; une fois redémarré, revenez ici pour installer l’assistant.</string>
+    <string name="d2_install_steps">Installez l’assistant fourni, puis redémarrez le téléphone pour terminer la configuration. Si l’installation échoue, choisissez à nouveau Configurer l’assistant pour renouveler la confiance en son certificat.</string>
     <string name="d2_prepare">Configurer l’assistant</string>
-    <string name="d2_prepare_confirm">Autoriser l’assistant signé à s’exécuter avec les privilèges système Android ? La configuration utilise le root pour modifier les certificats reconnus par Android. D’autres applications signées avec la même clé RMGU peuvent également obtenir ces privilèges. Redémarrez immédiatement lorsque cela vous est demandé.</string>
-    <string name="d2_remove_confirm">Supprimer l’assistant et les autorisations accordées lors de sa configuration ? L’accès root est nécessaire. Redémarrez ensuite le téléphone pour terminer la suppression.</string>
+    <string name="d2_prepare_confirm">Autoriser l’assistant signé à s’exécuter avec les privilèges système Android ? La configuration utilise le root pour modifier les certificats reconnus par Android. D’autres applications signées avec la même clé RMGU peuvent également obtenir ces privilèges. Le téléphone redémarre automatiquement une fois la configuration terminée.</string>
+    <string name="d2_remove_confirm">Supprimer l’assistant et les autorisations accordées lors de sa configuration ? L’accès root est nécessaire. Le téléphone redémarre automatiquement une fois la suppression terminée.</string>
     <string name="d2_continue">Continuer</string>
     <string name="d2_install">Installer l’assistant</string>
     <string name="d2_update">Mettre à jour l’assistant</string>
@@ -844,6 +844,8 @@
     <string name="d2_reboot_manual">Redémarrez depuis le menu d’alimentation du téléphone. Un redémarrage logiciel ne terminera pas la configuration.</string>
     <string name="d2_commit_uncertain">La configuration a été modifiée, mais n’a pas pu se terminer. Redémarrez le téléphone avant de continuer.</string>
     <string name="d2_prepared">L’assistant est préparé. Redémarrez le téléphone, puis revenez ici pour l’installer.</string>
+    <string name="d2_already_active">La confiance dans le certificat de l’assistant est déjà active. Installez maintenant l’assistant, puis redémarrez une fois le téléphone après son installation.</string>
+    <string name="d2_install_incomplete">L’assistant n’a pas été installé. Réessayez avec Installer l’assistant ou choisissez Configurer l’assistant pour renouveler la confiance en son certificat et redémarrer le téléphone.</string>
     <string name="d2_removed">L’assistant a été supprimé. Redémarrez le téléphone pour terminer.</string>
     <string name="d2_setup_failed">La configuration n’a pas pu se terminer. Redémarrez le téléphone, activez le root et réessayez.</string>
     <string name="d2_remove_failed">La suppression n’a pas pu se terminer. Redémarrez le téléphone, activez le root et réessayez.</string>

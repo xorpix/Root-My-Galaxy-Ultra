@@ -17,10 +17,11 @@ does not establish compatibility with every firmware or guarantee recovery.
 
 1. Open **Advanced settings → Recovery → Keep Odin reachable**.
 2. With root active and RMGU granted root access, choose **Set up helper**.
-   Read the one-time system-permissions explanation, continue, and **restart
-   immediately** when prompted. Avoid app installations during this preparation.
-3. Return to the same setting, choose **Install helper** and complete Android’s
-   installation prompt. The signed **RMGU Odin Helper** is included in the app.
+   Read the one-time system-permissions explanation and continue. Once the
+   registry change is verified on disk, the phone restarts automatically.
+3. After the phone restarts, return to the same setting, choose **Install helper**
+   and complete Android’s installation prompt. The signed **RMGU Boot Helper** is
+   included in the app.
 4. **Restart again**, choose **Finish setup** if shown, then turn on the switch.
 5. The app checks automatically when the settings screen opens. **On · active**
    means the helper is enabled and the AT flag was verified in this Android
@@ -87,8 +88,18 @@ round trips and Android framework parsing, preserves unrelated package entries
 and signatures, makes a verified backup, checks for concurrent Package Manager
 changes, and atomically renames a fully written, fsynced file with the original
 owner/mode/SELinux label. A root-only setup lock serializes RMGU mutations.
-Package Manager is still running: its later writes remain a reason to reboot
-promptly and check installation rather than assuming a receipt guarantees trust.
+Package Manager is still running while the file is edited and can rewrite
+`packages.xml` from its older in-memory signature settings. Preparation therefore
+runs repeated verify-and-repair passes on disk, requests a native reboot through
+`sys.powerctl` immediately once the disk state is confirmed (avoiding Java
+shutdown's own final settings write), and keeps guarding the file until
+`system_server` is confirmed stopped, making a final verified write before
+exiting while `/data` is still mounted. If automatic restart is unavailable,
+the app falls back to asking for a prompt manual restart. A saved `prepared` preference alone
+never proves that trust is present: **Set up helper** stays reachable while the
+helper is not installed, and running it again after a reboot either starts
+installation directly when trust is already active or prepares and restarts again
+when trust was lost.
 
 Receipts and backups are kept in `/data/system/rmgu-d2-setup`. The helper's signing
 trust persists across reboots; it is not a one-boot certificate. The embedded APK
@@ -103,7 +114,7 @@ Android's system-provider startup skips sideloaded APKs in the `system` process.
 The bound service avoids that provider path. An unavailable connection now preserves
 the installed helper identity so updating and activating remain accessible, without
 reporting an unconfirmed switch or AT reading as verified. Updating from an earlier D2 test needs **Update helper**, a full restart and
-**Finish setup** if prompted. The helper’s display name is now **RMGU Odin Helper**;
+**Finish setup** if prompted. The helper’s display name is **RMGU Boot Helper**;
 its package and signing identity stay the same.
 Certificate preparation does not need to be repeated. The app does not bind newly
 installed helper code until a full reboot; this avoids loading a new component
@@ -115,8 +126,10 @@ its in-memory value. Update the embedded helper, fully reboot, activate it again
 and explicitly enable the switch. Existing certificate preparation remains valid;
 it does not need to be repeated just to update this helper.
 
-Use **Remove helper** with existing root, then fully reboot. It
-uninstalls the companion before editing a freshly read registry. It removes only
+Use **Remove helper** with existing root; when owned certificate trust is removed
+from `packages.xml`, the phone restarts automatically to clear Package Manager's
+cached trust (and asks for a manual restart if automatic restart is unavailable).
+It uninstalls the companion before editing a freshly read registry. It removes only
 the recorded signer's history references, retaining trust if another system-UID
 app needs it. Without an ownership receipt it removes the matching helper and
 retains pre-existing trust. It never restores an old complete package database

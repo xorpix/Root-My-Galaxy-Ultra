@@ -41,67 +41,187 @@ public final class D2SetupMain {
             if(label.length==0)throw new IOException("Package-registry SELinux label is unavailable");
             frameworkParse(original);
             result.put("boot_key",bootKey());
-            if(args[0].equals("prepare")) {
-                if(bootKey().equals("unknown"))throw new IOException("Kernel boot identity is unavailable; preparation was not attempted");
-                ensureDirectories();
-                File recorded=new File(SETUP,"signer.hex");
-                File cleaned=new File(SETUP,"cleanup-boot.txt");
-                if(cleaned.exists()&&new String(read(cleaned,100),StandardCharsets.US_ASCII).equals(bootKey()))throw new IOException("Fully reboot after cleanup before preparing another setup");
-                if(recorded.exists()&&!new String(read(recorded,22000),StandardCharsets.US_ASCII).trim().equals(key)) {
-                    String previous=new String(read(recorded,22000),StandardCharsets.US_ASCII).trim();
-                    if(trust.ownedCount(previous)!=0||installedCertificate(trust,D2Protocol.HELPER)!=null||!cleaned.exists())throw new IOException("An older D2 setup must be removed and fully rebooted first");
-                    receipt(recorded,key.getBytes(StandardCharsets.US_ASCII));
-                }
-                if(trust.ownedCount(key)!=0) {
-                    result.put("status","This signer is already trusted; no package-registry change was made. Fully reboot before installing if this trust was just prepared.")
-                            .put("ok",true).put("committed",false);
-                    System.out.println("RMGU_D2_SETUP_RESULT "+result);return;
-                }
-                byte[] patched=trust.add(key);frameworkParse(patched);
-                writeSmall(recorded,key.getBytes(StandardCharsets.US_ASCII));
-
-                replace(original,patched,metadata,label);
-                result.put("status","Helper certificate prepared. Fully reboot before installing the embedded helper.");
-            }else {
-                File recorded=new File(SETUP,"signer.hex");
-                boolean ownsTrust=recorded.isFile();
-                String owned=ownsTrust?new String(read(recorded,22000),StandardCharsets.US_ASCII).trim():key;AbxDocument.unhex(owned);
-                // Remove the package first, then edit a freshly re-read registry. Never restore an old package database.
-                String installed=installedCertificate(trust,D2Protocol.HELPER);
-                if(installed!=null&&!installed.equals(owned))throw new IOException("Installed helper has a different signer; refusing automatic removal");
-                if(installed!=null) {
-                    java.lang.Process child=new ProcessBuilder("/system/bin/pm","uninstall",D2Protocol.HELPER).redirectErrorStream(true).start();
-                    ByteArrayOutputStream output=new ByteArrayOutputStream();
-                    Thread drain=new Thread(()->{try{child.getInputStream().transferTo(output);}catch(IOException ignored){}});drain.start();
-                    if(!child.waitFor(60,TimeUnit.SECONDS)){child.destroyForcibly();throw new IOException("Helper uninstall timed out; retry cleanup after checking Package Manager");}
-                    drain.join(2000);
-                    if(child.exitValue()!=0||!output.toString(StandardCharsets.UTF_8).contains("Success"))throw new IOException("Helper uninstall failed: "+output.toString(StandardCharsets.UTF_8));
-                }
-                removeHelperSettings();
-                if(!ownsTrust) {
-                    result.put("ok",true).put("committed",false)
-                            .put("status","Helper removed. No owned trust receipt exists, so pre-existing signature trust was retained. Fully reboot to finish removal.");
-                    System.out.println("RMGU_D2_SETUP_RESULT "+result);return;
-                }
-                original=readStore();trust=new PackageTrust(original);metadata=Os.lstat(STORE);label=Os.getxattr(STORE,"security.selinux");
-                if(!OsConstants.S_ISREG(metadata.st_mode)||metadata.st_uid!=1000||metadata.st_gid!=1000||label.length==0)throw new IOException("Unexpected registry metadata after uninstall; trust cleanup was not attempted");
-                if(trust.usedByAnotherSystemPackage(owned))throw new IOException("Helper removed; the signing trust is still used by another system-UID app and was retained");
-                int removed=trust.ownedCount(owned);
-                if(removed>0){byte[] patched=trust.remove(owned);frameworkParse(patched);replace(original,patched,metadata,label);}
-                if(new PackageTrust(readStore()).ownedCount(owned)!=0)throw new IOException("D2 certificate removal was not verified");
-                receipt(new File(SETUP,"cleanup-boot.txt"),bootKey().getBytes(StandardCharsets.US_ASCII));
-                result.put("removed_references",removed).put("status","Helper removed and D2 trust absent on disk. Fully reboot to clear the framework's cached trust.");
-                // Retain signer and backups for repeat verification/recovery; do not delete package data indiscriminately.
-            }
+            if(args[0].equals("prepare"))prepare(key,trust,result);
+            else remove(key,trust,result);
             result.put("ok",true).put("committed",committed);
             System.out.println("RMGU_D2_SETUP_RESULT "+result);
+            System.out.flush();
+            System.exit(0);
         }catch(Throwable error){
             try{result.put("ok",false).put("committed",committed).put("error",error.getClass().getSimpleName()+": "+error.getMessage());}catch(Exception ignored){}
-            System.out.println("RMGU_D2_SETUP_RESULT "+result);System.exit(1);
+            System.out.println("RMGU_D2_SETUP_RESULT "+result);System.out.flush();System.exit(1);
         }finally{
             try{if(lock!=null)lock.release();}catch(IOException ignored){}
             try{if(guard!=null)guard.close();}catch(IOException ignored){}
         }
+    }
+    private static void prepare(String key,PackageTrust initial,JSONObject result)throws Exception {
+        String currentBoot=bootKey();
+        if(currentBoot.equals("unknown"))throw new IOException("Kernel boot identity is unavailable; preparation was not attempted");
+        ensureDirectories();
+        File recorded=new File(SETUP,"signer.hex");
+        File cleaned=new File(SETUP,"cleanup-boot.txt");
+        File stamp=new File(SETUP,"prepared-boot.txt");
+        if(cleaned.exists()&&new String(read(cleaned,100),StandardCharsets.US_ASCII).equals(currentBoot))throw new IOException("Fully reboot after cleanup before preparing another setup");
+        if(recorded.exists()&&!new String(read(recorded,22000),StandardCharsets.US_ASCII).trim().equals(key)) {
+            String previous=new String(read(recorded,22000),StandardCharsets.US_ASCII).trim();
+            if(initial.ownedCount(previous)!=0||installedCertificate(initial,D2Protocol.HELPER)!=null||!cleaned.exists())throw new IOException("An older D2 setup must be removed and fully rebooted first");
+            receipt(recorded,key.getBytes(StandardCharsets.US_ASCII));
+        }
+        String preparedBoot=readBootStamp(stamp);
+        if(TrustPersistence.isActive(initial.ownedCount(key)!=0,preparedBoot,currentBoot)) {
+            // packages.xml already carried this trust through a restart, so Package Manager loaded it at boot.
+            // Make sure an ownership receipt exists for future cleanup, and do not request another reboot.
+            writeSmall(recorded,key.getBytes(StandardCharsets.US_ASCII));
+            result.put("trusted",true).put("active",true).put("reboot",false)
+                    .put("status","This signer is already trusted and active for this boot; install the helper now.");
+            return;
+        }
+        // Write the receipt before touching the registry; settle verifies it survives Package Manager
+        // delayed/in-flight settings writes, then reboots through native sys.powerctl immediately.
+        writeSmall(recorded,key.getBytes(StandardCharsets.US_ASCII));
+        receipt(stamp,currentBoot.getBytes(StandardCharsets.US_ASCII));
+        TrustPersistence.Store store=registryStore();
+        TrustPersistence.settle(true,store,key,(millis)->Thread.sleep(millis));
+        long systemServerPid=findSystemServerPid();
+        long budget=watchdogBudgetMillis();
+        boolean reboot=requestNativeReboot();
+        if(reboot)TrustPersistence.watchdog(true,store,key,budget,TrustPersistence.WATCHDOG_INTERVAL_MS,(millis)->Thread.sleep(millis),System::currentTimeMillis,()->systemServerAlive(systemServerPid));
+        TrustPersistence.ensureAddedOnce(store,key);
+        result.put("trusted",true).put("active",false).put("reboot",reboot)
+                .put("status",reboot?"Helper certificate prepared; restarting now."
+                        :"Helper certificate prepared on disk, but automatic restart was not available. Fully reboot now.");
+    }
+    private static void remove(String key,PackageTrust initial,JSONObject result)throws Exception {
+        File recorded=new File(SETUP,"signer.hex");
+        boolean ownsTrust=recorded.isFile();
+        String owned=ownsTrust?new String(read(recorded,22000),StandardCharsets.US_ASCII).trim():key;AbxDocument.unhex(owned);
+        // Remove the package first, then edit a freshly re-read registry. Never restore an old package database.
+        String installed=installedCertificate(initial,D2Protocol.HELPER);
+        if(installed!=null&&!installed.equals(owned))throw new IOException("Installed helper has a different signer; refusing automatic removal");
+        if(installed!=null) {
+            java.lang.Process child=new ProcessBuilder("/system/bin/pm","uninstall",D2Protocol.HELPER).redirectErrorStream(true).start();
+            ByteArrayOutputStream output=new ByteArrayOutputStream();
+            Thread drain=new Thread(()->{try{child.getInputStream().transferTo(output);}catch(IOException ignored){}});drain.start();
+            if(!child.waitFor(60,TimeUnit.SECONDS)){child.destroyForcibly();throw new IOException("Helper uninstall timed out; retry cleanup after checking Package Manager");}
+            drain.join(2000);
+            if(child.exitValue()!=0||!output.toString(StandardCharsets.UTF_8).contains("Success"))throw new IOException("Helper uninstall failed: "+output.toString(StandardCharsets.UTF_8));
+        }
+        removeHelperSettings();
+        if(!ownsTrust) {
+            result.put("active",false).put("reboot",false)
+                    .put("status","Helper removed. No owned trust receipt exists, so pre-existing signature trust was retained. Fully reboot to finish removal.");
+            return;
+        }
+        byte[] fresh=readStore();PackageTrust trust=new PackageTrust(fresh);
+        StructStat metadata=Os.lstat(STORE);
+        if(!OsConstants.S_ISREG(metadata.st_mode)||metadata.st_uid!=1000||metadata.st_gid!=1000)throw new IOException("Unexpected registry metadata after uninstall; trust cleanup was not attempted");
+        if(trust.usedByAnotherSystemPackage(owned))throw new IOException("Helper removed; the signing trust is still used by another system-UID app and was retained");
+        int removed=trust.ownedCount(owned);
+        TrustPersistence.Store store=registryStore();
+        TrustPersistence.settle(false,store,owned,(millis)->Thread.sleep(millis));
+        // Record cleanup in this (old) boot before rebooting so another prepare in this boot still refuses.
+        receipt(new File(SETUP,"cleanup-boot.txt"),bootKey().getBytes(StandardCharsets.US_ASCII));
+        long systemServerPid=findSystemServerPid();
+        long budget=watchdogBudgetMillis();
+        boolean reboot=requestNativeReboot();
+        if(reboot)TrustPersistence.watchdog(false,store,owned,budget,TrustPersistence.WATCHDOG_INTERVAL_MS,(millis)->Thread.sleep(millis),System::currentTimeMillis,()->systemServerAlive(systemServerPid));
+        if(new PackageTrust(readStore()).ownedCount(owned)!=0)throw new IOException("D2 certificate removal was not verified");
+        result.put("removed_references",removed).put("trusted",false).put("active",false).put("reboot",reboot)
+                .put("status",reboot?"Helper removed and D2 trust absent on disk; restarting now."
+                        :"Helper removed and D2 trust absent on disk, but automatic restart was not available. Fully reboot to clear the framework's cached trust.");
+    }
+    private static TrustPersistence.Store registryStore() {
+        return new TrustPersistence.Store() {
+            @Override public byte[] read()throws Exception { return readStore(); }
+            @Override public void replace(byte[] before,byte[] after)throws Exception {
+                frameworkParse(after);
+                StructStat metadata=Os.lstat(STORE);
+                if(!OsConstants.S_ISREG(metadata.st_mode)||metadata.st_uid!=1000||metadata.st_gid!=1000)
+                    throw new IOException("Unexpected package-registry ownership/type");
+                byte[] label=Os.getxattr(STORE,"security.selinux");
+                if(label.length==0)throw new IOException("Package-registry SELinux label is unavailable");
+                D2SetupMain.replace(before,after,metadata,label);
+            }
+        };
+    }
+    private static String readBootStamp(File file) {
+        try {
+            if(!file.isFile())return null;
+            String value=new String(read(file,128),StandardCharsets.US_ASCII).trim();
+            return value.isEmpty()?null:value;
+        }catch(Exception ignored){return null;}
+    }
+    private static long findSystemServerPid() {
+        File[] entries=new File("/proc").listFiles();
+        if(entries==null)return -1;
+        for(File e:entries){
+            String name=e.getName();
+            boolean digits=!name.isEmpty();
+            for(int i=0;i<name.length();i++)if(!Character.isDigit(name.charAt(i))){digits=false;break;}
+            if(!digits)continue;
+            try {
+                byte[] cmd=read(new File(e,"cmdline"),256);
+                String value=new String(cmd,StandardCharsets.US_ASCII).replace("\0"," ").trim();
+                if(value.equals("system_server"))return Long.parseLong(name);
+            }catch(Exception ignored){}
+        }
+        return -1;
+    }
+    private static boolean systemServerAlive(long pid) {
+        if(pid<=0)return true;
+        File dir=new File("/proc/"+pid);
+        if(!dir.exists())return false;
+        try {
+            // A zombie process cannot execute Package Manager code anymore; treat it as gone before init reaps it.
+            String stat=new String(read(new File(dir,"stat"),4096),StandardCharsets.US_ASCII);
+            int close=stat.lastIndexOf(')');
+            if(close>0&&close+2<stat.length()){
+                char state=stat.charAt(close+2);
+                if(state=='Z'||state=='X')return false;
+            }
+            byte[] cmd=read(new File(dir,"cmdline"),256);
+            if(cmd.length==0)return true;
+            String value=new String(cmd,StandardCharsets.US_ASCII).replace("\0"," ").trim();
+            return value.isEmpty()||value.equals("system_server")||value.startsWith("system_server ");
+        }catch(Exception ignored){return dir.exists();}
+    }
+    private static long watchdogBudgetMillis() {
+        // Native init sends SIGTERM for shutdown_timeout/2 seconds, then SIGKILLs remaining services.
+        // Budget covers that window plus margin, while watchdog exits as soon as system_server dies.
+        long seconds=6;
+        try {
+            java.lang.Process p=new ProcessBuilder("/system/bin/getprop","ro.build.shutdown_timeout").redirectErrorStream(true).start();
+            String out=new String(p.getInputStream().readNBytes(64),StandardCharsets.US_ASCII).trim();
+            p.waitFor(2,TimeUnit.SECONDS);
+            if(!out.isEmpty())seconds=Long.parseLong(out.trim());
+        }catch(Exception ignored){}
+        long halfWindow=seconds>0&&seconds<30?seconds*500L:3000L;
+        return Math.max(5000L,Math.min(15000L,halfWindow+2000L));
+    }
+    private static boolean requestNativeReboot() {
+        // /system/bin/reboot sets sys.powerctl and then pauses forever. Calling setprop directly exits as
+        // soon as init owns the property, and native sys.powerctl handling never runs Java ShutdownThread
+        // or PackageManagerService.shutdown() (which would rewrite packages.xml from stale memory).
+        try {
+            java.lang.Process p=new ProcessBuilder("/system/bin/setprop","sys.powerctl","reboot,shell").redirectErrorStream(true).start();
+            p.getInputStream().readNBytes(4096);
+            boolean done=p.waitFor(5,TimeUnit.SECONDS);
+            if(done&&p.exitValue()==0)return true;
+            if(!done)p.destroyForcibly();
+        }catch(Exception ignored){}
+        // Fallback: start /system/bin/reboot with all standard streams detached from our stdout pipe so
+        // its pause() cannot hold our caller's pipe open, and give it a moment to set sys.powerctl.
+        try {
+            File devNull=new File("/dev/null");
+            new ProcessBuilder("/system/bin/reboot")
+                    .redirectInput(ProcessBuilder.Redirect.from(devNull))
+                    .redirectOutput(ProcessBuilder.Redirect.to(devNull))
+                    .redirectError(ProcessBuilder.Redirect.to(devNull))
+                    .start();
+            Thread.sleep(300);
+            return true;
+        }catch(Exception ignored){return false;}
     }
     private static void removeHelperSettings()throws Exception {
         // Fixed private helper files only; no app-data traversal or recursive deletion.

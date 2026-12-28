@@ -821,11 +821,11 @@
     <string name="d2_ready">Yoqishga tayyor</string>
     <string name="d2_verified">Yoqilgan · faol</string>
     <string name="d2_unconfirmed">Yoqilgan · tasdiqlanmadi. Telefonni qayta ishga tushiring va ushbu sozlamalarni qayta oching.</string>
-    <string name="d2_setup_steps">Yordamchini tayyorlash uchun bir marta root kerak bo‘ladi. So‘ralganda telefonni qayta ishga tushiring, keyin sozlashni tugatish uchun shu yerga qayting.</string>
-    <string name="d2_install_steps">Ilovaga kiritilgan yordamchini o‘rnating, keyin sozlashni tugatish uchun telefonni qayta ishga tushiring.</string>
+    <string name="d2_setup_steps">Yordamchini tayyorlash uchun bir marta root kerak bo‘ladi. Sozlamani tasdiqlang, telefon avtomatik qayta ishga tushadi. Qayta ishga tushgach, yordamchini o‘rnatish uchun shu yerga qayting.</string>
+    <string name="d2_install_steps">Ilovaga kiritilgan yordamchini o‘rnating, keyin sozlashni tugatish uchun telefonni qayta ishga tushiring. O‘rnatish muvaffaqiyatsiz bo‘lsa, sertifikat ishonchini yangilash uchun Yordamchini sozlashni yana bajaring.</string>
     <string name="d2_prepare">Yordamchini sozlash</string>
-    <string name="d2_prepare_confirm">Imzolangan yordamchiga Android tizim huquqlari bilan ishlashga ruxsat berilsinmi? Sozlash Android’ning sertifikatlarga ishonch sozlamasini yangilash uchun root huquqidan foydalanadi. Xuddi shu RMGU kaliti bilan imzolangan boshqa ilovalar ham ushbu huquqlarni olishi mumkin. So‘ralganda darhol qayta ishga tushiring.</string>
-    <string name="d2_remove_confirm">Yordamchi va sozlashda berilgan ruxsatlar olib tashlansinmi? Root kerak. Olib tashlashni tugatish uchun keyin telefonni qayta ishga tushiring.</string>
+    <string name="d2_prepare_confirm">Imzolangan yordamchiga Android tizim huquqlari bilan ishlashga ruxsat berilsinmi? Sozlash Android’ning sertifikatlarga ishonch sozlamasini yangilash uchun root huquqidan foydalanadi. Xuddi shu RMGU kaliti bilan imzolangan boshqa ilovalar ham ushbu huquqlarni olishi mumkin. Sozlash tugagach telefon avtomatik qayta ishga tushadi.</string>
+    <string name="d2_remove_confirm">Yordamchi va sozlashda berilgan ruxsatlar olib tashlansinmi? Root kerak. Olib tashlash tugagach telefon avtomatik qayta ishga tushadi.</string>
     <string name="d2_continue">Davom etish</string>
     <string name="d2_install">Yordamchini o‘rnatish</string>
     <string name="d2_update">Yordamchini yangilash</string>
@@ -839,6 +839,8 @@
     <string name="d2_reboot_manual">Telefonni quvvat menyusi orqali qayta ishga tushiring. Faqat foydalanuvchi muhitini qayta ishga tushirish sozlashni tugatmaydi.</string>
     <string name="d2_commit_uncertain">Sozlash o‘zgardi, lekin yakunlanmadi. Davom etishdan oldin telefonni qayta ishga tushiring.</string>
     <string name="d2_prepared">Yordamchi tayyorlandi. Telefonni qayta ishga tushiring, keyin uni o‘rnatish uchun shu yerga qayting.</string>
+    <string name="d2_already_active">Yordamchi sertifikatiga ishonch allaqachon faol. Hozir yordamchini o‘rnating, so‘ng o‘rnatishdan keyin telefonni bir marta qayta ishga tushiring.</string>
+    <string name="d2_install_incomplete">Yordamchi o‘rnatilmadi. Yordamchini o‘rnatishni yana sinab ko‘ring yoki sertifikat ishonchini yangilab qayta ishga tushirish uchun Yordamchini sozlashni tanlang.</string>
     <string name="d2_removed">Yordamchi olib tashlandi. Tugatish uchun telefonni qayta ishga tushiring.</string>
     <string name="d2_setup_failed">Sozlashni tugatib bo‘lmadi. Telefonni qayta ishga tushiring, root huquqini faollashtiring va yana urining.</string>
     <string name="d2_remove_failed">Olib tashlashni tugatib bo‘lmadi. Telefonni qayta ishga tushiring, root huquqini faollashtiring va yana urining.</string>

@@ -35,7 +35,13 @@ internal data class D2Status(
     val kernelRelease: String? = null,
 )
 
-internal data class D2SetupResult(val ok: Boolean, val committed: Boolean, val rootRequired: Boolean = false)
+internal data class D2SetupResult(
+    val ok: Boolean,
+    val committed: Boolean,
+    val rootRequired: Boolean = false,
+    val rebootRequested: Boolean = false,
+    val active: Boolean = false,
+)
 
 /** The companion is authenticated before any IPC, including read-only status requests. */
 internal object D2Helper {
@@ -224,19 +230,30 @@ internal object D2Helper {
                 return@withContext D2SetupResult(false, false, rootRequired = true)
             }
         val json = shell.output.lineSequence().lastOrNull { it.startsWith("RMGU_D2_SETUP_RESULT ") }
-            ?.substringAfter("RMGU_D2_SETUP_RESULT ")?.let(::JSONObject)
+            ?.substringAfter("RMGU_D2_SETUP_RESULT ")
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
+            // Native reboot can end the shell transport after the commit and before output is read.
+            // The pre-saved prepared_boot marker above still records that a restart was pending.
             ?: return@withContext D2SetupResult(false, false)
         val ok = shell.exitCode == 0 && json.optBoolean("ok")
         val committed = json.optBoolean("committed")
+        val rebootRequested = ok && json.optBoolean("reboot")
+        val active = mode == "prepare" && ok && json.optBoolean("active")
         if (mode == "prepare" && !ok && !committed && marking) {
             preferences(context).edit().remove("prepared_boot").commit()
         }
-        if ((mode == "prepare" || mode == "remove") && (ok || committed)) {
+        if (active) {
+            // Trust survived an earlier restart, so Package Manager already loaded it this boot.
+            check(preferences(context).edit().putBoolean("prepared", true)
+                .remove("prepared_boot").remove("prepared_count").commit()) {
+                "The setup progress could not be saved; restart before continuing"
+            }
+        } else if ((mode == "prepare" || mode == "remove") && (ok || committed)) {
             check(preferences(context).edit().putBoolean("prepared", mode == "prepare").commit()) {
                 "The setup progress could not be saved; restart before continuing"
             }
             rememberBoot(context, json.optString("boot_key"))
         }
-        D2SetupResult(ok, committed)
+        D2SetupResult(ok, committed, rebootRequested = rebootRequested, active = active)
     }
 }

@@ -826,11 +826,11 @@
     <string name="d2_ready">Pronto para ativar</string>
     <string name="d2_verified">Ligado · ativo</string>
     <string name="d2_unconfirmed">Ligado · não foi possível confirmar. Reinicie o telefone e abra estas configurações novamente.</string>
-    <string name="d2_setup_steps">O root é necessário uma vez para preparar o auxiliar. Reinicie quando solicitado e volte aqui para concluir a configuração.</string>
-    <string name="d2_install_steps">Instale o auxiliar incluído e reinicie o telefone para concluir a configuração.</string>
+    <string name="d2_setup_steps">O root é necessário uma vez para preparar o auxiliar. Confirme a configuração e o telefone reiniciará automaticamente; depois que reiniciar, volte aqui para instalar o auxiliar.</string>
+    <string name="d2_install_steps">Instale o auxiliar incluído e reinicie o telefone para concluir a configuração. Se a instalação falhar, execute Configurar auxiliar novamente para renovar a confiança no certificado dele.</string>
     <string name="d2_prepare">Configurar auxiliar</string>
-    <string name="d2_prepare_confirm">Permitir que o auxiliar assinado seja executado com privilégios de sistema Android? A configuração usa root para atualizar a confiança em certificados do Android. Outros apps assinados com a mesma chave RMGU também poderão obter esses privilégios. Reinicie imediatamente quando solicitado.</string>
-    <string name="d2_remove_confirm">Remover o auxiliar e as permissões da configuração? É necessário root. Reinicie o telefone depois para concluir a remoção.</string>
+    <string name="d2_prepare_confirm">Permitir que o auxiliar assinado seja executado com privilégios de sistema Android? A configuração usa root para atualizar a confiança em certificados do Android. Outros apps assinados com a mesma chave RMGU também poderão obter esses privilégios. O telefone reinicia automaticamente quando a configuração termina.</string>
+    <string name="d2_remove_confirm">Remover o auxiliar e as permissões da configuração? É necessário root. O telefone reinicia automaticamente quando a remoção termina.</string>
     <string name="d2_continue">Continuar</string>
     <string name="d2_install">Instalar auxiliar</string>
     <string name="d2_update">Atualizar auxiliar</string>
@@ -844,6 +844,8 @@
     <string name="d2_reboot_manual">Use o menu de energia do telefone para reiniciar. Uma reinicialização do espaço do usuário não concluirá a configuração.</string>
     <string name="d2_commit_uncertain">A configuração foi alterada, mas não pôde ser concluída. Reinicie o telefone antes de continuar.</string>
     <string name="d2_prepared">O auxiliar está preparado. Reinicie o telefone e volte aqui para instalá-lo.</string>
+    <string name="d2_already_active">A confiança no certificado do auxiliar já está ativa. Instale o auxiliar agora e reinicie o telefone uma vez após a instalação.</string>
+    <string name="d2_install_incomplete">O auxiliar não foi instalado. Tente Instalar auxiliar novamente ou escolha Configurar auxiliar para renovar a confiança no certificado e reiniciar.</string>
     <string name="d2_removed">O auxiliar foi removido. Reinicie o telefone para concluir.</string>
     <string name="d2_setup_failed">Não foi possível concluir a configuração. Reinicie o telefone, ative o root e tente novamente.</string>
     <string name="d2_remove_failed">Não foi possível concluir a remoção. Reinicie o telefone, ative o root e tente novamente.</string>

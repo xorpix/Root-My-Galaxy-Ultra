@@ -816,11 +816,11 @@
     <string name="d2_ready">有効にできます</string>
     <string name="d2_verified">オン · 動作中</string>
     <string name="d2_unconfirmed">オン · 確認できませんでした。端末を再起動してから、この設定を開き直してください。</string>
-    <string name="d2_setup_steps">ヘルパーの準備に1回だけroot権限が必要です。指示されたら再起動し、その後ここに戻って設定を完了してください。</string>
-    <string name="d2_install_steps">同梱のヘルパーをインストールし、端末を再起動して設定を完了してください。</string>
+    <string name="d2_setup_steps">ヘルパーの準備に1回だけroot権限が必要です。設定を確定すると端末は自動的に再起動します。再起動後にここへ戻り、ヘルパーをインストールしてください。</string>
+    <string name="d2_install_steps">同梱のヘルパーをインストールし、端末を再起動して設定を完了してください。インストールに失敗した場合は、もう一度ヘルパーを設定して証明書の信頼設定を更新してください。</string>
     <string name="d2_prepare">ヘルパーを設定</string>
-    <string name="d2_prepare_confirm">署名済みヘルパーがAndroidのシステム権限で実行されることを許可しますか？設定ではroot権限を使ってAndroidの証明書の信頼設定を更新します。同じRMGUキーで署名された他のアプリも、これらの権限を取得できるようになります。指示されたら直ちに再起動してください。</string>
-    <string name="d2_remove_confirm">ヘルパーと設定時に付与した権限を削除しますか？root権限が必要です。削除を完了するには、その後端末を再起動してください。</string>
+    <string name="d2_prepare_confirm">署名済みヘルパーがAndroidのシステム権限で実行されることを許可しますか？設定ではroot権限を使ってAndroidの証明書の信頼設定を更新します。同じRMGUキーで署名された他のアプリも、これらの権限を取得できるようになります。設定が完了すると端末は自動的に再起動します。</string>
+    <string name="d2_remove_confirm">ヘルパーと設定時に付与した権限を削除しますか？root権限が必要です。削除が完了すると端末は自動的に再起動します。</string>
     <string name="d2_continue">続行</string>
     <string name="d2_install">ヘルパーをインストール</string>
     <string name="d2_update">ヘルパーを更新</string>
@@ -834,6 +834,8 @@
     <string name="d2_reboot_manual">端末の電源メニューから再起動してください。ソフト再起動では設定は完了しません。</string>
     <string name="d2_commit_uncertain">設定は変更されましたが、完了できませんでした。続行する前に端末を再起動してください。</string>
     <string name="d2_prepared">ヘルパーの準備ができました。端末を再起動してから、ここに戻ってインストールしてください。</string>
+    <string name="d2_already_active">ヘルパーの証明書の信頼設定はすでに有効です。今すぐヘルパーをインストールし、インストール後に1回だけ端末を再起動してください。</string>
+    <string name="d2_install_incomplete">ヘルパーがインストールされませんでした。もう一度インストールを試すか、ヘルパーを設定を選んで証明書の信頼設定を更新して再起動してください。</string>
     <string name="d2_removed">ヘルパーを削除しました。完了するには端末を再起動してください。</string>
     <string name="d2_setup_failed">設定を完了できませんでした。端末を再起動し、rootを有効にしてから再試行してください。</string>
     <string name="d2_remove_failed">削除を完了できませんでした。端末を再起動し、rootを有効にしてから再試行してください。</string>
