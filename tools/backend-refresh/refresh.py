@@ -41,6 +41,12 @@ REVIEWED_HISTORY_TRANSITIONS = {
     # and the Samsung patch applies directly. Accept only this exact pair.
     ('kernelsu-next', 'd65c9db1b07edcdc3ad531ad2108fc66227e502c',
      'b427a3f9c2421a443f961007bfce66b25486643f'),
+    # Superseded intermediate KowSU rewritten head from the earlier caea0e21
+    # anchor (5e7d7666 is not on the later 3bc5c7c9 lineage). Retain only this
+    # exact reviewed pair for historical snapshots; later descendants must use
+    # the current bridge anchor above. UAPI stayed 7, status-file delta only.
+    ('kowsu', 'caea0e21dea99cd090800b3bb950df52f59f5aa0',
+     '5e7d7666c302c8aa4fb2bbfcbde761550f3ec2e2'),
 }
 
 # The old pin remains the built baseline until a matched pair is staged. Accept
@@ -143,14 +149,17 @@ REVIEWED_HISTORY_BRIDGES = {
     # so the next driver version is 32805. Exact base/anchor only.
     ('kowsu', 'df4de3f2aaabdcbf87397c1e494996820ef22328'):
         'caea0e21dea99cd090800b3bb950df52f59f5aa0',
-    # KowSU rewrote master after caea0e21 and added a small SELinux status-file
-    # change (my_sel_open_handle_status now calls the original first and only
-    # initializes fake status after a successful open). The tree delta is only
-    # kernel/feature/selinux_hide.c (6 additions, 3 deletions); UAPI stays 7.
-    # The Samsung patch merges through its three-way path and commit count
-    # rises 2805 -> 2806 (driver 32806). Exact base/anchor only.
+    # KowSU rewrote master after caea0e21 (37 commits to anchor, 28 old-only
+    # commits against shared base a142d896). Reviewed endpoint tree delta
+    # between caea0e21 and 3bc5c7c9: kernel and ksud changes match upstream
+    # KernelSU's selinux-hide live sidtab/sepolicy parsing and rollback-safe
+    # original-callback restoration plus ksud module permissions and sync
+    # commits; remaining changes are manager WebUI/AnyKernel3 options and
+    # translations. UAPI stays 7, commit count rises 2805 -> 2814 (driver
+    # version 32814), and the Samsung patch is rebased with its kprobe route
+    # extended to the new sel_sidtab_hash_stats slot. Exact base/anchor only.
     ('kowsu', 'caea0e21dea99cd090800b3bb950df52f59f5aa0'):
-        '5e7d7666c302c8aa4fb2bbfcbde761550f3ec2e2',
+        '3bc5c7c93bf6280c4af1d112291b6569ef272ed5',
 }
 
 
