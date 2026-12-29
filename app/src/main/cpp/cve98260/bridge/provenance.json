@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repo": "https://github.com/diabl0w/DFRoot",
+    "commit": "7a6513a",
+    "path": "lkm/dfroot.c",
+    "license": "GPL-2.0"
+  },
+  "source": {
+    "path": "app/src/main/cpp/dirtyfrag/lkm/dfroot.c",
+    "size": 8606,
+    "sha256": "00b9686d65dce6d0b6ab2c303d5a19bd4c2b25cb26cd6f691c09c5ed344b30d2"
+  },
+  "bridge": {
+    "package": "me.weishu.kernelsu",
+    "command_sha256": "86f920d2a384f107c46bc7764d43e460c1c5e9f21539e72b5889a13347ec901d"
+  },
+  "images": {
+    "dirtyfrag-android13-5.15-kernelsu.ko": {
+      "size": 14488,
+      "sha256": "94ac24c247b24e596ef22482dbe74c6b4c3cf898cba9b7479f894029b96d3509"
+    }
+  }
+}

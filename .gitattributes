@@ -20,3 +20,10 @@
 # Runtime offsets are hashed byte-for-byte when the CVE payload is staged.
 /app/src/main/assets/cve99491/profiles/*.profile text eol=lf
 /app/src/main/assets/cve99491/exploit -text
+
+# CVE-2026-98260 candidate runtime profile, provenance and bridge are hashed byte-for-byte.
+/app/src/main/assets/cve98260/profiles/*.profile text eol=lf
+/app/src/main/assets/cve98260/provenance.json text eol=lf
+/app/src/main/assets/cve98260/exploit -text
+/app/src/main/cpp/cve98260/bridge/*.ko -text
+/app/src/main/cpp/cve98260/bridge/provenance.json text eol=lf

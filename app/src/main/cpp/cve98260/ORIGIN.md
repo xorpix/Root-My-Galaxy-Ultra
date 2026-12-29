@@ -1,0 +1,110 @@
+# CVE-2026-98260 provenance and RMGU adaptations (experimental A17 candidate)
+
+This directory is an **unverified (`tested=0`) experimental candidate** for
+Galaxy A17 5G `SM-A176B` / `a17x` on build `A176BXXS9DZL2` (issue #108). It is
+not a general 5.15 port, not DirtyFrag, and not enabled on any other model,
+incremental, SDK, ABI, page size or kernel build.
+
+## Upstream inputs
+
+- **1Root-S26**, <https://github.com/jonrazta89/1Root-S26>, commit
+  `48e8339fd00a1d495394460e17792092e0a82035` (MIT; `LICENSE-1ROOT`):
+  - `app/native/cve98260.c` -> `cve98260.c` (POSIX CPU timer UAF; originating
+    PoC `woshigenm/CVE-2026-98260`, also MIT).
+  - `src/vuln_precheck.h` -> `vuln_precheck.h`.
+  - `src/trace_ids.h` -> `trace_ids.h` (only the `kernel_profile.h` include was
+    changed to `profile.h`).
+  - `src/lifecycle.h` -> `lifecycle.h`.
+  - `app/native/ksu_child.h` -> `ksu_child.h` (wire layout unchanged).
+- **Bridge kernel module**: `bridge/dirtyfrag-android13-5.15-kernelsu.ko` is
+  rebuilt from RMGU's vendored `app/src/main/cpp/dirtyfrag/lkm/dfroot.c` (GPL-2.0,
+  upstream diabl0w/DFRoot `7a6513a` plus RMGU's `module_exit`, SELinux fallback,
+  direct DEFEX patch and symbol-size return-stub guards) with
+  `tools/build_df_lkm.py`'s renderer against
+  `ghcr.io/ylarod/ddk-min:android13-5.15`
+  (`sha256:9e68cd9fcab748584755d31ba88ef134efc938dbde17f258c2652315f6cd81cd`).
+  Package command is `me.weishu.kernelsu` and the bridge size/command hash are
+  recorded in `bridge/provenance.json`. It embeds RMGU's standard staged
+  `df/ksud` daemon contract; no backend source is changed.
+
+## Profile derivation (exact `A176BXXS9DZL2` only)
+
+`app/src/main/assets/cve98260/profiles/A176BXXS9DZL2.profile` was derived
+offline from the official Samsung FUS `SM-A176B` (`TUR`) package
+`SM-A176B_4_20261214150140_9nq9hjaqkl_fac.zip.enc4` (version
+`A176BXXS9DZL2/A176BOXM9DZL2/A176BXXS9DZL2/A176BXXS9DZL2`, binary CRC32
+`4209678218`). Its `boot.img` kernel banner and `init_uts_ns` are:
+
+- `release`: `5.15.197-android13-3-34492332`
+- `version`: `#1 SMP PREEMPT Mon Dec 14 09:45:12 KST 2026`
+
+All nine symbols independently posted by the issue reporter from their own
+`DZL2` `boot.img` match our extracted kallsyms byte-for-byte. BTF layout and
+capstone disassembly from that `boot.img` establish:
+
+- Vulnerability present: in `begin_new_exec`, `unshare_files` (`+0x4a4` call
+  offset from function base), `set_mm_exe_file` and `exec_mmap` all run **before**
+  `posix_cpu_timers_exit`/`exit_itimers`, so the upstream fix (`posixtimer_exec`
+  immediately after `de_thread`) is absent.
+- `timer_site` = `0xffffffc0081ba768` (return address of `kmem_cache_alloc`
+  inside `do_timer_create`; `timer_alloc` = `0x108`, BTF `sizeof(k_itimer)`).
+  Cross-check with reporter's live trace `timer_site` `0xffffffc008392768`:
+  page offset `0x768` matches and `live - static = 0x1d0000` is page-aligned
+  (1Root's S916B fallback profile produced non-page-aligned `0x18bab4`).
+- `cred` BTF size `176` (`0xb0`), `uid` offset `4`, `euid` offset `0x14`,
+  `cap_effective` offset `0x38`; `cred_alloc` = `0xc0` matches the reporter's
+  live trace (`req=176`, `alloc=192`, 8/8 `setuid` allocations).
+  `task_struct.cred` offset `0x798`, `k_itimer.it` (`timerqueue_node` rb_node)
+  offset `0x78` match the payload's layout assumptions.
+- `selinux_state` = `0xffffffc00a5d8fa0` with `enforcing` at BTF offset `0`
+  (`checkreqprot` at 1, `initialized` at 2), so the `-7` zero plant clears
+  `enforcing` without touching `checkreqprot`/`initialized`.
+- KDP present (`cred_jar_ro` symbol present): `kdp_ro_cred = 1` selects the
+  pre-commit `bprm->cred` evict path and refuses anything else.
+- DEFEX `defex_creds_fast_hash` = `0xffffffc00a65d568` (`creds_fast_hash`
+  symbol start; `creds_fast_hash[32769]` spans `0x40008` bytes ending at
+  `mem_cache`).
+
+## Exact RMGU adaptations
+
+- **Single static executable**: `main.c` dispatches `"wait"` directly to
+  `bridge_child.c`'s `rmgu_bridge_wait()` with no `.so` or `dlopen`.
+- **No `ko_patch` and no symbol table**: `ksu_prepare_module()` stages the
+  embedded `android13-5.15` KernelSU bridge into the pre-plant memfd; the child
+  loads it from that memfd (`finit_module` flags 0, then flags 3 ignoring
+  vermagic/CRC, then in-memory `init_module`), treating `0` and `ENODEV` as
+  bridge success. No stock KSU module control probe is ever loaded.
+- **Runtime profile only**: `profile.c` loads all fields from the staged
+  `CVE98260_PROFILE` file (every key required exactly once; no compiled
+  fallback offsets). Native preflight refuses unless `uname.release` and
+  `uname.version` both match by exact `strcmp`, `uid/euid == 2000`,
+  `CVE_KSU_MODE=1`, `RMGU_FLAVOR=kernelsu`, `kdp_ro_cred == 1`, canonical kernel
+  addresses, and no same-boot `CVE_PARKED_FILE` marker exists. `--force` /
+  `CVE98260_FORCE` is disabled and `CVE98260_RELEASE` override is removed.
+- **Page-aligned slide fail-closed checks**: both `calibrate_base` and
+  `run_plant` refuse to use a non-page-aligned computed slide.
+- **Post-load contract**: after child module-load confirmation, parent polls
+  `/dev/dfm0`, `/dev/dfm1` and live backend sysfs entries and hands final
+  verification to `DfRunner`. OneSU `ksugrant`/`shell` modes are refused in
+  both `main.c` and `cve98260_worker_main`; linker `--gc-sections` removes
+  unreferenced OneSU helpers, and ELF checks assert `ko_patch`, `ko-syms`,
+  `allow_shell`, `root_stage` and `CVE98260_RELEASE` strings are absent.
+- **Park safety**: `park_forever` writes `CVE_PARKED_FILE` with the current
+  boot ID. Staged files live directly in `/data/local/tmp` under the fork's
+  `rmgnext-` prefix and are registered in `StagedResidue.catalog`. The staged
+  binary is `rmgnext-cve98260`, whose post-exec 15-character `comm` is
+  `"rmgnext-cve9826"`; `lifecycle.h` tracks that string alongside
+  `"yexec"`/`"yhelp"`/`"evcred"`. Java `Cve98260Launch` never calls
+  `destroy()`/`destroyForcibly()` on uncertainty so held zombies cannot be
+  handed to init by killing their holder.
+
+## Scope limits (explicit)
+
+- KernelSU flavor only: the other four bundled daemons embed only
+  `android16-6.12` drivers.
+- Uses diabl0w's `df/ksud` (`asset://df/ksud`) which embeds
+  `android13-5.15_kernelsu.ko`. Its compatibility with Exynos 1330
+  (`s5e8535`, `android13-3` KMI generation) is **not device-validated**.
+- No SusFS, no root-before-unlock, no DirtyFrag page-cache path. Shizuku
+  wireless debugging (shell UID 2000) is required. Root is ephemeral.
+- `verified=0` / `tested=0` until a real device run is confirmed.

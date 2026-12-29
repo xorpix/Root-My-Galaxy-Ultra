@@ -728,6 +728,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         val dfDevice = routeProfile?.let(DfCatalog::isDirtyFragPayload) == true
         val routeMethod = when {
             routeProfile?.let(DfCatalog::isCve99491Payload) == true -> "CVE-2026-99491"
+            routeProfile?.let(DfCatalog::isCve98260Payload) == true -> "CVE-2026-98260"
             dfDevice -> "DirtyFrag"
             else -> "AZHL"
         }
@@ -960,7 +961,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 // DirtyFrag does not need it. CVE-2026-99491 does not either: its
                 // delay, when one is set, is the root-on-boot delay and starts
                 // after Shizuku is ready.
-                val runUsesCve = DfCatalog.isCve99491Payload(profile)
+                val runUsesCve = DfCatalog.isCve99491Payload(profile) || DfCatalog.isCve98260Payload(profile)
                 if (!runUsesDirtyFrag && !runUsesCve) {
                     awaitBootSettle(maxOf(180, AppPreferences.bootSettleSeconds(app)))
                 }
@@ -968,6 +969,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 activeStage = RunStage.Download
                 setPhase(InstallPhase.Downloading, when {
                     DfCatalog.isCve99491Payload(profile) -> "Verifying bundled CVE-2026-99491 payloads"
+                    DfCatalog.isCve98260Payload(profile) -> "Verifying bundled CVE-2026-98260 candidate payloads"
                     runUsesDirtyFrag -> "Verifying bundled DirtyFrag payloads"
                     else -> "Verifying bundled AZHL payloads"
                 })
@@ -1482,16 +1484,33 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
 
     private suspend fun executeDfExploit(payloads: VerifiedPayloads) {
         val cve = DfCatalog.isCve99491Payload(payloads.profile)
-        val method = if (cve) "CVE-2026-99491" else "DirtyFrag"
-        val launch = if (cve) Cve99491Launch(
-            ceilings = activeCeilings,
-            log = ::appendLog,
-            checkStop = ::stopIfAskedFromOutside,
-            onUncertainTermination = {
-                payloadTerminationUnconfirmed = true
-                appendLog(app.getString(R.string.log_payload_may_still_run))
-            },
-        ) else null
+        val cve98260 = DfCatalog.isCve98260Payload(payloads.profile)
+        val method = when {
+            cve -> "CVE-2026-99491"
+            cve98260 -> "CVE-2026-98260"
+            else -> "DirtyFrag"
+        }
+        val launch: DfLaunch? = when {
+            cve -> Cve99491Launch(
+                ceilings = activeCeilings,
+                log = ::appendLog,
+                checkStop = ::stopIfAskedFromOutside,
+                onUncertainTermination = {
+                    payloadTerminationUnconfirmed = true
+                    appendLog(app.getString(R.string.log_payload_may_still_run))
+                },
+            )
+            cve98260 -> Cve98260Launch(
+                ceilings = activeCeilings,
+                log = ::appendLog,
+                checkStop = ::stopIfAskedFromOutside,
+                onUncertainTermination = {
+                    payloadTerminationUnconfirmed = true
+                    appendLog(app.getString(R.string.log_payload_may_still_run))
+                },
+            )
+            else -> null
+        }
         val dfRunner = DfRunner(
             context = app,
             log = ::appendLog,
@@ -1504,7 +1523,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             checkStop = ::stopIfAskedFromOutside,
             adaptiveWait = runIsUnattended,
             methodName = method,
-            runTimeoutMillis = if (cve) activeCeilings.totalMillis else DfRunner.DF_RUN_TIMEOUT_MS,
+            runTimeoutMillis = if (cve || cve98260) activeCeilings.totalMillis else DfRunner.DF_RUN_TIMEOUT_MS,
             launch = launch,
         )
         dfVerifiedInstall = false

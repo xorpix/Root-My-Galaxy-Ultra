@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repo": "https://github.com/jonrazta89/1Root-S26",
+    "commit": "48e8339fd00a1d495394460e17792092e0a82035",
+    "path": "app/native/cve98260.c",
+    "license": "MIT"
+  },
+  "inputs": {
+    "sources": [
+      {
+        "path": "app/src/main/cpp/cve98260/cve98260.c",
+        "size": 125567,
+        "sha256": "458f614ef3d80528c6a7e4a5838cc30ac20daeba900f3d834ac1e265f2f85b9a"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/bridge_child.c",
+        "size": 7206,
+        "sha256": "a1fa19ed146dd3ca52b17a916ce95150b069621c2366e2740345b9f80db05364"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/main.c",
+        "size": 935,
+        "sha256": "6371cefd54f2d28cc529b17f77c00bf8d80c5cb907131dc20c971909a2c2e5b9"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/profile.h",
+        "size": 1102,
+        "sha256": "dfaf83cfaa1964806515f8a3bdbf5d56f8190d2aadfcb4b5e22a2780bf3439f3"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/profile.c",
+        "size": 8048,
+        "sha256": "5df6a091aad46b0b19ed3bd4566f3d02a2ef5c68a29f95939ea3fec988935f48"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/vuln_precheck.h",
+        "size": 6901,
+        "sha256": "9d17cd9b45f2b8aef804572e12630728ee100144d204e3113e2bf588d0af1f21"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/lifecycle.h",
+        "size": 7607,
+        "sha256": "5e72169d8131fdb7a7edc88ef064e6b1e26889f7d41010daf212a497835ea598"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/trace_ids.h",
+        "size": 28721,
+        "sha256": "0ed5dfc50fcd956e055498bf3cc744b12d49cad2bab22004592d426eeddea2af"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/ksu_child.h",
+        "size": 2143,
+        "sha256": "4090e148c7ef3772025882f6f9ad5236dbaa8f27f638d93be74ae84327db8f9b"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/bridge_images.S",
+        "size": 365,
+        "sha256": "f760c4e3167f5cd266ddaf7c022485a8dea67d0243a87ae6d90c97833efcebff"
+      }
+    ],
+    "bridge": {
+      "path": "app/src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-kernelsu.ko",
+      "size": 14488,
+      "sha256": "94ac24c247b24e596ef22482dbe74c6b4c3cf898cba9b7479f894029b96d3509"
+    },
+    "bridge_provenance": {
+      "path": "app/src/main/cpp/cve98260/bridge/provenance.json",
+      "size": 659,
+      "sha256": "06d19f62cf096c52ade39441097ef50ebab7c3fce5d2f270e54a7377644c0af0"
+    },
+    "profiles": [
+      {
+        "path": "app/src/main/assets/cve98260/profiles/A176BXXS9DZL2.profile",
+        "size": 677,
+        "sha256": "750e1bee90a8087beee3c3e95ed4decfc8c918220c32211f4f74379423e9f14d"
+      }
+    ]
+  },
+  "output": {
+    "size": 383608,
+    "sha256": "7cf47ab157b63a6f31f5eaf0ddc0609e8b87b02b7d9f6f2c0d3d506135158768"
+  }
+}

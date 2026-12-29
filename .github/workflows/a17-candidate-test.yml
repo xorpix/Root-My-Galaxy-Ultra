@@ -1,0 +1,133 @@
+name: A17 Candidate Test Build
+
+on:
+  push:
+    branches: [feat/a17-5g-98260]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a17-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    name: A17 experimental candidate CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0 cmake;3.22.1 ndk;28.2.13676358'
+          accept-android-sdk-licenses: true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Repository secret KEYSTORE_BASE64 is not set}"
+          : "${KEYSTORE_PASSWORD:?Repository secret KEYSTORE_PASSWORD is not set}"
+          : "${KEY_ALIAS:?Repository secret KEY_ALIAS is not set}"
+          : "${KEY_PASSWORD:?Repository secret KEY_PASSWORD is not set}"
+
+          KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+
+          {
+            echo "KEYSTORE_FILE=$KEYSTORE_PATH"
+            echo "KEYSTORE_TYPE=PKCS12"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "KEY_ALIAS=$KEY_ALIAS"
+            echo "KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Check su process helpers
+        run: python3 tools/test_su_process.py
+
+      - name: Rebuild and qualify the CVE-2026-98260 candidate payload
+        run: |
+          python3 tools/build_cve98260.py --ndk "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/28.2.13676358"
+          git diff --exit-code -- app/src/main/assets/cve98260
+          python3 tools/test_cve98260_host.py
+
+      - name: Rebuild and qualify the existing CVE-2026-99491 payload
+        run: |
+          python3 tools/build_cve99491.py --ndk "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/28.2.13676358"
+          git diff --exit-code -- app/src/main/assets/cve99491
+          python3 tools/test_cve99491_host.py
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build signed candidate APK
+        run: ./gradlew assembleRelease -PrmguVersionSuffix=a17-98260-test1 --no-daemon
+
+      - name: Verify release APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -n 1)"
+
+          CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK")"
+          SIGNED_SHA256="$(echo "$CERT" | grep -m 1 'SHA-256 digest' | awk '{print $NF}' | tr 'A-F' 'a-f')"
+          EXPECTED_SHA256="$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" | grep -m 1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')"
+
+          if [ "$SIGNED_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "::error::Release APK is not signed with the repository key."
+            exit 1
+          fi
+          echo "### Signed APK SHA-256 digest: \`$SIGNED_SHA256\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify bundled backend and SusFS bytes
+        run: |
+          python3 tools/test_backend_bundle.py
+          python3 tools/check_susfs_bundle.py --apk app/build/outputs/apk/release/app-release.apk
+
+      - name: Verify embedded D2 companions
+        run: |
+          python3 -m unittest discover -s tools/backend-refresh -p test_d2_signing.py
+          python3 tools/verify_d2_helper.py app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a17-candidate-test-results
+          path: app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Upload signed candidate APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: a17-candidate-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14

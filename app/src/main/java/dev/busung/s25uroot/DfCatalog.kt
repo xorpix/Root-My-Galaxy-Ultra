@@ -104,13 +104,18 @@ internal object DfCatalog {
     fun isCve99491Payload(profile: TargetProfile): Boolean =
         profile.exploit.url == Cve99491Catalog.EXPLOIT_ASSET
 
+    /** Experimental exact-build CVE-2026-98260 candidate for issue #108. */
+    fun isCve98260Payload(profile: TargetProfile): Boolean =
+        profile.exploit.url == Cve98260Catalog.EXPLOIT_ASSET
+
     /** Whether this profile uses the bundled DFRoot bridge and staged daemon. */
     fun isDfPayload(profile: TargetProfile): Boolean =
-        isDirtyFragPayload(profile) || isCve99491Payload(profile)
+        isDirtyFragPayload(profile) || isCve99491Payload(profile) || isCve98260Payload(profile)
 
     /** Regional builds share verified payload bytes, while recording their own exact identity. */
     fun forDevice(bytes: ByteArray, snapshot: DeviceSnapshot): List<TargetProfile> {
         val bundled = parse(bytes)
+        if (Cve98260Catalog.matches(snapshot)) return listOf(Cve98260Catalog.targetProfile())
         val firmware = DfPort.firmwareFor(snapshot) ?: return bundled
         if (firmware == DfPort.fold7Firmware) {
             // Only the diabl0w daemon already has an Android 15 / 6.6 driver.
@@ -188,7 +193,11 @@ internal object DfCatalog {
         }
         // Claim before touching the shared native handoff. A UI/boot race must not replace the
         // daemon or its flags underneath a different process's exploit.
-        val method = if (isCve99491Payload(profile)) "CVE-2026-99491" else "DirtyFrag"
+        val method = when {
+            isCve99491Payload(profile) -> "CVE-2026-99491"
+            isCve98260Payload(profile) -> "CVE-2026-98260"
+            else -> "DirtyFrag"
+        }
         DfBootAttempt.claim(context, method)
         onProgress("$method target ${snapshot.model} / ${snapshot.incremental}; kernel ${snapshot.kernelRelease}")
         val dest = File(context.createDeviceProtectedStorageContext().getFilesDir().getParentFile(), "ksud")
@@ -226,6 +235,8 @@ internal object DfCatalog {
         }
         val library = if (isCve99491Payload(profile)) {
             Cve99491Catalog.stage(context, profile, onProgress)
+        } else if (isCve98260Payload(profile)) {
+            Cve98260Catalog.stage(context, profile, onProgress)
         } else {
             File(context.applicationInfo.nativeLibraryDir, DF_LIB_NAME).also {
                 require(it.isFile && it.canRead()) { "DirtyFrag native library missing from this build" }

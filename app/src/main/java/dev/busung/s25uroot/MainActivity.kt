@@ -960,8 +960,9 @@ private fun RootApp(
         } ?: targetCatalog.profiles.resolveFor(device, kernelsuFlavor)
         val azhl = resolved?.let { AzhlCatalog.isM3qPayload(it) } == true
         val cve99491 = resolved?.let { DfCatalog.isCve99491Payload(it) } == true
+        val cve98260 = resolved?.let { DfCatalog.isCve98260Payload(it) } == true
         val dirtyFrag = resolved?.let { DfCatalog.isDirtyFragPayload(it) } == true
-        val shellExploit = azhl || cve99491
+        val shellExploit = azhl || cve99491 || cve98260
         RunPlanDisplay(
             deviceLabel = device.model + " · " + device.kernelRelease,
             backendLabel = kernelsuFlavor.label,
@@ -972,10 +973,10 @@ private fun RootApp(
                 targetCatalog.error != null -> targetCatalog.error
                 else -> context.getString(R.string.run_plan_no_target)
             },
-            methodLabel = if (cve99491) {
-                "CVE-2026-99491"
-            } else {
-                context.getString(when {
+            methodLabel = when {
+                cve99491 -> "CVE-2026-99491"
+                cve98260 -> "CVE-2026-98260"
+                else -> context.getString(when {
                     azhl -> R.string.settings_plan_method_azhl
                     dirtyFrag -> R.string.settings_plan_method_df
                     else -> R.string.settings_plan_method_unavailable

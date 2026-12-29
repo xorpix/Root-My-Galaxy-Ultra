@@ -199,6 +199,9 @@ internal object KnownGoodPayloadStore {
             // bind to. Other families retain their historical helper identity.
             return Cve99491Catalog.exploitArtifact
         }
+        if (profile != null && DfCatalog.isCve98260Payload(profile)) {
+            return Cve98260Catalog.exploitArtifact
+        }
         val file = File(context.applicationInfo.nativeLibraryDir, ROOT_HELPER_LIBRARY)
         if (!file.isFile) return RemoteArtifact(url = "", size = 0, verifySize = false)
         return RemoteArtifact(
