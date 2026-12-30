@@ -10,8 +10,8 @@
     "sources": [
       {
         "path": "app/src/main/cpp/cve98260/cve98260.c",
-        "size": 125567,
-        "sha256": "458f614ef3d80528c6a7e4a5838cc30ac20daeba900f3d834ac1e265f2f85b9a"
+        "size": 131344,
+        "sha256": "292fb2cc5a0e2807b8470d150cc561576ba57d695c6ac8a0aa9c43c06dec1533"
       },
       {
         "path": "app/src/main/cpp/cve98260/bridge_child.c",
@@ -78,7 +78,7 @@
     ]
   },
   "output": {
-    "size": 383608,
-    "sha256": "7cf47ab157b63a6f31f5eaf0ddc0609e8b87b02b7d9f6f2c0d3d506135158768"
+    "size": 385848,
+    "sha256": "dd29c5a4e3e1b0d4cbc81d4a31f3547e5c9f9562c99209c5902634cf7bcfb3f1"
   }
 }

@@ -81,6 +81,15 @@ capstone disassembly from that `boot.img` establish:
   `CVE_KSU_MODE=1`, `RMGU_FLAVOR=kernelsu`, `kdp_ro_cred == 1`, canonical kernel
   addresses, and no same-boot `CVE_PARKED_FILE` marker exists. `--force` /
   `CVE98260_FORCE` is disabled and `CVE98260_RELEASE` override is removed.
+- **Runtime trace field offsets**: `parse_events` reads `call_site`, `ptr`,
+  `bytes_req`, `bytes_alloc`, `pfn`, `order`, `gfp_flags` and `migratetype`
+  offsets and sizes from tracefs `format` files and refuses to run if any is
+  missing. Upstream's hardcoded 6.12 `mm_page_alloc` offsets read `gfp_flags`
+  from `p+24` and `migratetype` from `p+32`; on 5.15 `gfp_flags` is a 4-byte
+  `gfp_t` at `p+20` and `migratetype` at `p+24`, so 6.12 offsets read
+  `migratetype` (0) as `gfp`, broke `is_spray_data_page()` and caused every
+  burst to miss (`gfp=0` in reporter's test1 log). Entry Java support check
+  `initialSupportRefusal` also accepts exact `Cve98260Catalog.matches`.
 - **Page-aligned slide fail-closed checks**: both `calibrate_base` and
   `run_plant` refuse to use a non-page-aligned computed slide.
 - **Post-load contract**: after child module-load confirmation, parent polls

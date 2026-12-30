@@ -16,3 +16,18 @@ internal fun backendRunRefusal(
         "Root is already active in this boot. Reboot before loading ${selected.label}."
     else -> null
 }
+
+/**
+ * Entry gate in InstallViewModel.install: only device families with a bundled exact profile pass.
+ * Without this A17 branch a selected A17 profile still failed at Destek Kontrolu (Support Check).
+ */
+internal fun initialSupportRefusal(
+    snapshot: DeviceSnapshot,
+    hasFlavorChoice: Boolean,
+    backendChoiceRequiredText: String,
+): String? = when {
+    !hasFlavorChoice -> backendChoiceRequiredText
+    AzhlPort.identity.matches(snapshot) || DfPort.matches(snapshot) ||
+        Cve98260Catalog.matches(snapshot) -> null
+    else -> "${AzhlPort.identityRefusal(snapshot)}\n${DfPort.identityRefusal(snapshot)}"
+}

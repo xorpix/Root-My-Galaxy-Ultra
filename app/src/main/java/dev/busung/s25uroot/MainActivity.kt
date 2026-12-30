@@ -3588,7 +3588,9 @@ private fun SettingsPage(
     // Settings follow the existing firmware/method match, not the Android version label.
     val isAzhlDevice = AzhlPort.identity.matches(device)
     val isDfDevice = DfPort.matches(device)
-    val isCveDevice = runPlan().methodLabel == "CVE-2026-99491"
+    val isCveDevice = runPlan().methodLabel.let {
+        it == "CVE-2026-99491" || it == "CVE-2026-98260"
+    }
     val isAppDfDevice = isDfDevice && !isCveDevice
     val shellRequiredDevice = isAzhlDevice || isCveDevice
     var showLanguageDialog by remember { mutableStateOf(false) }

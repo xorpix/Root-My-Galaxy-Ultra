@@ -37,6 +37,8 @@ class Cve98260CatalogTest {
         assertFalse(DfPort.matches(snapshot))
         assertFalse(showsBeforeUnlockSwitch(snapshot, targets, KernelSuFlavor.Default))
         assertEquals(profile, targets.resolveFor(snapshot, KernelSuFlavor.Default))
+        assertNull(initialSupportRefusal(snapshot, hasFlavorChoice = true, backendChoiceRequiredText = "choose backend"))
+        assertEquals("choose backend", initialSupportRefusal(snapshot, hasFlavorChoice = false, backendChoiceRequiredText = "choose backend"))
         assertNull(targets.resolveFor(snapshot, KernelSuFlavor.KernelSuNext))
         assertNull(targets.resolveFor(snapshot, KernelSuFlavor.KowSu))
         assertNull(targets.resolveFor(snapshot, KernelSuFlavor.SukiSu))
@@ -62,6 +64,8 @@ class Cve98260CatalogTest {
             assertTrue(!targets.any { DfCatalog.isCve98260Payload(it) })
         }
         assertTrue(Cve98260Catalog.matches(exact))
+        val nov = exact.copy(incremental = "A176BXXS8DZK5")
+        assertNotNull(initialSupportRefusal(nov, hasFlavorChoice = true, backendChoiceRequiredText = "choose backend"))
     }
 
     @Test fun profileTamperingIsRejected() {

@@ -18,8 +18,8 @@ import java.security.MessageDigest
  */
 internal object Cve98260Catalog {
     const val EXPLOIT_ASSET = "asset://cve98260/exploit"
-    const val EXPLOIT_SIZE = 383608L
-    const val EXPLOIT_SHA256 = "7cf47ab157b63a6f31f5eaf0ddc0609e8b87b02b7d9f6f2c0d3d506135158768"
+    const val EXPLOIT_SIZE = 385848L
+    const val EXPLOIT_SHA256 = "dd29c5a4e3e1b0d4cbc81d4a31f3547e5c9f9562c99209c5902634cf7bcfb3f1"
     const val PROFILE_ASSET = "cve98260/profiles/A176BXXS9DZL2.profile"
     const val PROFILE_SHA256 = "750e1bee90a8087beee3c3e95ed4decfc8c918220c32211f4f74379423e9f14d"
     const val PROFILE_FILE_NAME = "cve98260.profile"

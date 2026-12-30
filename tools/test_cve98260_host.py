@@ -109,6 +109,16 @@ class Cve98260HostTest(unittest.TestCase):
         lc = (CVE / "lifecycle.h").read_text(encoding="utf-8")
         self.assertIn('"rmgnext-cve9826"', lc, "lifecycle tracks truncated post-exec rmgnext-cve98260 comm")
 
+        # 5.15 mm_page_alloc gfp_flags offset fix: offsets come from tracefs format files, not hardcoded p+24
+        self.assertIn("field_u64(b, p, fp_pa_gfp)", src, "page_alloc gfp read uses format-derived offset")
+        self.assertIn("trace_field_pos", src, "trace format field loader present")
+        self.assertIn("if (trace_fields_init() != 0)", src, "trace fields initialized and fail-closed before exploit")
+        self.assertNotIn("migratetype = p + 36", src, "old hardcoded 6.12 migratetype offset removed")
+
+        # Java entry Support Check accepts exact A17 profile
+        bpol = (ROOT / "app/src/main/java/dev/busung/s25uroot/BackendRunPolicy.kt").read_text(encoding="utf-8")
+        self.assertIn("Cve98260Catalog.matches(snapshot)", bpol, "initialSupportRefusal includes A17")
+
 
 if __name__ == "__main__":
     unittest.main()
