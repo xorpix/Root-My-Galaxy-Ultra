@@ -107,7 +107,58 @@ int main(void) {
 '''
 
 
+GUARD_PREFIX = r'''
+#include <assert.h>
+#include <stdbool.h>
+#include <stddef.h>
+#define GFP_ATOMIC 0x820
+#define GFP_KERNEL 0xcc0
+struct xarray { int unused; };
+#define DEFINE_XARRAY(name) struct xarray name
+struct task_struct { int unused; };
+static struct task_struct task;
+#define current (&task)
+static bool stored;
+static void *xa_load(struct xarray *xa, unsigned long index) { return stored ? (void *)current : NULL; }
+static void *xa_store(struct xarray *xa, unsigned long index, void *entry, unsigned int gfp) {
+    assert(gfp == GFP_ATOMIC);
+    assert(entry == (void *)current);
+    stored = true;
+    return NULL;
+}
+static void *xa_erase(struct xarray *xa, unsigned long index) { stored = false; return NULL; }
+#define IS_ERR(p) ((unsigned long)(p) >= (unsigned long)-4095)
+'''
+GUARD_SUFFIX = r'''
+int main(void) {
+    assert(sel_hide_guard_enter());
+    assert(!sel_hide_guard_enter());
+    sel_hide_guard_exit();
+    assert(!stored);
+    assert(sel_hide_guard_enter());
+    sel_hide_guard_exit();
+    return 0;
+}
+'''
+
+
 class SelinuxRouteTests(unittest.TestCase):
+    def test_guard_allocates_atomically(self):
+        for name in ('kernelsu', 'kernelsu-next', 'kowsu', 'resukisu', 'sukisu'):
+            patch = (HERE / f'{name}-compat.patch').read_text()
+            added = '\n'.join(line[1:] for line in patch.splitlines() if line.startswith('+') and not line.startswith('+++'))
+            start = added.index('static DEFINE_XARRAY(sel_hide_probe_guard);')
+            end = added.index('\n}\n', added.index('static void sel_hide_guard_exit', start)) + 3
+            source = GUARD_PREFIX + added[start:end] + GUARD_SUFFIX
+            with self.subTest(backend=name), tempfile.TemporaryDirectory() as tmp:
+                c = Path(tmp) / 'guard.c'
+                binary = Path(tmp) / 'guard'
+                c.write_text(source)
+                subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter',
+                                '-fsanitize=undefined', '-fno-sanitize-recover=all',
+                                str(c), '-o', str(binary)], check=True)
+                subprocess.run([binary], check=True)
+
     def test_real_routes_preserve_arguments_guard_errors_and_cleanup(self):
         handlers = {
             'kernelsu': 'my_inode_setxattr',
