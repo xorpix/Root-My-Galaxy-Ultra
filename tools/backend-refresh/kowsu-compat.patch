@@ -550,7 +550,7 @@ index 2100a1cafcdcc0c50afdf2d39e5474a60f51d2f1..aa91bdad43499ca40e24ed988b118d90
 +
 +    if (xa_load(&sel_hide_probe_guard, (unsigned long)current))
 +        return false;
-+    old = xa_store(&sel_hide_probe_guard, (unsigned long)current, current, GFP_KERNEL);
++    old = xa_store(&sel_hide_probe_guard, (unsigned long)current, current, GFP_ATOMIC);
 +    return !IS_ERR(old);
 +}
 +
