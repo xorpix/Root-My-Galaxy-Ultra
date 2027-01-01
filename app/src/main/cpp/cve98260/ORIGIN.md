@@ -81,10 +81,17 @@ capstone disassembly from that `boot.img` establish:
   `CVE_KSU_MODE=1`, `RMGU_FLAVOR=kernelsu`, `kdp_ro_cred == 1`, canonical kernel
   addresses, and no same-boot `CVE_PARKED_FILE` marker exists. `--force` /
   `CVE98260_FORCE` is disabled and `CVE98260_RELEASE` override is removed.
-- **Runtime trace field offsets**: `parse_events` reads `call_site`, `ptr`,
-  `bytes_req`, `bytes_alloc`, `pfn`, `order`, `gfp_flags` and `migratetype`
-  offsets and sizes from tracefs `format` files and refuses to run if any is
-  missing. Upstream's hardcoded 6.12 `mm_page_alloc` offsets read `gfp_flags`
+- **BTF trace field offsets plus live self-check**: field offsets and sizes
+  (`call_site` 8/8, `ptr` 16/8, `bytes_req` 24/8, `bytes_alloc` 32/8, free `pfn`
+  8/8 and `order` 16/4, and `mm_page_alloc` `pfn` 8/8, `order` 16/4, `gfp_flags`
+  20/4, `migratetype` 24/4) come from the `DZL2` `boot.img` BTF struct
+  `trace_event_raw_mm_page_alloc` (size 32). Opening tracefs `format` (or `id`)
+  files via `fopen` is blocked for shell on this One UI 9 build (proven by
+  `test2` refusal and `[trace-ids] ... (probe)`), so nothing opens `format`.
+  Before any UAF setup a non-destructive `verify_page_alloc_fields` self-check
+  faults 256 anonymous pages and checks real trace_pipe_raw records for our PID
+  have order 0, `__GFP_MOVABLE` (`0x08`) in `gfp` and `migratetype < 16`;
+  failure refuses before any UAF work. Upstream's hardcoded 6.12 `mm_page_alloc` offsets read `gfp_flags`
   from `p+24` and `migratetype` from `p+32`; on 5.15 `gfp_flags` is a 4-byte
   `gfp_t` at `p+20` and `migratetype` at `p+24`, so 6.12 offsets read
   `migratetype` (0) as `gfp`, broke `is_spray_data_page()` and caused every

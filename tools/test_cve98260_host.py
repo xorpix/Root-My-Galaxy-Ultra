@@ -111,8 +111,12 @@ class Cve98260HostTest(unittest.TestCase):
 
         # 5.15 mm_page_alloc gfp_flags offset fix: offsets come from tracefs format files, not hardcoded p+24
         self.assertIn("field_u64(b, p, fp_pa_gfp)", src, "page_alloc gfp read uses format-derived offset")
-        self.assertIn("trace_field_pos", src, "trace format field loader present")
-        self.assertIn("if (trace_fields_init() != 0)", src, "trace fields initialized and fail-closed before exploit")
+        self.assertNotIn('"/format"', src, "no tracefs format file open dependency")
+        self.assertIn("fp_pa_gfp = (struct trace_field_pos){20, 4};", src, "BTF-exact 5.15 gfp offset 20 size 4")
+        self.assertIn("if (trace_fields_init() != 0)", src, "trace fields initialized before parse")
+        self.assertIn("if (verify_page_alloc_fields(raw, evs) != 0)", src, "live page_alloc self-check before UAF")
+        self.assertLess(src.index("verify_page_alloc_fields(raw, evs)"),
+                        src.index("g_base = calibrate_base(raw, evs)"), "self-check runs before calibrate_base/UAF")
         self.assertNotIn("migratetype = p + 36", src, "old hardcoded 6.12 migratetype offset removed")
 
         # Java entry Support Check accepts exact A17 profile

