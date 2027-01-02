@@ -99,6 +99,29 @@ capstone disassembly from that `boot.img` establish:
   `initialSupportRefusal` also accepts exact `Cve98260Catalog.matches`.
 - **Page-aligned slide fail-closed checks**: both `calibrate_base` and
   `run_plant` refuse to use a non-page-aligned computed slide.
+- **DZL2 trigger (`test4`)**: `test3` proved BTF trace offsets, live self-check,
+  KASLR slide, `evict` cred leak, slab free and skb/anon page reclaim on hardware
+  (5/6 plants reclaimed and reaped cleanly), but `enforce` stayed 1 because
+  DZL2's `exec_mmap` uses uninterruptible `down_read(&old_mm->mmap_lock)` at
+  `exec_mmap+0x60` after `down_write_killable(&sig->exec_update_lock)` at
+  `exec_mmap+0x50`. The 6.12 mprotect `mmap_lock` locker trigger therefore
+  could not interrupt `exec_mmap` with `-EINTR`: `exec_mmap` eventually
+  returned 0 once `killer_fn` stopped its lockers, so `begin_new_exec` ran
+  `posix_cpu_timers_exit` and `exit_itimers` before `SIGKILL` killed the zombie,
+  leaving an empty timerqueue at reap. `test4` replaces the VMA `mprotect`
+  lockers with concurrent `pread` readers on independent fds of
+  `/proc/<pid>/personality` and `/proc/<pid>/syscall` (both call
+  `down_read_killable` on `signal + 0x400` `exec_update_lock` inside
+  `proc_pid_personality` / `proc_pid_syscall`), plus a warmup fail-closed gate
+  requiring confirmed positive-byte reads before timers are created. After
+  `de_thread` unlinks the old `etid` (`tgkill` `ESRCH` in `killer_fn`),
+  `killer_fn` sends `SIGKILL` to `tgid` (the exec thread after `exchange_tids`),
+  making `exec_mmap`'s killable `exec_update_lock` acquire fail with `-EINTR`.
+  `begin_new_exec` then skips `posix_cpu_timers_exit`/`exit_itimers`, and
+  `point_of_no_return` plus pending `SIGKILL` drives `do_exit` via `get_signal`
+  (`CLD_KILLED`, status `0x9`) with the timer node still linked until reap.
+  Non-SIGKILL zombie statuses still hold without reaping and burst misses still
+  hold the zombie without reaping.
 - **Post-load contract**: after child module-load confirmation, parent polls
   `/dev/dfm0`, `/dev/dfm1` and live backend sysfs entries and hands final
   verification to `DfRunner`. OneSU `ksugrant`/`shell` modes are refused in

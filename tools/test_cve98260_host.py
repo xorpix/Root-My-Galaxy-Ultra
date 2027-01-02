@@ -119,6 +119,18 @@ class Cve98260HostTest(unittest.TestCase):
                         src.index("g_base = calibrate_base(raw, evs)"), "self-check runs before calibrate_base/UAF")
         self.assertNotIn("migratetype = p + 36", src, "old hardcoded 6.12 migratetype offset removed")
 
+        # test4 trigger: on DZL2 exec_mmap uses uninterruptible down_read on mmap_lock,
+        # so mprotect lockers cannot force -EINTR; contend exec_update_lock with /proc
+        # readers and send SIGKILL after de_thread ESRCH on the old TID instead.
+        self.assertNotIn("prepare_fragmented_range", src, "old VMA mprotect trigger removed")
+        self.assertNotIn("static int locker_fn", src, "old mprotect locker_fn removed")
+        self.assertIn("exec_update_lock", src, "DZL2 exec_update_lock trigger documented")
+        self.assertIn("pread(g_reader_fds[slot], buf, sizeof(buf), 0)", src, "reader swarm uses pread")
+        self.assertIn("nspawn < READER_OK_MIN || good_sum < 200", src, "reader warmup fail-closed gate")
+        self.assertIn("syscall(SYS_tgkill, tgid, tid, 0)", src, "killer waits for old TID ESRCH after de_thread")
+        self.assertIn("si.si_code != CLD_KILLED", src, "reap requires SIGKILL death")
+        self.assertIn("burst missed; holding zombie", src, "burst miss still holds zombie without reaping")
+
         # Java entry Support Check accepts exact A17 profile
         bpol = (ROOT / "app/src/main/java/dev/busung/s25uroot/BackendRunPolicy.kt").read_text(encoding="utf-8")
         self.assertIn("Cve98260Catalog.matches(snapshot)", bpol, "initialSupportRefusal includes A17")
