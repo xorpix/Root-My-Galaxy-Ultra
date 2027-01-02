@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build and verify RMGU's CVE-2026-98260 static Android candidate payload.
 
-Only one profile is supported: the exact SM-A176B / A176BXXS9DZL2 identity.
-No ko_patch, OneSU module, symbol-table fallback or release override is linked.
+Only one firmware profile is supported: the exact SM-A176B / A176BXXS9DZL2 identity.
+Five backend bridge flavors (KernelSU, KernelSU-Next, BakaSU, KowSU, SukiSU Nova) are
+embedded and selected by RMGU_FLAVOR. No ko_patch, OneSU module, symbol-table
+fallback or release override is linked.
 """
 from __future__ import annotations
 
@@ -19,7 +21,16 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CVE_DIR = ROOT / "app/src/main/cpp/cve98260"
-BRIDGE = CVE_DIR / "bridge" / "dirtyfrag-android13-5.15-kernelsu.ko"
+BRIDGE_DIR = CVE_DIR / "bridge"
+BRIDGE_NAMES = (
+    "dirtyfrag-android13-5.15-kernelsu.ko",
+    "dirtyfrag-android13-5.15-kernelsu-next.ko",
+    "dirtyfrag-android13-5.15-resukisu.ko",
+    "dirtyfrag-android13-5.15-kowsu.ko",
+    "dirtyfrag-android13-5.15-sukisu.ko",
+)
+BRIDGES = tuple(BRIDGE_DIR / name for name in BRIDGE_NAMES)
+BRIDGE = BRIDGES[0]
 ASSET_DIR = ROOT / "app/src/main/assets/cve98260"
 OUTPUT = ASSET_DIR / "exploit"
 PROVENANCE = ASSET_DIR / "provenance.json"
@@ -93,7 +104,8 @@ def inputs() -> dict[str, object]:
     return {
         "sources": [source_record(CVE_DIR / name) for name in SOURCES],
         "bridge": binary_record(BRIDGE),
-        "bridge_provenance": binary_record(BRIDGE.parent / "provenance.json"),
+        "bridges": [binary_record(path) for path in BRIDGES],
+        "bridge_provenance": binary_record(BRIDGE_DIR / "provenance.json"),
         "profiles": [source_record(p) for p in profile_files()],
     }
 
@@ -111,9 +123,10 @@ def elf_checks(data: bytes) -> None:
         p_type = struct.unpack_from("<I", data, phoff + index * phentsize)[0]
         if p_type == 3:
             raise ValueError("Output has PT_INTERP and is not static")
-    bridge = BRIDGE.read_bytes()
-    if bridge not in data:
-        raise ValueError("Output does not contain the unchanged android13-5.15 bridge")
+    for bridge_path in BRIDGES:
+        bridge = bridge_path.read_bytes()
+        if bridge not in data:
+            raise ValueError(f"Output does not contain the unchanged bridge {bridge_path.name}")
     if b"ko_patch" in data or b"ko-syms" in data:
         raise ValueError("Output still references ko_patch or ko-syms")
     if b"allow_shell" in data or b"root_stage" in data:

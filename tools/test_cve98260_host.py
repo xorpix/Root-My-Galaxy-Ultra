@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Host-only qualification for RMGU's experimental A17 CVE-2026-98260 candidate.
 
-Inspects the static ELF, bridge and profile bytes and checks the source safety
-gates. Never executes the ARM64 binary or touches a device.
+Inspects the static ELF, bridges, per-flavor android13-5.15 daemons and profile
+bytes and checks the source safety gates. Never executes the ARM64 binary or
+touches a device.
 """
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -15,10 +17,20 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_cve98260 as build_tool
+from test_backend_bundle import extract_driver
 
 CVE = ROOT / "app/src/main/cpp/cve98260"
 ASSETS = ROOT / "app/src/main/assets/cve98260"
-BRIDGE = CVE / "bridge" / "dirtyfrag-android13-5.15-kernelsu.ko"
+BRIDGE_DIR = CVE / "bridge"
+BRIDGE = BRIDGE_DIR / "dirtyfrag-android13-5.15-kernelsu.ko"
+
+EXPECTED_FLAVORS = {
+    "kernelsu": (32778, "me.weishu.kernelsu", b"late-load --package-name me.weishu.kernelsu"),
+    "kernelsu-next": (33769, "com.rifsxd.ksunext", b"late-load --package-name com.rifsxd.ksunext"),
+    "resukisu": (35353, "org.bakasu.bakasu", b"late-load --package-name org.bakasu.bakasu"),
+    "kowsu": (32805, "com.kowx712.supermanager", None),
+    "sukisu": (35204, "com.sukisu.nova", None),
+}
 
 EXPECTED_PROFILE = {
     "release": "5.15.197-android13-3-34492332",
@@ -52,7 +64,7 @@ class Cve98260HostTest(unittest.TestCase):
 
     def test_profile_exact_identity_and_values(self):
         files = build_tool.profile_files()
-        self.assertEqual(1, len(files), "expected exactly one A17 profile")
+        self.assertEqual(1, len(files), "expected exactly one A17 firmware profile")
         fields = build_tool.parse_profile_bytes(files[0].read_bytes())
         for key, want in EXPECTED_PROFILE.items():
             self.assertEqual(want, fields[key], f"profile {key}")
@@ -62,22 +74,73 @@ class Cve98260HostTest(unittest.TestCase):
         self.assertEqual(0, slide & 0xFFF, "slide derived from reporter live trace must be page-aligned")
         self.assertEqual("0", fields["trace_kmem_alloc"], "trace IDs must probe at runtime")
 
-    def test_elf_static_and_contains_bridge(self):
+    def test_elf_static_and_contains_all_five_bridges(self):
         data = (ASSETS / "exploit").read_bytes()
         build_tool.elf_checks(data)
-        bridge = BRIDGE.read_bytes()
-        self.assertIn(b"vermagic=5.15.202", bridge, "bridge vermagic")
-        self.assertIn(b"cleanup_module", bridge, "bridge module_exit symbol")
-        self.assertIn(b"name=dfroot", bridge, "bridge module name")
-        self.assertIn(b"late-load --package-name me.weishu.kernelsu", bridge, "bridge late-load command")
-        self.assertIn(b"already returns zero, skipping", bridge, "bridge size-guard log")
-        for marker in (b"/dev/dfm0", b"/dev/dfm1", b"df-noro", b"df-wipe-requested", b"df-disable-modules"):
-            self.assertIn(marker, bridge, f"bridge missing marker {marker!r}")
-        import json
-        bprov = json.loads((BRIDGE.parent / "provenance.json").read_text(encoding="utf-8"))
-        rec = bprov["images"][BRIDGE.name]
-        self.assertEqual(len(bridge), rec["size"], "bridge provenance size")
-        self.assertEqual(hashlib.sha256(bridge).hexdigest(), rec["sha256"], "bridge provenance sha256")
+        bprov = json.loads((BRIDGE_DIR / "provenance.json").read_text(encoding="utf-8"))
+        for flavor in EXPECTED_FLAVORS:
+            path = BRIDGE_DIR / f"dirtyfrag-android13-5.15-{flavor}.ko"
+            bridge = path.read_bytes()
+            self.assertIn(bridge, data, f"exploit must embed unchanged {path.name}")
+            self.assertIn(b"vermagic=5.15.202", bridge, f"{flavor} bridge vermagic")
+            self.assertIn(b"cleanup_module", bridge, f"{flavor} bridge module_exit symbol")
+            self.assertIn(b"name=dfroot", bridge, f"{flavor} bridge module name")
+            self.assertIn(b"already returns zero, skipping", bridge, f"{flavor} bridge size-guard log")
+            self.assertNotIn(b"allow_shell", bridge, f"{flavor} bridge must not pass allow_shell")
+            for marker in (b"/dev/dfm0", b"/dev/dfm1", b"df-noro", b"df-wipe-requested", b"df-disable-modules"):
+                self.assertIn(marker, bridge, f"{flavor} bridge missing marker {marker!r}")
+            _ver, _pkg, expected_cmd = EXPECTED_FLAVORS[flavor]
+            if expected_cmd is not None:
+                self.assertIn(expected_cmd, bridge, f"{flavor} bridge late-load command")
+            else:
+                self.assertNotIn(b"--package-name", bridge, f"{flavor} bridge uses daemon default package")
+            rec = bprov["images"][path.name]
+            self.assertEqual(len(bridge), rec["size"], "bridge provenance size")
+            self.assertEqual(hashlib.sha256(bridge).hexdigest(), rec["sha256"], "bridge provenance sha256")
+
+    def test_five_android13_5_15_daemons_embed_matching_drivers(self):
+        manifest = json.loads((ASSETS / "backends-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual("android13-5.15", manifest["kmi"])
+        self.assertEqual(set(EXPECTED_FLAVORS), set(manifest["flavors"]))
+        kt = (ROOT / "app/src/main/java/dev/busung/s25uroot/Cve98260Catalog.kt").read_text(encoding="utf-8")
+        df_ksud = (ROOT / "app/src/main/assets/df/ksud").read_bytes()
+        seen_daemons = set()
+        seen_drivers = set()
+
+        for flavor, (version, _pkg, _cmd) in EXPECTED_FLAVORS.items():
+            info = manifest["flavors"][flavor]
+            self.assertEqual(version, info["version"], f"{flavor} driver version")
+            self.assertEqual(7, info["uapi"], f"{flavor} UAPI")
+            self.assertEqual(f"cve98260/ksud/{flavor}", info["ksudAsset"])
+            ksud = (ASSETS / "ksud" / flavor).read_bytes()
+            self.assertEqual(info["ksud"]["size"], len(ksud), f"{flavor} ksud size")
+            self.assertEqual(info["ksud"]["sha256"], hashlib.sha256(ksud).hexdigest(), f"{flavor} ksud sha256")
+            self.assertIn(f'ksudAssetPath = "cve98260/ksud/{flavor}"', kt)
+            self.assertIn(f"ksudSize = {len(ksud)}L", kt)
+            self.assertIn(f'ksudSha256 = "{hashlib.sha256(ksud).hexdigest()}"', kt)
+
+            # Not shared 6.12 daemons and not diabl0w's df/ksud.
+            self.assertNotEqual(df_ksud, ksud, f"{flavor} must not reuse df/ksud")
+            shared = (ROOT / "app/src/main/assets/azhl" / flavor / "ksud").read_bytes()
+            self.assertNotEqual(shared, ksud, f"{flavor} must not reuse 6.12 azhl ksud")
+            self.assertIn(b".ksud-stage", ksud, f"{flavor} ksud must have RMGU patched late-load staging")
+            self.assertIn(info["daemon_version"].encode(), ksud, f"{flavor} ksud version string")
+            self.assertNotIn(ksud, seen_daemons, f"{flavor} daemon must be distinct")
+            seen_daemons.add(ksud)
+
+            # Exact built driver embedded in this daemon, built for android13-5.15.
+            ko_record = info["kernelsu.ko"]
+            driver = extract_driver(ksud, ko_record)
+            self.assertEqual(ko_record["size"], len(driver), f"{flavor} embedded driver size")
+            self.assertEqual(ko_record["sha256"], hashlib.sha256(driver).hexdigest(), f"{flavor} embedded driver sha256")
+            self.assertIn(b"vermagic=5.15.202", driver, f"{flavor} driver must be built for android13-5.15")
+            self.assertIn(b"name=kernelsu", driver)
+            six12_sha = json.loads(
+                (ROOT / "backends" / flavor / "build-manifest.json").read_text(encoding="utf-8")
+            )["outputs"]["kernelsu.ko"]["sha256"]
+            self.assertNotEqual(six12_sha, ko_record["sha256"], f"{flavor} driver must not be the 6.12 build")
+            self.assertNotIn(driver, seen_drivers, f"{flavor} driver must be distinct")
+            seen_drivers.add(driver)
 
     def test_source_gates_and_no_onesu_endgame(self):
         src = (CVE / "cve98260.c").read_text(encoding="utf-8")
@@ -97,14 +160,22 @@ class Cve98260HostTest(unittest.TestCase):
         self.assertIn("same_boot_marker_present(getenv(\"CVE_PARKED_FILE\"))", prof, "same-boot parked marker check")
         self.assertIn("int force = 0;", vp, "precheck force bypass disabled")
 
+        # Multi-flavor RMGU_FLAVOR allowlist in profile.c and bridge selection in ksu_prepare_module.
+        for flavor in EXPECTED_FLAVORS:
+            self.assertIn(f'"{flavor}"', prof, f"profile.c must accept flavor {flavor}")
+        self.assertIn('getenv("RMGU_FLAVOR")', src, "native selects bridge from RMGU_FLAVOR")
+        for sym in ("bridge_kernelsu_start", "bridge_kernelsu_next_start", "bridge_resukisu_start",
+                    "bridge_kowsu_start", "bridge_sukisu_start"):
+            self.assertIn(sym, src, f"ksu_prepare_module must reference {sym}")
+        self.assertIn('logf("KSU_CHAIN_OK\\n")', src, "native still reports KSU_CHAIN_OK")
+        self.assertIn('park_forever("failed-plant zombies held; full reboot required")', src,
+                      "held zombies still park forever after chain OK")
+
         self.assertIn("is not page-aligned", src, "slide page-alignment guard log")
         self.assertGreaterEqual(src.count("& 0xFFFULL) != 0"), 2, "slide guards in calibrate_base and run_plant")
 
         self.assertIn("MODULE_INIT_IGNORE_VERMAGIC", child, "bridge loader vermagic fallback")
         self.assertIn("e == ENODEV", child, "bridge ENODEV success contract")
-        # test5 fix: dfroot_init intentionally returns ENODEV after running UMH;
-        # bridge_child must report normalized ksu_ret = 0 on ok and exit 0 so the
-        # parent does not treat ENODEV (ksu_ret=-1, exit 0x200) as a loader failure.
         self.assertIn("rep.ksu_ret = 0;", child, "bridge child normalizes ENODEV success to ksu_ret=0")
         self.assertNotIn("rep.ksu_ret = (int)rc;", child, "bridge child no longer copies raw -1 ENODEV rc into ksu_ret")
         self.assertIn("_exit(ok ? 0 : 2);", child, "bridge child exits 0 on ENODEV bridge success")
@@ -116,7 +187,7 @@ class Cve98260HostTest(unittest.TestCase):
         lc = (CVE / "lifecycle.h").read_text(encoding="utf-8")
         self.assertIn('"rmgnext-cve9826"', lc, "lifecycle tracks truncated post-exec rmgnext-cve98260 comm")
 
-        # 5.15 mm_page_alloc gfp_flags offset fix: offsets come from tracefs format files, not hardcoded p+24
+        # 5.15 mm_page_alloc gfp_flags offset fix: offsets come from BTF-verified struct layout
         self.assertIn("field_u64(b, p, fp_pa_gfp)", src, "page_alloc gfp read uses format-derived offset")
         self.assertNotIn('"/format"', src, "no tracefs format file open dependency")
         self.assertIn("fp_pa_gfp = (struct trace_field_pos){20, 4};", src, "BTF-exact 5.15 gfp offset 20 size 4")
@@ -126,9 +197,7 @@ class Cve98260HostTest(unittest.TestCase):
                         src.index("g_base = calibrate_base(raw, evs)"), "self-check runs before calibrate_base/UAF")
         self.assertNotIn("migratetype = p + 36", src, "old hardcoded 6.12 migratetype offset removed")
 
-        # test4 trigger: on DZL2 exec_mmap uses uninterruptible down_read on mmap_lock,
-        # so mprotect lockers cannot force -EINTR; contend exec_update_lock with /proc
-        # readers and send SIGKILL after de_thread ESRCH on the old TID instead.
+        # test4 trigger: exec_update_lock contention + ESRCH-timed SIGKILL after de_thread
         self.assertNotIn("prepare_fragmented_range", src, "old VMA mprotect trigger removed")
         self.assertNotIn("static int locker_fn", src, "old mprotect locker_fn removed")
         self.assertIn("exec_update_lock", src, "DZL2 exec_update_lock trigger documented")
@@ -137,6 +206,13 @@ class Cve98260HostTest(unittest.TestCase):
         self.assertIn("syscall(SYS_tgkill, tgid, tid, 0)", src, "killer waits for old TID ESRCH after de_thread")
         self.assertIn("si.si_code != CLD_KILLED", src, "reap requires SIGKILL death")
         self.assertIn("burst missed; holding zombie", src, "burst miss still holds zombie without reaping")
+
+        # Java launch returns on KSU_CHAIN_OK without killing a parked holder and passes per-flavor RMGU_FLAVOR.
+        launch_kt = (ROOT / "app/src/main/java/dev/busung/s25uroot/Cve98260Launch.kt").read_text(encoding="utf-8")
+        self.assertIn("if (chainOk) {", launch_kt)
+        self.assertIn("RMGU_FLAVOR=$flavorId", launch_kt)
+        self.assertNotIn(".destroyForcibly()", launch_kt)
+        self.assertNotIn("process.destroy()", launch_kt)
 
         # Java entry Support Check accepts exact A17 profile
         bpol = (ROOT / "app/src/main/java/dev/busung/s25uroot/BackendRunPolicy.kt").read_text(encoding="utf-8")

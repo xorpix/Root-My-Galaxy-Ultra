@@ -10,8 +10,8 @@
     "sources": [
       {
         "path": "app/src/main/cpp/cve98260/cve98260.c",
-        "size": 135470,
-        "sha256": "9cad55e589f993b0918ff2ca64d56357c5007a01b6ca099bea40c749c334b5b5"
+        "size": 136835,
+        "sha256": "84ad325ff426cbf47203c96029e6fa6d0865cbcf3457cb8445ce49060c20d2e1"
       },
       {
         "path": "app/src/main/cpp/cve98260/bridge_child.c",
@@ -30,8 +30,8 @@
       },
       {
         "path": "app/src/main/cpp/cve98260/profile.c",
-        "size": 8048,
-        "sha256": "5df6a091aad46b0b19ed3bd4566f3d02a2ef5c68a29f95939ea3fec988935f48"
+        "size": 8249,
+        "sha256": "87a27170ffe8a258d18aa3952bb3266359b0671a1ffda005c818550c1da2005f"
       },
       {
         "path": "app/src/main/cpp/cve98260/vuln_precheck.h",
@@ -55,19 +55,46 @@
       },
       {
         "path": "app/src/main/cpp/cve98260/bridge_images.S",
-        "size": 365,
-        "sha256": "f760c4e3167f5cd266ddaf7c022485a8dea67d0243a87ae6d90c97833efcebff"
+        "size": 1076,
+        "sha256": "027602e0496cadf047552c7eceeb0b0bef74a4a59318c3ee70ea25096db7a3be"
       }
     ],
     "bridge": {
       "path": "app/src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-kernelsu.ko",
       "size": 14488,
-      "sha256": "94ac24c247b24e596ef22482dbe74c6b4c3cf898cba9b7479f894029b96d3509"
+      "sha256": "cd5ae98cd54dcd8fe27b201ece3829fe96b6ed961ba22803fd072e420a679837"
     },
+    "bridges": [
+      {
+        "path": "app/src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-kernelsu.ko",
+        "size": 14488,
+        "sha256": "cd5ae98cd54dcd8fe27b201ece3829fe96b6ed961ba22803fd072e420a679837"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-kernelsu-next.ko",
+        "size": 14488,
+        "sha256": "cd83c41aca6f36052b87d7d5266a7615321f002625e601e634859c3ffcb8ac5c"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-resukisu.ko",
+        "size": 14488,
+        "sha256": "8333717ddd408702444c81b70cd9603f472e6fc8e6c61191e0d178efff6dbcba"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-kowsu.ko",
+        "size": 14488,
+        "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e"
+      },
+      {
+        "path": "app/src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-sukisu.ko",
+        "size": 14488,
+        "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e"
+      }
+    ],
     "bridge_provenance": {
       "path": "app/src/main/cpp/cve98260/bridge/provenance.json",
-      "size": 659,
-      "sha256": "06d19f62cf096c52ade39441097ef50ebab7c3fce5d2f270e54a7377644c0af0"
+      "size": 2143,
+      "sha256": "66bac6c0a6253fcb666c8259d8f5af075244e7d532a370132f390edeeab4a2d7"
     },
     "profiles": [
       {
@@ -78,7 +105,7 @@
     ]
   },
   "output": {
-    "size": 385976,
-    "sha256": "cff06d6a1c1838bc995dbbf9ebf01ea0a8d5e2cc69147556c6982d24e6d83a94"
+    "size": 444536,
+    "sha256": "01e3610d862a9663e93595d7fd258828eade518fa0ede17c00a0c59b4a2b981b"
   }
 }

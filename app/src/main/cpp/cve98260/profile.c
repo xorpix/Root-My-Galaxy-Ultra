@@ -231,8 +231,11 @@ const struct cve98260_profile *cve98260_profile_load(void)
     }
     mode = getenv("CVE_KSU_MODE");
     flavor = getenv("RMGU_FLAVOR");
-    if (!mode || strcmp(mode, "1") != 0 || !flavor || strcmp(flavor, "kernelsu") != 0) {
-        printf("[-] profile: requires RMGU KernelSU bridge mode\n");
+    if (!mode || strcmp(mode, "1") != 0 || !flavor ||
+        (strcmp(flavor, "kernelsu") != 0 && strcmp(flavor, "kernelsu-next") != 0 &&
+         strcmp(flavor, "resukisu") != 0 && strcmp(flavor, "kowsu") != 0 &&
+         strcmp(flavor, "sukisu") != 0)) {
+        printf("[-] profile: requires RMGU bridge mode with a supported flavor\n");
         return NULL;
     }
     if (same_boot_marker_present(getenv("CVE_PARKED_FILE"))) {
@@ -252,7 +255,7 @@ const struct cve98260_profile *cve98260_profile_load(void)
 
     g_profile = p;
     cve98260_active_profile = &g_profile;
-    printf("[precheck] exact RMGU A17 profile loaded: %s (%s) verified=%d\n",
-           p.release, p.label, p.verified);
+    printf("[precheck] exact RMGU A17 profile loaded: %s (%s) flavor=%s verified=%d\n",
+           p.release, p.label, flavor, p.verified);
     return cve98260_active_profile;
 }

@@ -83,12 +83,26 @@ internal fun offeredManager(
     context: Context,
     flavor: KernelSuFlavor,
     includeOverride: Boolean = true,
-): ManagerOffer = managerOffer(
-    named = if (includeOverride) AppPreferences.managerVersion(context, flavor) else null,
-    payload = AppPreferences.payloadKernelSuVersion(context, flavor),
-    builtIn = flavor.defaultManagerVersion,
-    rollingRelease = flavor.rollingManagerRelease,
-)
+): ManagerOffer {
+    // A17 bundles per-flavor android13-5.15 UAPI 7 drivers paired with exact manager builds.
+    // Show and download that flavor's pinned A17 manager version unless the user explicitly
+    // typed a different version override.
+    val a17 = Cve98260Catalog.specForCurrentDevice(flavor)
+    if (a17 != null) {
+        return managerOffer(
+            named = if (includeOverride) AppPreferences.managerVersion(context, flavor) else null,
+            payload = a17.kernelSuVersion,
+            builtIn = a17.kernelSuVersion,
+            rollingRelease = false,
+        )
+    }
+    return managerOffer(
+        named = if (includeOverride) AppPreferences.managerVersion(context, flavor) else null,
+        payload = AppPreferences.payloadKernelSuVersion(context, flavor),
+        builtIn = flavor.defaultManagerVersion,
+        rollingRelease = flavor.rollingManagerRelease,
+    )
+}
 
 /**
  * Records the KernelSU version of a payload the app has just resolved for this device.

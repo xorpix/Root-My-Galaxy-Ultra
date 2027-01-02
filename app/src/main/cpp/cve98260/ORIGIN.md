@@ -16,16 +16,23 @@ incremental, SDK, ABI, page size or kernel build.
     changed to `profile.h`).
   - `src/lifecycle.h` -> `lifecycle.h`.
   - `app/native/ksu_child.h` -> `ksu_child.h` (wire layout unchanged).
-- **Bridge kernel module**: `bridge/dirtyfrag-android13-5.15-kernelsu.ko` is
-  rebuilt from RMGU's vendored `app/src/main/cpp/dirtyfrag/lkm/dfroot.c` (GPL-2.0,
-  upstream diabl0w/DFRoot `7a6513a` plus RMGU's `module_exit`, SELinux fallback,
-  direct DEFEX patch and symbol-size return-stub guards) with
-  `tools/build_df_lkm.py`'s renderer against
-  `ghcr.io/ylarod/ddk-min:android13-5.15`
-  (`sha256:9e68cd9fcab748584755d31ba88ef134efc938dbde17f258c2652315f6cd81cd`).
-  Package command is `me.weishu.kernelsu` and the bridge size/command hash are
-  recorded in `bridge/provenance.json`. It embeds RMGU's standard staged
-  `df/ksud` daemon contract; no backend source is changed.
+- **Bridge kernel modules (five flavors)**: all five
+  `bridge/dirtyfrag-android13-5.15-<flavor>.ko` files
+  (`kernelsu`, `kernelsu-next`, `resukisu`, `kowsu`, `sukisu`) are rebuilt from
+  RMGU's vendored `app/src/main/cpp/dirtyfrag/lkm/dfroot.c` (GPL-2.0, upstream
+  diabl0w/DFRoot `7a6513a` plus RMGU's `module_exit`, SELinux fallback, direct
+  DEFEX patch and symbol-size return-stub guards) with `build_df_lkm.py`'s
+  renderer against `ghcr.io/ylarod/ddk-min:android13-5.15-20260828`
+  (manifest sha256 `9e68cd9fcab748584755d31ba88ef134efc938dbde17f258c2652315f6cd81cd`,
+  `clang-r450784e`), built in CI by `tools/build_a17_backends.py --bridges`.
+  Package command is `me.weishu.kernelsu` for `kernelsu`, `com.rifsxd.ksunext`
+  for `kernelsu-next`, `org.bakasu.bakasu` for `resukisu`, and blanked override
+  (daemon default `com.kowx712.supermanager` / `com.sukisu.nova`) for `kowsu` and
+  `sukisu` via `derive_kowsu`. All sizes, command hashes and SHA-256 values are
+  recorded in `bridge/provenance.json`. The bridge contract is RMGU's standard
+  staged `{STAGED}/ksud` `late-load` command; it now runs RMGU's patched
+  per-flavor android13-5.15 `ksud` rather than `df/ksud` (details in
+  `docs/A17-5G-CANDIDATE.md` and `assets/cve98260/backends-manifest.json`).
 
 ## Profile derivation (exact `A176BXXS9DZL2` only)
 
@@ -78,9 +85,12 @@ capstone disassembly from that `boot.img` establish:
   `CVE98260_PROFILE` file (every key required exactly once; no compiled
   fallback offsets). Native preflight refuses unless `uname.release` and
   `uname.version` both match by exact `strcmp`, `uid/euid == 2000`,
-  `CVE_KSU_MODE=1`, `RMGU_FLAVOR=kernelsu`, `kdp_ro_cred == 1`, canonical kernel
-  addresses, and no same-boot `CVE_PARKED_FILE` marker exists. `--force` /
-  `CVE98260_FORCE` is disabled and `CVE98260_RELEASE` override is removed.
+  `CVE_KSU_MODE=1`, `RMGU_FLAVOR` is one of the five exact ids (`kernelsu`,
+  `kernelsu-next`, `resukisu`, `kowsu`, `sukisu`), `kdp_ro_cred == 1`, canonical
+  kernel addresses, and no same-boot `CVE_PARKED_FILE` marker exists.
+  `ksu_prepare_module()` selects the embedded bridge matching `RMGU_FLAVOR`
+  (fail closed on any other value). `--force` / `CVE98260_FORCE` is disabled
+  and `CVE98260_RELEASE` override is removed.
 - **BTF trace field offsets plus live self-check**: field offsets and sizes
   (`call_site` 8/8, `ptr` 16/8, `bytes_req` 24/8, `bytes_alloc` 32/8, free `pfn`
   8/8 and `order` 16/4, and `mm_page_alloc` `pfn` 8/8, `order` 16/4, `gfp_flags`
@@ -147,13 +157,38 @@ capstone disassembly from that `boot.img` establish:
   `destroy()`/`destroyForcibly()` on uncertainty so held zombies cannot be
   handed to init by killing their holder.
 
+- **Five backend flavors (`test6`)**: `DfCatalog.forDevice` returns five exact
+  A17 profiles (`Cve98260Catalog.targetProfiles()`), one per `KernelSuFlavor`,
+  each staging `asset://cve98260/ksud/<flavor>` (RMGU's own android13-5.15 driver
+  embedded in RMGU's pinned patched `ksud`, driver/daemon hash-verified at CI
+  build time). `Cve98260Launch` passes `RMGU_FLAVOR=<flavor.id>`, rejects
+  unlisted flavor strings in `environment`, and passes exact profile checks.
+  Manager offers/downloads on this exact A17 build default to the pinned UAPI 7
+  manager build whose signer matches that driver (`Cve98260Catalog.backends`
+  and `KernelSuManager`). Neither `azhl/<flavor>/ksud` nor `df/ksud` is modified.
+- **`KSU_CHAIN_OK` with a parked holder (`test6`)**: `test5` on hardware reached
+  `ROOT DONE` and `KSU_CHAIN_OK` and loaded diabl0w's driver (KernelSU Manager
+  showed Working [Jailbreak mode]), with failed-plant / non-SIGKILL-held zombies
+  kept alive in `park_forever`. Because `Cve98260Launch` previously waited for
+  process exit (or stream EOF) while the holder stayed asleep in `pause()`,
+  RMGU's exploit step spun until the silence deadline. `Cve98260Launch` now
+  breaks out and returns `0` as soon as `KSU_CHAIN_OK` is read, leaving the
+  holder process alive and never calling `destroy()`/`destroyForcibly()`, and
+  `DfRunner` verifies through `/dev/dfm0` or `NativeProbe.isKernelSuActive()`.
+  Native `park_forever` still writes `CVE_PARKED_FILE` with the current boot ID.
+
 ## Scope limits (explicit)
 
-- KernelSU flavor only: the other four bundled daemons embed only
-  `android16-6.12` drivers.
-- Uses diabl0w's `df/ksud` (`asset://df/ksud`) which embeds
-  `android13-5.15_kernelsu.ko`. Its compatibility with Exynos 1330
-  (`s5e8535`, `android13-3` KMI generation) is **not device-validated**.
+- Five RMGU backend flavors on this exact A17 build only; one flavor per boot
+  and one exploit attempt per boot (reboot before switching or retrying). Each
+  driver embeds the matching manager's UAPI 7 expectation and signer hash; using
+  an older release manager tag with a different UAPI is refused by the driver or
+  manager.
+- Kernel driver `late-load` execution of these five android13-5.15 builds on
+  Exynos 1330 (`s5e8535`, `android13-3` KMI generation) still requires hardware
+  confirmation per flavor (`ksuinit` symbol resolution on 5.15, KDP/RKP/DEFEX
+  paths, manager recognition and `su -c id` grant flow).
 - No SusFS, no root-before-unlock, no DirtyFrag page-cache path. Shizuku
   wireless debugging (shell UID 2000) is required. Root is ephemeral.
-- `verified=0` / `tested=0` until a real device run is confirmed.
+- `verified=0` / `tested=0` until full device criteria (`su -c id` `uid=0` with
+  `u:r:ksu:s0` and matching live manager) are confirmed on hardware.

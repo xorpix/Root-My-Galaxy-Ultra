@@ -19,30 +19,45 @@ class Cve98260CatalogTest {
         incremental = "A176BXXS9DZL2",
     )
 
-    @Test fun exactBuildOffersOnlyExperimentalKernelSuBridgeCandidate() {
+    @Test fun exactBuildOffersAllFiveExperimentalBackendCandidates() {
         val snapshot = a17Snapshot()
         val catalog = File("src/main/assets/df/catalog.json").readBytes()
         val targets = DfCatalog.forDevice(catalog, snapshot)
-        assertEquals(1, targets.size)
-        val profile = targets.single()
-        assertTrue(profile.matches(snapshot))
-        assertEquals(KernelSuFlavor.Default, profile.flavor)
-        assertEquals("me.weishu.kernelsu", profile.flavor.managerPackage)
-        assertEquals(DfCatalog.DF_KSUD_ASSET, profile.kernelSu.url)
-        assertEquals(DfCatalog.DF_KSUD_SHA256, profile.kernelSu.sha256)
-        assertTrue(DfCatalog.isCve98260Payload(profile))
-        assertTrue(DfCatalog.isDfPayload(profile))
-        assertFalse(DfCatalog.isDirtyFragPayload(profile))
-        assertFalse(DfCatalog.isCve99491Payload(profile))
+        assertEquals(5, targets.size)
+        assertEquals(5, targets.map { it.profileId }.toSet().size)
+        assertEquals(KernelSuFlavor.entries.toSet(), targets.map { it.flavor }.toSet())
+        assertEquals(5, targets.map { it.kernelSu.sha256 }.toSet().size)
+        assertEquals(5, targets.map { it.kernelSu.url }.toSet().size)
+
         assertFalse(DfPort.matches(snapshot))
         assertFalse(showsBeforeUnlockSwitch(snapshot, targets, KernelSuFlavor.Default))
-        assertEquals(profile, targets.resolveFor(snapshot, KernelSuFlavor.Default))
         assertNull(initialSupportRefusal(snapshot, hasFlavorChoice = true, backendChoiceRequiredText = "choose backend"))
         assertEquals("choose backend", initialSupportRefusal(snapshot, hasFlavorChoice = false, backendChoiceRequiredText = "choose backend"))
-        assertNull(targets.resolveFor(snapshot, KernelSuFlavor.KernelSuNext))
-        assertNull(targets.resolveFor(snapshot, KernelSuFlavor.KowSu))
-        assertNull(targets.resolveFor(snapshot, KernelSuFlavor.SukiSu))
-        assertNull(targets.resolveFor(snapshot, KernelSuFlavor.ReSukiSU))
+
+        for (profile in targets) {
+            val spec = Cve98260Catalog.specFor(profile.flavor)
+            assertTrue(profile.matches(snapshot))
+            assertEquals("asset://cve98260/ksud/${profile.flavor.id}", profile.kernelSu.url)
+            assertEquals(spec.ksudSize, profile.kernelSu.size)
+            assertEquals(spec.ksudSha256, profile.kernelSu.sha256)
+            assertTrue(profile.kernelSu.url != DfCatalog.DF_KSUD_ASSET)
+            assertTrue(profile.kernelSu.sha256 != DfCatalog.DF_KSUD_SHA256)
+            assertEquals(azhlReleaseVersion(profile.flavor), profile.kernelSuVersion)
+            assertEquals(azhlDriverVersion(profile.flavor), spec.driverVersion)
+            assertEquals(7, spec.uapi)
+            assertTrue(spec.manager.versionCode > 0L)
+            assertTrue(spec.manager.downloadUrl.startsWith("https://"))
+            assertTrue(spec.manager.officialBuildUrl.startsWith("https://"))
+            assertTrue(DfCatalog.isCve98260Payload(profile))
+            assertTrue(DfCatalog.isDfPayload(profile))
+            assertFalse(DfCatalog.isDirtyFragPayload(profile))
+            assertFalse(DfCatalog.isCve99491Payload(profile))
+            assertEquals(profile, targets.resolveFor(snapshot, profile.flavor))
+            assertFalse(showsBeforeUnlockSwitch(snapshot, targets, profile.flavor))
+            Cve98260Catalog.requireExactProfile(profile)
+        }
+        assertEquals(targets.first { it.flavor == KernelSuFlavor.Default }, Cve98260Catalog.targetProfile())
+        assertEquals("cve-98260-a17-dzl2-kernelsu", Cve98260Catalog.targetProfile().profileId)
     }
 
     @Test fun siblingOrDifferentIdentityNeverMatches() {
@@ -69,47 +84,88 @@ class Cve98260CatalogTest {
     }
 
     @Test fun profileTamperingIsRejected() {
-        val p = Cve98260Catalog.targetProfile()
-        Cve98260Catalog.requireExactProfile(p)
-        val bad = listOf(
-            p.copy(flavor = KernelSuFlavor.KernelSuNext),
-            p.copy(exploit = p.exploit.copy(size = p.exploit.size + 1)),
-            p.copy(kernelSu = p.kernelSu.copy(url = "asset://azhl/kernelsu/ksud")),
-            p.copy(routePolicy = p.routePolicy.copy(attempts = 2)),
-            p.copy(firmware = p.firmware?.copy(incremental = "A176BXXS8DZK5")),
-            p.copy(profileId = "other"),
-        )
-        for (b in bad) {
-            assertTrue(runCatching { Cve98260Catalog.requireExactProfile(b) }.isFailure)
+        for (flavor in Cve98260Catalog.supportedFlavors) {
+            val p = Cve98260Catalog.targetProfile(flavor)
+            Cve98260Catalog.requireExactProfile(p)
+            val otherFlavor = if (flavor == KernelSuFlavor.Default) KernelSuFlavor.KernelSuNext else KernelSuFlavor.Default
+            val h = p.kernelSu.sha256!!
+            val flippedHash = (if (h[0] == 'a') 'b' else 'a') + h.substring(1)
+            val bad = listOf(
+                p.copy(flavor = otherFlavor),
+                p.copy(exploit = p.exploit.copy(size = p.exploit.size + 1)),
+                p.copy(kernelSu = p.kernelSu.copy(url = "asset://azhl/${p.flavor.id}/ksud")),
+                p.copy(kernelSu = p.kernelSu.copy(url = DfCatalog.DF_KSUD_ASSET)),
+                p.copy(kernelSu = p.kernelSu.copy(size = p.kernelSu.size + 1)),
+                p.copy(kernelSu = p.kernelSu.copy(sha256 = flippedHash)),
+                p.copy(routePolicy = p.routePolicy.copy(attempts = 2)),
+                p.copy(firmware = p.firmware?.copy(incremental = "A176BXXS8DZK5")),
+                p.copy(profileId = "other"),
+                p.copy(kernelSuVersion = "9.9.9"),
+            )
+            for (b in bad) {
+                assertTrue("Tampered ${p.flavor.id} profile must be refused", runCatching { Cve98260Catalog.requireExactProfile(b) }.isFailure)
+            }
         }
     }
 
-    @Test fun checkedInAssetsBridgeAndProvenanceMatchPins() {
+    @Test fun checkedInAssetsBridgesDaemonsAndProvenanceMatchPins() {
         val folder = File("src/main/assets/cve98260")
         val exploit = File(folder, "exploit").readBytes()
         assertEquals(Cve98260Catalog.EXPLOIT_SIZE, exploit.size.toLong())
         assertEquals(Cve98260Catalog.EXPLOIT_SHA256, sha256(exploit))
+        assertFalse(String(exploit, Charsets.ISO_8859_1).contains("ko-syms"))
+        assertFalse(String(exploit, Charsets.ISO_8859_1).contains("allow_shell"))
 
         val profileBytes = File("src/main/assets", Cve98260Catalog.PROFILE_ASSET.removePrefix("asset://")).readBytes()
         assertEquals(Cve98260Catalog.PROFILE_SHA256, sha256(profileBytes))
-        val text = profileBytes.toString(Charsets.UTF_8)
-        assertTrue(text.contains("release=${Cve98260Catalog.firmware.kernelRelease}\n") || text.contains("release=${Cve98260Catalog.firmware.kernelRelease}\r\n"))
+        val text = profileBytes.toString(Charsets.UTF_8).replace("\r", "")
+        assertTrue(text.contains("release=${Cve98260Catalog.firmware.kernelRelease}\n"))
         assertTrue(text.contains("version=#1 SMP PREEMPT Mon Dec 14 09:45:12 KST 2026"))
-        assertTrue(Regex("(?m)^verified=0$").containsMatchIn(text.replace("\r", "")))
+        assertTrue(Regex("(?m)^verified=0$").containsMatchIn(text))
 
-        val bridgeFile = File("src/main/cpp/cve98260/bridge/dirtyfrag-android13-5.15-kernelsu.ko")
-        val bridge = bridgeFile.readBytes()
-        assertTrue("bridge bytes must be embedded unchanged in exploit", exploit.containsSubarray(bridge))
-        assertFalse(String(exploit, Charsets.ISO_8859_1).contains("ko-syms"))
+        val manifest = JSONObject(File(folder, "backends-manifest.json").readText())
+        assertEquals("android13-5.15", manifest.getString("kmi"))
+        val flavorsJson = manifest.getJSONObject("flavors")
+        assertEquals(5, flavorsJson.length())
+        val bridgesJson = manifest.getJSONObject("bridges")
+
+        val bProv = JSONObject(File("src/main/cpp/cve98260/bridge/provenance.json").readText())
+        for (spec in Cve98260Catalog.backends) {
+            val flavor = spec.flavor
+            val ksudFile = File("src/main/assets", spec.ksudAssetPath)
+            assertTrue("Missing A17 daemon asset ${ksudFile.path}", ksudFile.isFile)
+            val ksud = ksudFile.readBytes()
+            assertEquals(spec.ksudSize, ksud.size.toLong())
+            assertEquals(spec.ksudSha256, sha256(ksud))
+            assertFalse("A17 daemon must not be diabl0w df/ksud", spec.ksudSha256 == DfCatalog.DF_KSUD_SHA256)
+            val sharedAzhl = File("src/main/assets/azhl/${flavor.id}/ksud").readBytes()
+            assertFalse("A17 daemon must not be the shared 6.12 azhl daemon", ksud.contentEquals(sharedAzhl))
+
+            val entry = flavorsJson.getJSONObject(flavor.id)
+            assertEquals(spec.ksudAssetPath, entry.getString("ksudAsset"))
+            assertEquals(spec.ksudSize, entry.getJSONObject("ksud").getLong("size"))
+            assertEquals(spec.ksudSha256, entry.getJSONObject("ksud").getString("sha256"))
+            assertEquals(spec.driverVersion, entry.getInt("version"))
+            assertEquals(spec.uapi, entry.getInt("uapi"))
+
+            val bridgeName = "dirtyfrag-android13-5.15-${flavor.id}.ko"
+            val bridgeFile = File("src/main/cpp/cve98260/bridge", bridgeName)
+            val bridge = bridgeFile.readBytes()
+            assertTrue("Bridge $bridgeName bytes must be embedded unchanged in exploit", exploit.containsSubarray(bridge))
+            assertTrue(String(bridge, Charsets.ISO_8859_1).contains("cleanup_module"))
+            assertTrue(String(bridge, Charsets.ISO_8859_1).contains("/dev/dfm0"))
+            assertTrue(String(bridge, Charsets.ISO_8859_1).contains("vermagic=5.15.202"))
+
+            val rec = bProv.getJSONObject("images").getJSONObject(bridgeName)
+            assertEquals(bridge.size.toLong(), rec.getLong("size"))
+            assertEquals(sha256(bridge), rec.getString("sha256"))
+            val mRec = bridgesJson.getJSONObject(bridgeName)
+            assertEquals(bridge.size.toLong(), mRec.getLong("size"))
+            assertEquals(sha256(bridge), mRec.getString("sha256"))
+        }
 
         val provenance = JSONObject(File(folder, "provenance.json").readText())
         assertEquals(Cve98260Catalog.EXPLOIT_SHA256, provenance.getJSONObject("output").getString("sha256"))
-        val bProv = JSONObject(File("src/main/cpp/cve98260/bridge/provenance.json").readText())
-        val rec = bProv.getJSONObject("images").getJSONObject(bridgeFile.name)
-        assertEquals(bridge.size.toLong(), rec.getLong("size"))
-        assertEquals(sha256(bridge), rec.getString("sha256"))
-        assertTrue(String(bridge, Charsets.ISO_8859_1).contains("cleanup_module"))
-        assertTrue(String(bridge, Charsets.ISO_8859_1).contains("/dev/dfm0"))
     }
 
     private fun ByteArray.containsSubarray(needle: ByteArray): Boolean {

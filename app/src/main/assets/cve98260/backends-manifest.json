@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "kmi": "android13-5.15",
+  "ddk": {
+    "repository": "ylarod/ddk-min",
+    "tag": "android13-5.15-20260828",
+    "manifest_sha256": "9e68cd9fcab748584755d31ba88ef134efc938dbde17f258c2652315f6cd81cd",
+    "uts_release": "5.15.202-android13-5.15.202_r00-dirty"
+  },
+  "flavors": {
+    "kernelsu": {
+      "ksudAsset": "cve98260/ksud/kernelsu",
+      "ksud": {
+        "size": 5566792,
+        "sha256": "f586eb1e9025d9a0773a997748059e6f0cba7ae0c2a24752262e09ae6f1f0cd9"
+      },
+      "kernelsu.ko": {
+        "size": 503232,
+        "sha256": "ad544e4a1f337acad94109df014d9442b96771dc29ce0a97e4263480092e1277"
+      },
+      "commit": "28e7f5edcb1cf5b8384b6b6fcb6f8ab9792591ca",
+      "commit_count": 2778,
+      "version": 32778,
+      "daemon_version": "3.3.2-11-g28e7f5ed",
+      "uapi": 7,
+      "rust": "1.98.1",
+      "kernel_config": {
+        "CONFIG_KSU": "m",
+        "CONFIG_KSU_SAMSUNG_KDP": "y",
+        "CONFIG_KSU_SAMSUNG_RKP": "y",
+        "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+        "CONFIG_DEBUG_INFO_BTF_MODULES": ""
+      },
+      "compat_patch_sha256": "1fc1ae31411b851e3f5561dc1eb077fff7dceb566cb191243418770a09c63d24",
+      "a17_extra_patch_sha256": null,
+      "expected_ksud_default_package": "me.weishu.kernelsu",
+      "upstream_repository": "tiann/KernelSU"
+    },
+    "kernelsu-next": {
+      "ksudAsset": "cve98260/ksud/kernelsu-next",
+      "ksud": {
+        "size": 4399600,
+        "sha256": "0c9c13dee76183e3370b6bc944f5001303a9cbe908c9bea9aaefe66e21db96a5"
+      },
+      "kernelsu.ko": {
+        "size": 605616,
+        "sha256": "68b8e66dbb3e84644c3c8906a059099be2be794274fd3560424a2e47a19da3b2"
+      },
+      "commit": "020e3080723f0bbff49f823f577608240a615888",
+      "commit_count": 3769,
+      "version": 33769,
+      "daemon_version": "3.4.2-414-g020e3080",
+      "uapi": 7,
+      "rust": "1.98.1",
+      "kernel_config": {
+        "CONFIG_KSU": "m",
+        "CONFIG_KSU_SAMSUNG_KDP": "y",
+        "CONFIG_KSU_SAMSUNG_RKP": "y",
+        "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+        "CONFIG_DEBUG_INFO_BTF_MODULES": ""
+      },
+      "compat_patch_sha256": "b6d06c310a375d512573930b389b62b9fa46116a998f2ae6b8b5ec5d0ac9e6aa",
+      "a17_extra_patch_sha256": null,
+      "expected_ksud_default_package": "com.rifsxd.ksunext",
+      "upstream_repository": "KernelSU-Next/KernelSU-Next"
+    },
+    "resukisu": {
+      "ksudAsset": "cve98260/ksud/resukisu",
+      "ksud": {
+        "size": 4609104,
+        "sha256": "f3d89b582004ab04c3b6dbadbfc9d9f8b2578004e9370d64c88cf1b628057b65"
+      },
+      "kernelsu.ko": {
+        "size": 562752,
+        "sha256": "93b393da902a8dd9894b7991fc3f6390e13f87000a38c5d6ef74d00a461e030e"
+      },
+      "commit": "591cb52819a0c2fb5f4e3d1cf239eba5a201a842",
+      "commit_count": 4653,
+      "version": 35353,
+      "daemon_version": "1.0.0-12-g591cb528",
+      "uapi": 7,
+      "rust": "nightly-2026-09-25",
+      "kernel_config": {
+        "CONFIG_KSU": "m",
+        "CONFIG_KSU_SAMSUNG_KDP": "y",
+        "CONFIG_KSU_SAMSUNG_RKP": "y",
+        "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+        "CONFIG_DEBUG_INFO_BTF_MODULES": "",
+        "CONFIG_KSU_TRACEPOINT_HOOK": "y",
+        "CONFIG_KSU_MULTI_MANAGER_SUPPORT": "y"
+      },
+      "compat_patch_sha256": "fb842a6731e2a66e0156a20da5423771b9555b8683353351cd134928f2204f86",
+      "a17_extra_patch_sha256": null,
+      "expected_ksud_default_package": "org.bakasu.bakasu",
+      "upstream_repository": "Baka-SU/BakaSU"
+    },
+    "kowsu": {
+      "ksudAsset": "cve98260/ksud/kowsu",
+      "ksud": {
+        "size": 5584472,
+        "sha256": "2d7741a4d7905798ad704570354000395f5165f0eb76802351dd451bfa62a99f"
+      },
+      "kernelsu.ko": {
+        "size": 630248,
+        "sha256": "c3fe950c8d9751d9799767a8e8bb9bc469813fcc0a8e8c22f6a338a69690413a"
+      },
+      "commit": "caea0e21dea99cd090800b3bb950df52f59f5aa0",
+      "commit_count": 2805,
+      "version": 32805,
+      "daemon_version": "3.3.2-38-gcaea0e21",
+      "uapi": 7,
+      "rust": "1.98.1",
+      "kernel_config": {
+        "CONFIG_KSU": "m",
+        "CONFIG_KSU_SAMSUNG_KDP": "y",
+        "CONFIG_KSU_SAMSUNG_RKP": "y",
+        "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+        "CONFIG_DEBUG_INFO_BTF_MODULES": ""
+      },
+      "compat_patch_sha256": "cbc9bc77769c1952ae2790b5e809deac794dc3a1a72eeec904ac26d8ab0f617a",
+      "a17_extra_patch_sha256": null,
+      "expected_ksud_default_package": "com.kowx712.supermanager",
+      "upstream_repository": "KOWX712/KernelSU"
+    },
+    "sukisu": {
+      "ksudAsset": "cve98260/ksud/sukisu",
+      "ksud": {
+        "size": 6681920,
+        "sha256": "ad568d7e9e7a4750ecef9e5fdb02e82873d7e09dabefc4a326a75067d69158aa"
+      },
+      "kernelsu.ko": {
+        "size": 696272,
+        "sha256": "4230ccbddb4a4926a4d29df881fb6bf9955dd65e2454e91bb9d486168ee72bbb"
+      },
+      "commit": "0635e35c6e6348f3be3502b1cadc56dfa9684ba5",
+      "commit_count": 4208,
+      "version": 35204,
+      "daemon_version": "3.0.1-1-g0635e35c",
+      "uapi": 7,
+      "rust": "1.98.1",
+      "kernel_config": {
+        "CONFIG_KSU": "m",
+        "CONFIG_KSU_SAMSUNG_KDP": "y",
+        "CONFIG_KSU_SAMSUNG_RKP": "y",
+        "CONFIG_KSU_SAMSUNG_DEFEX": "y",
+        "CONFIG_DEBUG_INFO_BTF_MODULES": ""
+      },
+      "compat_patch_sha256": "5b7325f70c187c57f5cfe9fde4f66d11e8350595075a5dd78ffe9af8032b4e06",
+      "a17_extra_patch_sha256": null,
+      "expected_ksud_default_package": "com.sukisu.nova",
+      "upstream_repository": "shirkneko/SukiSU"
+    }
+  },
+  "bridges": {
+    "dirtyfrag-android13-5.15-kernelsu.ko": {
+      "size": 14488,
+      "sha256": "cd5ae98cd54dcd8fe27b201ece3829fe96b6ed961ba22803fd072e420a679837",
+      "package": "me.weishu.kernelsu",
+      "command_sha256": "86f920d2a384f107c46bc7764d43e460c1c5e9f21539e72b5889a13347ec901d"
+    },
+    "dirtyfrag-android13-5.15-kernelsu-next.ko": {
+      "size": 14488,
+      "sha256": "cd83c41aca6f36052b87d7d5266a7615321f002625e601e634859c3ffcb8ac5c",
+      "package": "com.rifsxd.ksunext",
+      "command_sha256": "856c238760737ce4f7e5da06608fc720eed073f0597c10767911170ac73bd1a3"
+    },
+    "dirtyfrag-android13-5.15-resukisu.ko": {
+      "size": 14488,
+      "sha256": "8333717ddd408702444c81b70cd9603f472e6fc8e6c61191e0d178efff6dbcba",
+      "package": "org.bakasu.bakasu",
+      "command_sha256": "154a9a7287954c150d2bcc73f20685219ac9f6893e9fa095378c9a27415982d7"
+    },
+    "dirtyfrag-android13-5.15-kowsu.ko": {
+      "size": 14488,
+      "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e",
+      "package": "(default com.kowx712.supermanager)",
+      "command_sha256": "31e1bb7202475ab4ba5cf662c20ce3b8b6f5bbc8f7f39ca11c173eb5ee604ce2"
+    },
+    "dirtyfrag-android13-5.15-sukisu.ko": {
+      "size": 14488,
+      "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e",
+      "package": "(default com.sukisu.nova)",
+      "command_sha256": "31e1bb7202475ab4ba5cf662c20ce3b8b6f5bbc8f7f39ca11c173eb5ee604ce2"
+    }
+  },
+  "bridge_source": {
+    "path": "app/src/main/cpp/dirtyfrag/lkm/dfroot.c",
+    "size": 8606,
+    "sha256": "00b9686d65dce6d0b6ab2c303d5a19bd4c2b25cb26cd6f691c09c5ed344b30d2"
+  },
+  "bridge_upstream": {
+    "repo": "https://github.com/diabl0w/DFRoot",
+    "commit": "7a6513a",
+    "path": "lkm/dfroot.c",
+    "license": "GPL-2.0"
+  }
+}

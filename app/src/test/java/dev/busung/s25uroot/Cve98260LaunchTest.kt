@@ -59,8 +59,11 @@ class Cve98260LaunchTest {
         }
     }
 
-    private fun payloads(directory: File): VerifiedPayloads {
-        val profile = Cve98260Catalog.targetProfile()
+    private fun payloads(
+        directory: File,
+        flavor: KernelSuFlavor = KernelSuFlavor.Default,
+    ): VerifiedPayloads {
+        val profile = Cve98260Catalog.targetProfile(flavor)
         val exploit = File(directory, "exploit").apply { writeBytes(byteArrayOf(1, 2, 3)) }
         File(directory, Cve98260Catalog.PROFILE_FILE_NAME).writeText("release=${Cve98260Catalog.firmware.kernelRelease}\n")
         val daemon = File(directory, "ksud").apply { writeBytes(byteArrayOf(4, 5, 6)) }
@@ -107,6 +110,49 @@ class Cve98260LaunchTest {
         assertFalse(process.forced)
         assertFalse(uncertain)
         assertTrue(commands.any { it.startsWith("rm -f ${Cve98260Launch.REMOTE_EXPLOIT}") })
+    }
+
+    @Test fun chainOkWithParkedAliveHolderReturnsZeroWithoutKillingOrWritingJavaMarker() = runBlocking {
+        val commands = mutableListOf<String>()
+        var uncertain = false
+        val process = FakeProcess("ROOT DONE\nKSU_CHAIN_OK\n[!] failed-plant zombies held -- parking without reap\n", 1, initiallyAlive = true)
+        val launch = Cve98260Launch(
+            ceilings = RunCeilings(10_000, 10_000, 10_000),
+            log = {}, checkStop = {}, onUncertainTermination = { uncertain = true },
+            clock = { 0L }, shell = baseShell(commands),
+            stageFile = { _, _, i -> i.readBytes() },
+            exec = { _, _, _ -> process },
+        )
+        assertEquals(0, launch.run(payloads(tempDir())))
+        assertTrue(process.isAlive)
+        assertFalse(process.destroyed)
+        assertFalse(process.forced)
+        assertFalse(uncertain)
+        assertFalse(commands.any { it.startsWith("printf") })
+    }
+
+    @Test fun everySupportedFlavorPassesItsOwnRmguFlavorEnvWithoutKillingHolder() = runBlocking {
+        for (flavor in Cve98260Catalog.supportedFlavors) {
+            val dir = tempDir()
+            var env: Array<out String> = emptyArray()
+            val process = FakeProcess("[rmgu] bridge module load confirmed (report stage=3 ret=0)\nROOT DONE\nKSU_CHAIN_OK\n", 0, initiallyAlive = true)
+            val launch = Cve98260Launch(
+                ceilings = RunCeilings(10_000, 10_000, 10_000),
+                log = {}, checkStop = {}, onUncertainTermination = {},
+                clock = { 0L }, shell = baseShell(mutableListOf()),
+                stageFile = { _, _, i -> i.readBytes() },
+                exec = { _, e, _ -> env = e.orEmpty(); process },
+            )
+            assertEquals(0, launch.run(payloads(dir, flavor)))
+            assertTrue(env.contains("RMGU_FLAVOR=${flavor.id}"))
+            assertTrue(env.contains("CVE_KSU_MODE=1"))
+            assertTrue(process.isAlive)
+            assertFalse(process.destroyed)
+            assertFalse(process.forced)
+            assertTrue(flavor.id in setOf("kernelsu", "kernelsu-next", "resukisu", "kowsu", "sukisu"))
+        }
+        assertTrue(runCatching { Cve98260Launch.environment(Cve98260Launch.REMOTE_PROFILE, Cve98260Launch.REMOTE_PARKED, "evil") }.isFailure)
+        assertTrue(runCatching { Cve98260Launch.environment(Cve98260Launch.REMOTE_PROFILE, Cve98260Launch.REMOTE_PARKED, "kernelsu;id") }.isFailure)
     }
 
     @Test fun markerInconclusiveAfterConfirmedLoadReturnsZero() = runBlocking {

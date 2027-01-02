@@ -40,7 +40,9 @@ internal class Cve98260Launch(
         }
         Cve98260Catalog.requireExactProfile(payloads.profile)
         check(DfCatalog.isCve98260Payload(payloads.profile)) { "The selected profile is not CVE-2026-98260" }
-        check(payloads.profile.flavor == KernelSuFlavor.Default) { "A17 candidate supports KernelSU only" }
+        check(Cve98260Catalog.supportsFlavor(payloads.profile.flavor)) {
+            "A17 candidate does not support ${payloads.profile.flavor.label}"
+        }
         val profile = File(payloads.exploit.parentFile, Cve98260Catalog.PROFILE_FILE_NAME)
         require(payloads.exploit.isFile && payloads.exploit.canRead()) { "The bundled A17 exploit is unavailable" }
         require(profile.isFile && profile.canRead()) { "The bundled A17 profile is unavailable" }
@@ -59,16 +61,20 @@ internal class Cve98260Launch(
         check(prepared.exitCode == 0) { "Could not prepare the A17 staging directory: ${prepared.output}" }
         stageFile(REMOTE_EXPLOIT, "755", payloads.exploit.inputStream())
         stageFile(REMOTE_PROFILE, "644", profile.inputStream())
-        log("[*] CVE-2026-98260 staged through Shizuku for ${Cve98260Catalog.firmware.incremental}; KernelSU experimental candidate")
+        log(
+            "[*] CVE-2026-98260 staged through Shizuku for ${Cve98260Catalog.firmware.incremental}; " +
+                "${payloads.profile.flavor.label} android13-5.15 candidate",
+        )
 
         val process = exec(
             arrayOf(REMOTE_EXPLOIT),
-            environment(REMOTE_PROFILE, REMOTE_PARKED),
+            environment(REMOTE_PROFILE, REMOTE_PARKED, payloads.profile.flavor.id),
             REMOTE_DIRECTORY,
         )
         var uncertain = false
         var finished = false
         var loadConfirmed = false
+        var chainOk = false
         val pending = StringBuilder()
         var lastOutput = clock()
 
@@ -76,6 +82,7 @@ internal class Cve98260Launch(
             val text = line.trimEnd('\r')
             if (text.isNotEmpty()) log(text)
             if (text.contains("[rmgu] bridge module load confirmed")) loadConfirmed = true
+            if (text.trim() == "KSU_CHAIN_OK") chainOk = true
         }
 
         fun drain(stream: InputStream) {
@@ -105,6 +112,10 @@ internal class Cve98260Launch(
                 checkStop()
                 drain(process.inputStream)
                 drain(process.errorStream)
+                if (chainOk) {
+                    finished = true
+                    break
+                }
                 if (!process.isAlive) {
                     drain(process.inputStream)
                     drain(process.errorStream)
@@ -117,6 +128,14 @@ internal class Cve98260Launch(
                 delay(200)
             }
             if (pending.isNotEmpty()) note(pending.toString())
+            if (chainOk) {
+                // Native printed ROOT DONE / KSU_CHAIN_OK and then parks forever when earlier
+                // failed plants left held zombies (g_held > 0). That park is intentional zombie
+                // protection; waiting for process exit here only spins the UI until the silence
+                // deadline. Leave the holder alive and hand off to DfRunner verification.
+                log("[*] Native backend chain reported KSU_CHAIN_OK; holder left alive, verifying the backend")
+                return 0
+            }
             val code = process.exitValue()
             if (loadConfirmed && code == 2) {
                 log("[*] Bridge load was confirmed; native markers were inconclusive, verifying the backend")
@@ -158,13 +177,21 @@ internal class Cve98260Launch(
         const val REMOTE_PROFILE = "$REMOTE_DIRECTORY/rmgnext-cve98260.profile"
         const val REMOTE_PARKED = "$REMOTE_DIRECTORY/.rmgnext-cve98260-parked"
         private val BOOT_ID_PATTERN = Regex("[A-Za-z0-9-]{8,64}")
+        private val SUPPORTED_FLAVOR_IDS = setOf(
+            "kernelsu", "kernelsu-next", "resukisu", "kowsu", "sukisu",
+        )
 
-        fun environment(profilePath: String, parkedPath: String): Array<String> {
+        fun environment(
+            profilePath: String,
+            parkedPath: String,
+            flavorId: String = KernelSuFlavor.Default.id,
+        ): Array<String> {
             require(profilePath == REMOTE_PROFILE)
             require(parkedPath == REMOTE_PARKED)
+            require(flavorId in SUPPORTED_FLAVOR_IDS) { "Unsupported A17 flavor id: $flavorId" }
             return arrayOf(
                 "CVE98260_PROFILE=$REMOTE_PROFILE",
-                "RMGU_FLAVOR=kernelsu",
+                "RMGU_FLAVOR=$flavorId",
                 "CVE_KSU_MODE=1",
                 "CVE_PARKED_FILE=$REMOTE_PARKED",
                 "HOME=$REMOTE_DIRECTORY",

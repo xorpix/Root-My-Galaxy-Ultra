@@ -221,6 +221,21 @@ internal object KernelSuManager {
      * on the way to installing it, where a failed lookup is worth a message to the person who asked.
      */
     fun offeredRelease(context: Context, flavor: KernelSuFlavor): ManagerRelease {
+        // On the exact A17 build every backend bundles an RMGU android13-5.15 UAPI 7 driver
+        // with a specific matching manager build and signer. Offer that exact download by
+        // default rather than a built-in tag or stale payload-version lookup; a user-typed
+        // custom version override is still respected.
+        val a17 = Cve98260Catalog.specForCurrentDevice(flavor)
+        if (a17 != null) {
+            val offer = offeredManager(context, flavor)
+            if (offer.origin != ManagerOfferOrigin.Named || offer.version == a17.kernelSuVersion) {
+                return ManagerRelease(
+                    flavor = flavor,
+                    version = a17.kernelSuVersion,
+                    url = a17.manager.downloadUrl,
+                )
+            }
+        }
         val offer = offeredManager(context, flavor)
         if (offer.assetNameKnown) return flavor.defaultManagerRelease
         return flavor.defaultManagerRelease.copy(version = offer.version, url = releasePageUrl(flavor, offer.version))
@@ -293,6 +308,11 @@ internal object KernelSuManager {
         version: String?,
         onMessage: (String) -> Unit,
     ) {
+        val a17 = Cve98260Catalog.specForCurrentDevice(flavor)
+        if (a17 != null && (version.isNullOrBlank() || version.trim() == a17.kernelSuVersion)) {
+            onMain { view(context, a17.manager.downloadUrl) }
+            return
+        }
         val wanted = version?.trim().orEmpty().ifBlank { offeredManager(context, flavor).version }
         if (wanted == flavor.defaultManagerVersion && flavor.buildsUrl.isEmpty()) {
             onMain { view(context, flavor.defaultManagerRelease.url) }

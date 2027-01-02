@@ -1,5 +1,12 @@
 {
   "schema": 1,
+  "kmi": "android13-5.15",
+  "ddk": {
+    "repository": "ylarod/ddk-min",
+    "tag": "android13-5.15-20260828",
+    "manifest_sha256": "9e68cd9fcab748584755d31ba88ef134efc938dbde17f258c2652315f6cd81cd",
+    "uts_release": "5.15.202-android13-5.15.202_r00-dirty"
+  },
   "upstream": {
     "repo": "https://github.com/diabl0w/DFRoot",
     "commit": "7a6513a",
@@ -11,14 +18,37 @@
     "size": 8606,
     "sha256": "00b9686d65dce6d0b6ab2c303d5a19bd4c2b25cb26cd6f691c09c5ed344b30d2"
   },
-  "bridge": {
-    "package": "me.weishu.kernelsu",
-    "command_sha256": "86f920d2a384f107c46bc7764d43e460c1c5e9f21539e72b5889a13347ec901d"
-  },
+  "staged": "/data/user_de/0/dev.experimental.azhlroot",
   "images": {
+    "dirtyfrag-android13-5.15-kernelsu-next.ko": {
+      "size": 14488,
+      "sha256": "cd83c41aca6f36052b87d7d5266a7615321f002625e601e634859c3ffcb8ac5c",
+      "package": "com.rifsxd.ksunext",
+      "command_sha256": "856c238760737ce4f7e5da06608fc720eed073f0597c10767911170ac73bd1a3"
+    },
     "dirtyfrag-android13-5.15-kernelsu.ko": {
       "size": 14488,
-      "sha256": "94ac24c247b24e596ef22482dbe74c6b4c3cf898cba9b7479f894029b96d3509"
+      "sha256": "cd5ae98cd54dcd8fe27b201ece3829fe96b6ed961ba22803fd072e420a679837",
+      "package": "me.weishu.kernelsu",
+      "command_sha256": "86f920d2a384f107c46bc7764d43e460c1c5e9f21539e72b5889a13347ec901d"
+    },
+    "dirtyfrag-android13-5.15-kowsu.ko": {
+      "size": 14488,
+      "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e",
+      "package": "(default com.kowx712.supermanager)",
+      "command_sha256": "31e1bb7202475ab4ba5cf662c20ce3b8b6f5bbc8f7f39ca11c173eb5ee604ce2"
+    },
+    "dirtyfrag-android13-5.15-resukisu.ko": {
+      "size": 14488,
+      "sha256": "8333717ddd408702444c81b70cd9603f472e6fc8e6c61191e0d178efff6dbcba",
+      "package": "org.bakasu.bakasu",
+      "command_sha256": "154a9a7287954c150d2bcc73f20685219ac9f6893e9fa095378c9a27415982d7"
+    },
+    "dirtyfrag-android13-5.15-sukisu.ko": {
+      "size": 14488,
+      "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e",
+      "package": "(default com.sukisu.nova)",
+      "command_sha256": "31e1bb7202475ab4ba5cf662c20ce3b8b6f5bbc8f7f39ca11c173eb5ee604ce2"
     }
   }
 }

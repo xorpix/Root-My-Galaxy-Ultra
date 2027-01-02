@@ -115,7 +115,7 @@ internal object DfCatalog {
     /** Regional builds share verified payload bytes, while recording their own exact identity. */
     fun forDevice(bytes: ByteArray, snapshot: DeviceSnapshot): List<TargetProfile> {
         val bundled = parse(bytes)
-        if (Cve98260Catalog.matches(snapshot)) return listOf(Cve98260Catalog.targetProfile())
+        if (Cve98260Catalog.matches(snapshot)) return Cve98260Catalog.targetProfiles()
         val firmware = DfPort.firmwareFor(snapshot) ?: return bundled
         if (firmware == DfPort.fold7Firmware) {
             // Only the diabl0w daemon already has an Android 15 / 6.6 driver.

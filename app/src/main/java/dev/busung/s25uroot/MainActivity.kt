@@ -4790,7 +4790,10 @@ private fun SettingsPage(
                     position = SettingsCardPosition.Middle,
                     onClick = {
                         clickHaptic(view)
-                        if (kernelsuFlavor.rollingManagerRelease) {
+                        val a17Manager = Cve98260Catalog.specForCurrentDevice(kernelsuFlavor)
+                        if (a17Manager != null) {
+                            managerReleaseUriHandler.openUri(a17Manager.manager.downloadUrl)
+                        } else if (kernelsuFlavor.rollingManagerRelease) {
                             managerReleaseUriHandler.openUri(kernelsuFlavor.defaultManagerRelease.url)
                         } else {
                             managerVersionDraft = AppPreferences.managerVersion(context, kernelsuFlavor).orEmpty()
