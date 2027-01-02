@@ -44,6 +44,7 @@ PROFILES = (
     "S948BXXU7ZZLC.profile",
     "S948USQS7BZL5.profile",
     "S948USQU7ZZLC.profile",
+    "S741BXXS4AZL2.profile",
 )
 FLAVORS = ("kernelsu", "kernelsu-next", "resukisu", "kowsu", "sukisu")
 
@@ -69,8 +70,9 @@ def inputs() -> dict[str, object]:
         "sources": [source_record(CVE_DIR / name) for name in SOURCES],
         "profiles": [source_record(ASSET_DIR / "profiles" / name) for name in PROFILES],
         "bridges": [
-            binary_record(DF_DIR / "ko" / f"dirtyfrag-android16-6.12-{flavor}.ko")
-            for flavor in FLAVORS
+            *(binary_record(DF_DIR / "ko" / f"dirtyfrag-android16-6.12-{flavor}.ko")
+              for flavor in FLAVORS),
+            binary_record(DF_DIR / "ko" / "dirtyfrag-android15-6.6-kernelsu.ko"),
         ],
     }
 
@@ -92,6 +94,9 @@ def elf_checks(data: bytes) -> None:
         bridge = (DF_DIR / "ko" / f"dirtyfrag-android16-6.12-{flavor}.ko").read_bytes()
         if bridge not in data:
             raise ValueError(f"Output does not contain the unchanged {flavor} bridge")
+    bridge_66 = (DF_DIR / "ko" / "dirtyfrag-android15-6.6-kernelsu.ko").read_bytes()
+    if bridge_66 not in data:
+        raise ValueError("Output does not contain the unchanged android15-6.6 kernelsu bridge")
 
 
 def ndk_revision(ndk: Path) -> str:
@@ -196,6 +201,11 @@ def write_provenance(data: bytes) -> None:
                 "tested_by_upstream": False,
                 "rmgu_validated": "SM-S9480, issue #98, ci-1.5.6-199",
             },
+            "S741BXXS4AZL2": {
+                "source": "Samsung FUS SM-S741B EUX boot.img; offsets and BTF layouts verified on the exact kernel",
+                "boot_sha256": "2c5418778c1da0b76b5efaee80f32053ac0b53bb9d5c46fd431dbfd1486f72e7",
+                "tested_by_upstream": False,
+            },
         },
         "toolchain": {
             "ndk": NDK_VERSION,
@@ -223,7 +233,7 @@ def check() -> None:
         elf_checks(data)
     except ValueError as error:
         raise SystemExit(str(error)) from error
-    print(f"verified CVE-2026-99491 payload, {len(PROFILES)} profiles and {len(FLAVORS)} bridges")
+    print(f"verified CVE-2026-99491 payload, {len(PROFILES)} profiles and {len(FLAVORS) + 1} bridges")
 
 
 def main() -> int:

@@ -18,5 +18,6 @@ RMGU_KO rmgu_ko_kernelsu_next, "ko/dirtyfrag-android16-6.12-kernelsu-next.ko"
 RMGU_KO rmgu_ko_resukisu, "ko/dirtyfrag-android16-6.12-resukisu.ko"
 RMGU_KO rmgu_ko_kowsu, "ko/dirtyfrag-android16-6.12-kowsu.ko"
 RMGU_KO rmgu_ko_sukisu, "ko/dirtyfrag-android16-6.12-sukisu.ko"
+RMGU_KO rmgu_ko_kernelsu_66, "ko/dirtyfrag-android15-6.6-kernelsu.ko"
 
 .section .note.GNU-stack,"",%progbits

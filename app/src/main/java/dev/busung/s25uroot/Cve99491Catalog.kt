@@ -12,12 +12,14 @@ import java.security.MessageDigest
  * Any other S26 Ultra uname with the same GKI prebuilt id shares that
  * prebuilt's offsets. Staging rewrites only the `release=` line so the
  * native check still sees the running kernel. A different prebuilt is
- * refused rather than given these offsets.
+ * refused rather than given these offsets. The Linux 6.6 S26 FE profile
+ * (S741BXXS4AZL2) is exact-release-only and never shares offsets by uname
+ * prebuilt pattern.
  */
 internal object Cve99491Catalog {
     const val EXPLOIT_ASSET = "asset://cve99491/exploit"
-    const val EXPLOIT_SIZE = 546096L
-    const val EXPLOIT_SHA256 = "947b77751b20fc269e1ebc968c2b1edf795554939b0e453d8e4bd35aea538f31"
+    const val EXPLOIT_SIZE = 559504L
+    const val EXPLOIT_SHA256 = "0345eee7a50e1d69042a1ef1ad72d90c1da3d64133ed6cb300a063e08bff262c"
     const val PROFILE_FILE_NAME = "cve99491.profile"
 
     val route = ExploitRoutePolicy(
@@ -83,6 +85,13 @@ internal object Cve99491Catalog {
             release = "6.12.69-android16-6-pef2bbf9-abogkiS947BXXU7ZZLC-4k",
             sha256 = "339fd75c62cb010ccbdd4d484581de8611720a4c01a6619e50eb23848784d340",
         ),
+        // S26 FE SM-S741B (issue #113): exact build only, KernelSU-only bridge pair.
+        // Unverified on RMGU (tested=0).
+        RuntimeProfile(
+            build = "S741BXXS4AZL2",
+            release = "6.6.127-android15-8-abogkiS741BXXS4AZL2-4k",
+            sha256 = "48f3d81d63465302112bb8ea13fbc8eb075d8e081092744c2c2b28fc73a5b6d8",
+        ),
     )
 
     /** `6.12.69-android16-<n>-p<hex>-abogkiвЂ¦-4k`, capturing the GKI prebuilt id. */
@@ -106,7 +115,9 @@ internal object Cve99491Catalog {
         // binds the exact observed device identity before staging.
         val prebuilt = gkiPrebuilt(firmware.kernelRelease)
         return runtime.takeIf {
-            firmware.incremental.isNotBlank() && prebuilt != null && prebuilt == gkiPrebuilt(runtime.release)
+            firmware.incremental.isNotBlank() &&
+                (firmware.kernelRelease == runtime.release ||
+                    (prebuilt != null && prebuilt == gkiPrebuilt(runtime.release)))
         }
     }
 

@@ -17,6 +17,11 @@
       "boot_sha256": "ada3e9e610c32ecfbda6b5b0659eab6808ea6f26c19562bfd7cea64afd060248",
       "tested_by_upstream": false,
       "rmgu_validated": "SM-S9480, issue #98, ci-1.5.6-199"
+    },
+    "S741BXXS4AZL2": {
+      "source": "Samsung FUS SM-S741B EUX boot.img; offsets and BTF layouts verified on the exact kernel",
+      "boot_sha256": "2c5418778c1da0b76b5efaee80f32053ac0b53bb9d5c46fd431dbfd1486f72e7",
+      "tested_by_upstream": false
     }
   },
   "toolchain": {
@@ -27,8 +32,8 @@
   "sources": [
     {
       "path": "app/src/main/cpp/cve99491/exp.c",
-      "size": 73500,
-      "sha256": "da058a7f49e3c6d9e76ad5ea4265875316474374f4296621362194b7ffc01e91"
+      "size": 73578,
+      "sha256": "a2cb233bbc4aa80e6525307a08da592a85f7acce1508628b8eee425defe3b42b"
     },
     {
       "path": "app/src/main/cpp/cve99491/hold.c",
@@ -52,13 +57,13 @@
     },
     {
       "path": "app/src/main/cpp/cve99491/rmgu_endgame.c",
-      "size": 8478,
-      "sha256": "84b1f8aaf5cf067b973f0f4247e0dbd7ec3c489c4818f546716782a787be1d77"
+      "size": 9347,
+      "sha256": "29db295204fc244f929168e076684d9acd824af429ae73ff5c81ababc83a20d3"
     },
     {
       "path": "app/src/main/cpp/cve99491/ko_images.S",
-      "size": 772,
-      "sha256": "b026c45ba5ac17980bbd9ff91949d973f45479787bed990ac59d24f0c0911f78"
+      "size": 842,
+      "sha256": "02da3cbcb40f9d7e5a46deb9d60423a79c8b61d42cac4a024340cdc48289e5d7"
     }
   ],
   "profiles": [
@@ -101,6 +106,11 @@
       "path": "app/src/main/assets/cve99491/profiles/S948USQU7ZZLC.profile",
       "size": 671,
       "sha256": "df628e361b707c4f86936bcb1df57e16f4ac67f367268f798d87b7c2cd2f37f0"
+    },
+    {
+      "path": "app/src/main/assets/cve99491/profiles/S741BXXS4AZL2.profile",
+      "size": 656,
+      "sha256": "48f3d81d63465302112bb8ea13fbc8eb075d8e081092744c2c2b28fc73a5b6d8"
     }
   ],
   "bridges": [
@@ -128,11 +138,16 @@
       "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android16-6.12-sukisu.ko",
       "size": 13544,
       "sha256": "49328862e219ae4a3ad0e354729489f5490758d0d8e7c0622e757ec336977041"
+    },
+    {
+      "path": "app/src/main/cpp/dirtyfrag/ko/dirtyfrag-android15-6.6-kernelsu.ko",
+      "size": 13072,
+      "sha256": "a0dbb9db889b345256f6c2434c290bf5892b98f96f56550ef05f111baaddeb97"
     }
   ],
   "output": {
     "path": "app/src/main/assets/cve99491/exploit",
-    "size": 546096,
-    "sha256": "947b77751b20fc269e1ebc968c2b1edf795554939b0e453d8e4bd35aea538f31"
+    "size": 559504,
+    "sha256": "0345eee7a50e1d69042a1ef1ad72d90c1da3d64133ed6cb300a063e08bff262c"
   }
 }
