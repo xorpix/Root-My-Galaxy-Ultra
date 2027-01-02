@@ -230,8 +230,11 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
     private val mutableHistory = MutableStateFlow(
         historyStore.closeInterruptedRuns(RunInFlight.holder(application)),
     )
-    private val mutableTargetCatalog = MutableStateFlow(TargetCatalogUiState())
+    // Starts in loading rather than empty-and-idle: Settings' Run plan and CVE checks read this list,
+    // and before the first load finishes an empty idle state would claim no profile matches the device.
+    private val mutableTargetCatalog = MutableStateFlow(TargetCatalogUiState(loading = true))
     private var discoveryJob: Job? = null
+    private var targetCatalogJob: Job? = null
     private var installJob: Job? = null
 
     /**
@@ -342,6 +345,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         refresh()
+        loadTargetCatalog()
     }
 
     fun refresh() {
@@ -413,12 +417,15 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun loadTargetCatalog() {
-        if (mutableTargetCatalog.value.loading) return
-        viewModelScope.launch(Dispatchers.IO) {
-            mutableTargetCatalog.value = TargetCatalogUiState(loading = true)
+        if (targetCatalogJob?.isActive == true) return
+        // Published synchronously so a caller between here and the coroutine's first dispatch cannot
+        // read a stale idle/empty state and conclude the device has no profile.
+        mutableTargetCatalog.value = mutableTargetCatalog.value.copy(loading = true, error = null)
+        targetCatalogJob = viewModelScope.launch(Dispatchers.IO) {
             mutableTargetCatalog.value = try {
                 val catalog = repository.loadCatalog()
                 TargetCatalogUiState(
+                    loading = false,
                     profiles = catalog.targets.sortedWith(
                         compareBy(
                             TargetProfile::displayName,
