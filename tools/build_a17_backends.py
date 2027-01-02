@@ -484,7 +484,8 @@ def build_bridges(work: Path, out: Path) -> None:
         shutil.copy2(df.LKM_DIR / "Makefile", w / "Makefile")
         env = os.environ.copy()
         env["PATH"] = str(CLANG_BIN) + os.pathsep + env["PATH"]
-        run_logged(["make", "KDIR=" + str(KDIR), "OBJCOPY=" + str(CLANG_BIN / "llvm-objcopy")],
+        run_logged(["make", "KDIR=" + str(KDIR), "OBJCOPY=" + str(CLANG_BIN / "llvm-objcopy"),
+                    "CONFIG_DEBUG_INFO_BTF_MODULES="],
                    cwd=w, env=env, log_path=bdir / f"bridge-{tag}.log")
         data = (w / "dfroot.ko").read_bytes()
         check_ko(data)
