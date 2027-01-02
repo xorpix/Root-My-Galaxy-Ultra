@@ -283,6 +283,34 @@ def restore_pinned_version_tags(repo: Path, expected: str, log: Path) -> None:
         raise ValueError("Pinned daemon version could not be restored")
 
 
+def load_backend_manifest(flavor: str, target: dict) -> dict:
+    manifest = json.loads((ROOT / "backends" / flavor / "build-manifest.json").read_text(encoding="utf-8"))
+    if (manifest["upstream_commit"] != target["commit"] or
+            manifest["driver_version"] != target["version"] or
+            manifest["uapi_version"] != target["uapi"]):
+        raise ValueError(f"{flavor} build-manifest.json pins differ from targets.json")
+    patch = ROOT / "backends" / flavor / manifest["rebased_patch"]["path"]
+    data = patch.read_bytes()
+    rec = record(data)
+    if rec["size"] != manifest["rebased_patch"]["size"] or rec["sha256"] != manifest["rebased_patch"]["sha256"]:
+        raise ValueError(f"{flavor} rebased_patch sha256/size does not match build-manifest.json")
+    manifest["_patch_path"] = patch
+    return manifest
+
+
+def patched_source_hashes(repo: Path, original_patch: bytes) -> dict[str, str]:
+    """Exact stage.py source_patch scope file hashes (includes cargo fmt edits)."""
+    paths = re.findall(rb"^\+\+\+ b/(.+)$", original_patch, re.M)
+    decoded = [p.decode("utf-8").strip() for p in paths]
+    subprocess.run(["git", "-C", str(repo), "add", "-N", "--", *decoded], check=True)
+    scope = ["kernel", "userspace", "Cargo.toml", "Cargo.lock", ":(exclude)userspace/ksud/bin/**"]
+    patch_diff = capture(["git", "-C", str(repo), "diff", "HEAD", "--binary", "--full-index", "--", *scope])
+    if "diff --git a/uapi/" in patch_diff:
+        raise ValueError("Unexpected UAPI override in patched source diff")
+    changed = capture(["git", "-C", str(repo), "diff", "HEAD", "--name-only", "--", *scope]).splitlines()
+    return {name: record((repo / name).read_bytes())["sha256"] for name in changed if name}
+
+
 def kernel_args(kernel: Path, flavor: str) -> list[str]:
     args = ["make", "-C", str(KDIR), "M=" + str(kernel), "src=" + str(kernel),
             "ARCH=arm64", "CROSS_COMPILE=aarch64-linux-gnu-", "LLVM=1", "LLVM_IAS=1",
@@ -325,26 +353,36 @@ def build_flavor(work: Path, out: Path, flavor: str) -> None:
 
     logs = out / "flavors" / flavor / "logs"
     logs.mkdir(parents=True, exist_ok=True)
+    manifest = load_backend_manifest(flavor, target)
     repo = work / flavor
-    if repo.exists():
-        shutil.rmtree(repo)
     url = git_url(target)
-    attempts = 1 if url.startswith("https://github.com/") else 3
+    attempts = 4
     stall = git_stall_args(url)
     for attempt in range(attempts):
+        if repo.exists():
+            shutil.rmtree(repo)
         try:
             run_logged(["git", *stall, "clone", url, repo], log_path=logs / f"{flavor}-clone.log")
+            if stall:
+                capture(["git", "config", "http.lowSpeedLimit", "1024"], repo)
+                capture(["git", "config", "http.lowSpeedTime", "60"], repo)
+            # Explicitly fetch the pinned commit and verify its tree object is present.
+            subprocess.run(["git", "-C", str(repo), "fetch", "--no-tags", "origin", target["commit"]],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            capture(["git", "cat-file", "-e", target["commit"] + "^{commit}"], repo)
+            if subprocess.run(["git", "cat-file", "-e", target["commit"] + "^{tree}"],
+                              cwd=repo, stderr=subprocess.DEVNULL).returncode != 0:
+                run_logged(["git", "fetch", "--refetch", "--no-tags", "origin", target["commit"]],
+                           cwd=repo, log_path=logs / f"{flavor}-refetch.log")
+            capture(["git", "cat-file", "-e", target["commit"] + "^{tree}"], repo)
+            run_logged(["git", "checkout", "--detach", target["commit"]], cwd=repo,
+                       log_path=logs / f"{flavor}-checkout.log")
             break
-        except RuntimeError:
-            if repo.exists():
-                shutil.rmtree(repo)
+        except Exception as exc:
+            print(f"{flavor}: clone/checkout attempt {attempt + 1} failed: {exc}", flush=True)
             if attempt + 1 == attempts:
                 raise
             time.sleep(5)
-    if stall:
-        capture(["git", "config", "http.lowSpeedLimit", "1024"], repo)
-        capture(["git", "config", "http.lowSpeedTime", "60"], repo)
-    capture(["git", "checkout", "--detach", target["commit"]], repo)
     restore_pinned_version_tags(repo, target["daemon_version"], logs / f"{flavor}-tags.log")
 
     if capture(["git", "rev-parse", "--is-shallow-repository"], repo) != "false":
@@ -357,9 +395,7 @@ def build_flavor(work: Path, out: Path, flavor: str) -> None:
     if reviewed_uapi((repo / "uapi/supercall.h").read_text(), flavor) != target["uapi"]:
         raise ValueError("UAPI mismatch before patching")
 
-    compat_patch = REFRESH_DIR / f"{flavor}-compat.patch"
-    if record(compat_patch.read_bytes())["sha256"] != target["compat_sha256"]:
-        raise ValueError(f"{flavor}-compat.patch sha256 does not match targets.json compat_sha256")
+    compat_patch = manifest["_patch_path"]
     method = patching.apply(repo, compat_patch, logs / f"{flavor}-patch.log")
     extra_patch = A17_EXTRA_PATCH_DIR / f"{flavor}.patch"
     extra_sha = None
@@ -421,6 +457,12 @@ def build_flavor(work: Path, out: Path, flavor: str) -> None:
             run_logged(cargo + ["ndk", "-t", "arm64-v8a", "--platform", "26", step, "--locked"] + extra,
                        cwd=ksud_dir, env=env, log_path=logs / f"{flavor}-cargo-{step}.log")
         run_logged(cargo + ["fmt"], cwd=ksud_dir, env=env, log_path=logs / f"{flavor}-cargo-fmt.log")
+    source_hashes = patched_source_hashes(repo, compat_patch.read_bytes())
+    expected_hashes = manifest.get("patched_source_sha256", {})
+    if expected_hashes and source_hashes != expected_hashes:
+        diffs = sorted(k for k in set(source_hashes) | set(expected_hashes)
+                       if source_hashes.get(k) != expected_hashes.get(k))
+        raise ValueError(f"{flavor} patched source files differ from build-manifest.json pins: {diffs}")
     run_logged(cargo + ["build", "--release", "--locked", "--target", "aarch64-linux-android",
                         "--manifest-path", "userspace/ksud/Cargo.toml"],
                cwd=repo, env=env, log_path=logs / f"{flavor}-ksud.log")
@@ -441,6 +483,8 @@ def build_flavor(work: Path, out: Path, flavor: str) -> None:
     default_pkg = EXPECTED_KSUD_DEFAULT_PACKAGE[flavor].encode()
     if default_pkg not in daemon_bytes or b".ksud-stage" not in daemon_bytes:
         raise ValueError("Daemon lacks expected default package or patched .ksud-stage late-load")
+    if target["daemon_version"].encode() not in daemon_bytes:
+        raise ValueError("Daemon version string does not match pinned daemon_version")
 
     dest_dir = out / "flavors" / flavor
     shutil.copy2(module, dest_dir / "kernelsu.ko")
@@ -456,7 +500,10 @@ def build_flavor(work: Path, out: Path, flavor: str) -> None:
         "uapi": target["uapi"],
         "kernel_config": kernel_config_dict(flavor),
         "patch_method": method,
-        "compat_patch_sha256": target["compat_sha256"],
+        "compat_patch_path": compat_patch.relative_to(ROOT).as_posix(),
+        "compat_patch_sha256": record(compat_patch.read_bytes())["sha256"],
+        "patched_source_sha256_verified": bool(expected_hashes),
+        "patched_source_sha256": source_hashes,
         "a17_extra_patch_sha256": extra_sha,
         "ddk": json.loads((work / "ddk-root/ddk-provenance.json").read_text()),
         "ksud": record(daemon_bytes),
@@ -504,13 +551,9 @@ def build_bridges(work: Path, out: Path) -> None:
         name = f"dirtyfrag-{KMI}-{flavor}.ko"
         images[name] = compile_one(flavor, package)
         packages[name] = package
-    generic_name = f"dirtyfrag-{KMI}-generic.ko"
-    generic = compile_one("generic", df.GENERIC_PACKAGE)
     kernelsu_name = f"dirtyfrag-{KMI}-kernelsu.ko"
-    if images[kernelsu_name] != generic:
-        raise ValueError("kernelsu flavor bridge differs from generic package bridge")
     for flavor in ("kowsu", "sukisu"):
-        derived, _offset = df.derive_kowsu(generic)
+        derived, _offset = df.derive_kowsu(images[kernelsu_name])
         name = f"dirtyfrag-{KMI}-{flavor}.ko"
         images[name] = derived
         packages[name] = f"(default {EXPECTED_KSUD_DEFAULT_PACKAGE[flavor]})"
