@@ -560,7 +560,7 @@ index aa90197157c3f4fb391a7d29e01474f1b7daa8f7..b824ed9c23a1d3709d94f502f9a386d8
      return ret;
  }
 diff --git a/kernel/feature/selinux_hide/selinux_hide_auto.c b/kernel/feature/selinux_hide/selinux_hide_auto.c
-index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203996238fb 100644
+index df66ec6f0bfb14c4c34ce7ae3aa2a274faa952a6..46504d715c09410906a8c9b6049555ae4d88f8a8 100644
 --- a/kernel/feature/selinux_hide/selinux_hide_auto.c
 +++ b/kernel/feature/selinux_hide/selinux_hide_auto.c
 @@ -16,6 +16,8 @@
@@ -571,8 +571,8 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 +#include <linux/xarray.h>
  
  #include <ss/context.h>
- #include <ss/mls.h>
-@@ -360,6 +362,10 @@ static u32 ptrace_parent_sid(void)
+ #include <ss/sidtab.h>
+@@ -400,6 +402,10 @@ static u32 ptrace_parent_sid(void)
      return sid;
  }
  
@@ -583,7 +583,7 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
  #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0) || defined(KSU_COMPAT_SETPROCATTR_USE_NEW_PROTOTYPE)
  int __nocfi ksu_handle_selinux_setprocattr(const char *name, void *value, size_t size)
  #else
-@@ -584,6 +590,12 @@ static int selinux_hide_init_setxattr()
+@@ -624,6 +630,12 @@ static int selinux_hide_init_setxattr()
  {
      int ret;
  
@@ -596,10 +596,11 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
      ret = ksu_selinux_superblock_init();
      if (ret)
          return ret;
-@@ -626,6 +638,274 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
-     return ret;
+@@ -859,23 +871,298 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
+     return 0;
  }
  
+-static int hook_selinux_write(write_op_fn *slot, write_op_fn *orig, write_op_fn fn)
 +/*
 + * The pointer writes below are what a stock KernelSU does here, and on this
 + * target the kernel refuses them: the slots this feature patches -
@@ -626,7 +627,7 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 +
 +    if (xa_load(&sel_hide_probe_guard, (unsigned long)current))
 +        return false;
-+    old = xa_store(&sel_hide_probe_guard, (unsigned long)current, current, GFP_KERNEL);
++    old = xa_store(&sel_hide_probe_guard, (unsigned long)current, current, GFP_ATOMIC);
 +    return !IS_ERR(old);
 +}
 +
@@ -697,6 +698,27 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 +    .pre_handler = sel_hide_access_write_pre,
 +};
 +
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0) || defined(KSU_COMPAT_HAS_SIDTAB_HASH_STATS)
++static ssize_t __nocfi sel_hide_read_sidtab_stats_tramp(struct file *filp, char __user *buf, size_t count, loff_t *ppos)
++{
++    ssize_t ret = my_sel_read_sidtab_hash_stats(filp, buf, count, ppos);
++    sel_hide_guard_exit();
++    return ret;
++}
++
++static int sel_hide_sidtab_stats_pre(struct kprobe *p, struct pt_regs *regs)
++{
++    if (!ksu_selinux_hide_enabled || !sel_hide_guard_enter())
++        return 0;
++    instruction_pointer_set(regs, (unsigned long)sel_hide_read_sidtab_stats_tramp);
++    return 1;
++}
++
++static struct kprobe sel_hide_sidtab_stats_kprobe = {
++    .pre_handler = sel_hide_sidtab_stats_pre,
++};
++#endif
++
 +/*
 + * Register @kp on the function @target. The raw address is tried first; a
 + * kernel that only accepts symbol-based addresses gets the name looked up and
@@ -738,12 +760,13 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 + * which is how ksu_selinux_hide_unhook() picks the way back.
 + */
 +static int sel_hide_route_slot(struct kprobe *kp, void **slot, void *replacement, void *original, const char *what)
-+{
+ {
+-    if (*slot == fn)
 +    int ret = ksu_patch_text(slot, &replacement, sizeof(replacement), KSU_PATCH_TEXT_FLUSH_DCACHE);
 +
 +    if (!ret) {
 +        pr_info("selinux_hide: %s: slot patched\n", what);
-+        return 0;
+         return 0;
 +    }
 +
 +    pr_warn("selinux_hide: %s: patch_text refused (%d), diverting with a kprobe\n", what, ret);
@@ -763,7 +786,13 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 +    sel_hide_guard_exit();
 +    return ret;
 +}
-+
+ 
+-    bool saved_orig = !READ_ONCE(*orig);
+-    if (saved_orig)
+-        WRITE_ONCE(*orig, *slot);
+-    int ret = ksu_patch_text(slot, &fn, sizeof(fn), KSU_PATCH_TEXT_FLUSH_DCACHE);
+-    if (ret && saved_orig)
+-        WRITE_ONCE(*orig, NULL);
 +static int sel_hide_setprocattr_pre(struct kprobe *p, struct pt_regs *regs)
 +{
 +    if (!ksu_selinux_hide_enabled || !sel_hide_guard_enter())
@@ -805,9 +834,9 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 +        pr_err("selinux_hide: setprocattr: kprobe err: %d\n", ret);
 +        orig_selinux_setprocattr = NULL;
 +    }
-+    return ret;
-+}
-+
+     return ret;
+ }
+ 
 +#endif
 +
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
@@ -870,13 +899,20 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 +
  static void hook_selinux_status_open()
  {
-     if (orig_sel_open_handle_status)
-@@ -643,11 +923,15 @@ static void hook_selinux_status_open()
+-    if (sel_open_handle_status_slot && *sel_open_handle_status_slot == my_sel_open_handle_status)
++    if (sel_hide_status_open_kprobe.addr || (sel_open_handle_status_slot && *sel_open_handle_status_slot == my_sel_open_handle_status))
+         return;
+     if (!sel_open_handle_status_slot) {
+ #ifdef CONFIG_KALLSYMS_ALL
+@@ -890,16 +1177,17 @@ static void hook_selinux_status_open()
          }
          sel_open_handle_status_slot = &ops->open;
      }
 -    sel_open_handle_status_fn new_fn = my_sel_open_handle_status;
-     orig_sel_open_handle_status = *sel_open_handle_status_slot;
+-    bool saved_orig = !READ_ONCE(orig_sel_open_handle_status);
+-    if (saved_orig)
++    if (!READ_ONCE(orig_sel_open_handle_status))
+         WRITE_ONCE(orig_sel_open_handle_status, *sel_open_handle_status_slot);
 -    int ret = ksu_patch_text(sel_open_handle_status_slot, &new_fn, sizeof(new_fn), KSU_PATCH_TEXT_FLUSH_DCACHE);
 +    if (!orig_sel_open_handle_status) {
 +        pr_err("selinux_hide: sel_open_handle_status is NULL, fake status will not work\n");
@@ -888,40 +924,61 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
      if (ret) {
 -        pr_err("selinux_hide: init: patch_text sel_open_handle_status err: %d\n", ret);
          sel_open_handle_status_slot = NULL;
-         orig_sel_open_handle_status = NULL;
+-        if (saved_orig)
+-            WRITE_ONCE(orig_sel_open_handle_status, NULL);
      }
-@@ -661,7 +945,11 @@ extern int ksu_unregister_setxattr_lsm_hook(void *data);
+ }
+ 
+@@ -911,23 +1199,32 @@ extern int ksu_unregister_setxattr_lsm_hook(void *data);
  static void ksu_selinux_hide_unhook()
  {
      int ret;
--    if (orig_context_write) {
+-    // Keep originals for callbacks already dispatched or left installed after a failed restore
+-    if (context_write && *context_write == my_write_context) {
++    // Keep originals valid for callbacks already dispatched or left installed after a failed restore
 +    if (sel_hide_context_write_kprobe.addr) {
 +        unregister_kprobe(&sel_hide_context_write_kprobe);
 +        sel_hide_context_write_kprobe.addr = NULL;
-+        orig_context_write = NULL;
-+    } else if (orig_context_write) {
++    } else if (context_write && orig_context_write && *context_write == my_write_context) {
          ret =
              ksu_patch_text(context_write, &orig_context_write, sizeof(orig_context_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
-         orig_context_write = NULL;
-@@ -669,16 +957,30 @@ static void ksu_selinux_hide_unhook()
+         if (ret) {
              pr_err("selinux_hide: exit: patch_text context_write err: %d\n", ret);
          }
      }
--    if (orig_access_write) {
+-    if (access_write && *access_write == my_write_access) {
 +    if (sel_hide_access_write_kprobe.addr) {
 +        unregister_kprobe(&sel_hide_access_write_kprobe);
 +        sel_hide_access_write_kprobe.addr = NULL;
-+        orig_access_write = NULL;
-+    } else if (orig_access_write) {
++    } else if (access_write && orig_access_write && *access_write == my_write_access) {
          ret = ksu_patch_text(access_write, &orig_access_write, sizeof(orig_access_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
-         orig_access_write = NULL;
          if (ret) {
              pr_err("selinux_hide: exit: patch_text access_write err: %d\n", ret);
          }
      }
-+    // The status-open hook is not undone here: upstream keeps it for the boot
-+    // and the replacement checks the enabled flag itself, so a disabled feature
-+    // still answers like the stock kernel.
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0) || defined(KSU_COMPAT_HAS_SIDTAB_HASH_STATS)
+-    if (sel_read_sidtab_hash_stats_slot && READ_ONCE(orig_sel_read_sidtab_hash_stats) &&
+-        *sel_read_sidtab_hash_stats_slot == my_sel_read_sidtab_hash_stats) {
++    if (sel_hide_sidtab_stats_kprobe.addr) {
++        unregister_kprobe(&sel_hide_sidtab_stats_kprobe);
++        sel_hide_sidtab_stats_kprobe.addr = NULL;
++    } else if (sel_read_sidtab_hash_stats_slot && READ_ONCE(orig_sel_read_sidtab_hash_stats) &&
++               *sel_read_sidtab_hash_stats_slot == my_sel_read_sidtab_hash_stats) {
+         sel_read_sidtab_hash_stats_fn orig_read = READ_ONCE(orig_sel_read_sidtab_hash_stats);
+ 
+         ret =
+@@ -937,7 +1234,7 @@ static void ksu_selinux_hide_unhook()
+         }
+     }
+ #endif
+-    if (sel_open_handle_status_slot && *sel_open_handle_status_slot == my_sel_open_handle_status) {
++    if (sel_open_handle_status_slot && orig_sel_open_handle_status && *sel_open_handle_status_slot == my_sel_open_handle_status) {
+         ret = ksu_patch_text(sel_open_handle_status_slot, &orig_sel_open_handle_status,
+                              sizeof(orig_sel_open_handle_status), KSU_PATCH_TEXT_FLUSH_DCACHE);
+         if (ret) {
+@@ -945,8 +1242,15 @@ static void ksu_selinux_hide_unhook()
+         }
+     }
  #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
 -    ksu_lsm_unhook(&selinux_setprocattr_hook);
 -    ksu_lsm_unhook(&selinux_inode_setxattr_hook);
@@ -937,15 +994,13 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
  #elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) || defined(KSU_COMPAT_HAS_LIST_OF_LSM_HOOKS)
      if (ksu_orig_setprocattr) {
          ret = ksu_patch_text((void *)selinux_setprocattr_hook_ptr, &ksu_orig_setprocattr, sizeof(ksu_orig_setprocattr),
-@@ -853,34 +1155,33 @@ static int ksu_selinux_hide_hook(void)
- 
-     context_write = &selinux_write_op[SEL_CONTEXT];
+@@ -1123,17 +1427,23 @@ static int ksu_selinux_hide_hook(void)
      pr_info("selinux_hide: context_write: 0x%lx [%pSb]\n", (unsigned long)*context_write, *context_write);
--    write_op_fn my = my_write_context;
-     orig_context_write = *context_write;
      // Keep backup once hooks may run, including failed enable attempts
      ksu_selinux_hide_keep_backup = true;
--    ret = ksu_patch_text(context_write, &my, sizeof(my), KSU_PATCH_TEXT_FLUSH_DCACHE);
+-    ret = hook_selinux_write(context_write, &orig_context_write, my_write_context);
++    if (!READ_ONCE(orig_context_write))
++        WRITE_ONCE(orig_context_write, *context_write);
 +    ret = sel_hide_route_slot(&sel_hide_context_write_kprobe, (void **)context_write, (void *)my_write_context,
 +                              orig_context_write, "context_write");
      if (ret) {
@@ -956,9 +1011,9 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
  
      access_write = &selinux_write_op[SEL_ACCESS];
      pr_info("selinux_hide: access_write: 0x%lx [%pSb]\n", (unsigned long)*access_write, *access_write);
--    my = my_write_access;
-     orig_access_write = *access_write;
--    ret = ksu_patch_text(access_write, &my, sizeof(my), KSU_PATCH_TEXT_FLUSH_DCACHE);
+-    ret = hook_selinux_write(access_write, &orig_access_write, my_write_access);
++    if (!READ_ONCE(orig_access_write))
++        WRITE_ONCE(orig_access_write, *access_write);
 +    ret = sel_hide_route_slot(&sel_hide_access_write_kprobe, (void **)access_write, (void *)my_write_access,
 +                              orig_access_write, "access_write");
      if (ret) {
@@ -966,6 +1021,32 @@ index 5ee0c697f348126b9a4cf0128857e6f9e34242b9..bf9f6105eeb4dfaaf237e0b233ca4203
 +        orig_access_write = NULL;
          goto unhook;
      }
+ 
+@@ -1152,18 +1462,12 @@ static int ksu_selinux_hide_hook(void)
+             pr_warn("selinux_hide: sel_sidtab_hash_stats_ops not found\n");
+     }
+     if (sel_read_sidtab_hash_stats_slot && *sel_read_sidtab_hash_stats_slot != my_sel_read_sidtab_hash_stats) {
+-        sel_read_sidtab_hash_stats_fn my_read = my_sel_read_sidtab_hash_stats;
+-        bool saved_orig = false;
+-
+-        if (!READ_ONCE(orig_sel_read_sidtab_hash_stats)) {
++        if (!READ_ONCE(orig_sel_read_sidtab_hash_stats))
+             WRITE_ONCE(orig_sel_read_sidtab_hash_stats, *sel_read_sidtab_hash_stats_slot);
+-            saved_orig = true;
+-        }
+-        ret = ksu_patch_text(sel_read_sidtab_hash_stats_slot, &my_read, sizeof(my_read), KSU_PATCH_TEXT_FLUSH_DCACHE);
++        ret = sel_hide_route_slot(&sel_hide_sidtab_stats_kprobe, (void **)sel_read_sidtab_hash_stats_slot,
++                                  (void *)my_sel_read_sidtab_hash_stats, orig_sel_read_sidtab_hash_stats,
++                                  "sel_read_sidtab_hash_stats");
+         if (ret) {
+-            pr_err("selinux_hide: init: patch_text sel_read_sidtab_hash_stats err: %d\n", ret);
+-            if (saved_orig)
+-                WRITE_ONCE(orig_sel_read_sidtab_hash_stats, NULL);
+             goto unhook;
+         }
+     }
+@@ -1171,13 +1475,12 @@ static int ksu_selinux_hide_hook(void)
+ #endif
  
  #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
 -    ret = ksu_lsm_hook(&selinux_setprocattr_hook);
@@ -1716,10 +1797,10 @@ index 888ffdb2f59651fb4ac59872db2b40460249f6ae..9ae54eb8053f49e5207e584db2e8c8aa
      },
  
 diff --git a/userspace/ksud/src/android/late_load/mod.rs b/userspace/ksud/src/android/late_load/mod.rs
-index 4751fb92a87bb40fc85ef20059f7ab1d32d10c73..b28a00a13760f01ff672ad56462b0b8006efd1e9 100644
+index 83b05cca7e2914ea02b723a01ee021c634a47d3e..b91acf66cec3137e18f6fa6cd3b626c9998c69d2 100644
 --- a/userspace/ksud/src/android/late_load/mod.rs
 +++ b/userspace/ksud/src/android/late_load/mod.rs
-@@ -45,10 +45,17 @@ fn dump_process_info(label: &str) {
+@@ -46,10 +46,17 @@ fn dump_process_info(label: &str) {
  }
  
  pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Result<()> {
@@ -1738,20 +1819,20 @@ index 4751fb92a87bb40fc85ef20059f7ab1d32d10c73..b28a00a13760f01ff672ad56462b0b80
      // 1. Check if KernelSU is already loaded
      if ksuinit::has_kernelsu() {
          info!("KernelSU already loaded, skip loading ko");
-@@ -91,7 +98,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
+@@ -92,7 +99,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
          warn!("clear temp configs failed: {e}");
      }
  
 -    utils::install(None, None).context("Failed to install ksud")?;
 +    utils::finish_install(None, None).context("Failed to finish ksud installation")?;
  
+     crate::android::module::init_module_dirs();
      crate::android::hot_install::clean_trash();
- 
 diff --git a/userspace/ksud/src/android/soft_reboot.rs b/userspace/ksud/src/android/soft_reboot.rs
-index 6736e6cee6a4c9087fe2efa5771584ee2ba8f099..30fb67a6c137e4f55caf069c25206209fb43e0b2 100644
+index 47824cf1147b4e0dafb579c5cd765e0b879f4ddc..ff960265305dd5ea7e14ad5f0faa3af241dcaf39 100644
 --- a/userspace/ksud/src/android/soft_reboot.rs
 +++ b/userspace/ksud/src/android/soft_reboot.rs
-@@ -210,6 +210,17 @@ pub fn soft_reboot() -> Result<()> {
+@@ -214,6 +214,17 @@ pub fn soft_reboot() -> Result<()> {
  
      info!("post-fs-data");
      on_post_fs_data()?;
@@ -1769,7 +1850,7 @@ index 6736e6cee6a4c9087fe2efa5771584ee2ba8f099..30fb67a6c137e4f55caf069c25206209
      info!("start");
      let status = Command::new("start").status().context("start failed")?;
      if !status.success() {
-@@ -226,3 +237,278 @@ pub fn soft_reboot() -> Result<()> {
+@@ -230,3 +241,278 @@ pub fn soft_reboot() -> Result<()> {
          _exit(0);
      }
  }

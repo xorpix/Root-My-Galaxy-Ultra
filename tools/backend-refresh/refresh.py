@@ -47,6 +47,11 @@ REVIEWED_HISTORY_TRANSITIONS = {
     # the current bridge anchor above. UAPI stayed 7, status-file delta only.
     ('kowsu', 'caea0e21dea99cd090800b3bb950df52f59f5aa0',
      '5e7d7666c302c8aa4fb2bbfcbde761550f3ec2e2'),
+    # Superseded intermediate KowSU rewritten head from the previous bridge
+    # anchor. Retain only this exact reviewed pair so historical snapshots and
+    # its bounded-anchor test still resolve; the active bridge anchor is below.
+    ('kowsu', 'caea0e21dea99cd090800b3bb950df52f59f5aa0',
+     '3bc5c7c93bf6280c4af1d112291b6569ef272ed5'),
 }
 
 # The old pin remains the built baseline until a matched pair is staged. Accept
@@ -149,17 +154,19 @@ REVIEWED_HISTORY_BRIDGES = {
     # so the next driver version is 32805. Exact base/anchor only.
     ('kowsu', 'df4de3f2aaabdcbf87397c1e494996820ef22328'):
         'caea0e21dea99cd090800b3bb950df52f59f5aa0',
-    # KowSU rewrote master after caea0e21 (37 commits to anchor, 28 old-only
-    # commits against shared base a142d896). Reviewed endpoint tree delta
-    # between caea0e21 and 3bc5c7c9: kernel and ksud changes match upstream
-    # KernelSU's selinux-hide live sidtab/sepolicy parsing and rollback-safe
-    # original-callback restoration plus ksud module permissions and sync
-    # commits; remaining changes are manager WebUI/AnyKernel3 options and
-    # translations. UAPI stays 7, commit count rises 2805 -> 2814 (driver
-    # version 32814), and the Samsung patch is rebased with its kprobe route
-    # extended to the new sel_sidtab_hash_stats slot. Exact base/anchor only.
+    # KowSU rewrote master again after 3bc5c7c9 (merge-base a3958a6a: 28 old-only
+    # commits on 3bc5c7c9 and 32 commits on the new line to 6dce769e; against
+    # bundled caea0e21 the old-only count is still 28 on merge-base a142d896).
+    # Reviewed endpoint delta 3bc5c7c9 -> 6dce769e: only kernel/infra/event_queue.c
+    # (wall-clock timestamps) and selinux rules.c / sepolicy.c / sepolicy.h (exact
+    # policydb serialized length via ksu_update_sepolicy_len and allocating loop).
+    # selinux_hide.c, every userspace/ksud source and uapi/supercall.h are byte-
+    # identical to 3bc5c7c9. UAPI stays 7, commit count rises 2814 -> 2818 (driver
+    # version 32818 vs bundled 32805), and the Samsung patch applies directly.
+    # Previous 3bc5c7c9 anchor retained above as an exact-pair transition.
+    # Exact base/anchor only.
     ('kowsu', 'caea0e21dea99cd090800b3bb950df52f59f5aa0'):
-        '3bc5c7c93bf6280c4af1d112291b6569ef272ed5',
+        '6dce769e13c22b066ca72303ef2a35444d9de535',
 }
 
 
