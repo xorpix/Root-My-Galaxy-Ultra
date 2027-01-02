@@ -198,8 +198,12 @@ capstone disassembly from that `boot.img` establish:
   (`rb_root`, `rb_leftmost`, `nextevt = U64_MAX`, `timers_active = 0`,
   `expiry_active = 0`) **only** on `exit_state != 0` tasks (and on group signal
   bases when the group has no live threads). It returns `-EIO` (refuses module
-  load) unless a second pass verifies zero remaining dirty bases. In `run_plant`,
-  burst-hit zombies are now held too instead of `waitpid`-reaped after reclaim.
+  load) unless a second pass verifies zero remaining dirty bases. Burst-hit
+  plants keep `test6`'s `waitpid` reaping: `test7` held burst-hit zombies before
+  `waitpid`, which prevented `rb_erase` on the forged node and therefore skipped
+  the write itself (`burst hit=1` then `selinux verify miss enforce=1` on hardware).
+  Reaping burst-hit zombies is the write primitive; only held (`g_held`) zombies
+  are left for post-bridge `a17tclean` cleanup and reaping.
   Parent `a17_reap_cleaned_zombies()` reaps only when sysfs `remaining_dirty`
   reads `0` and confirms via non-reaping `waitid(..., WNOWAIT)` and a final
   `remaining_dirty` check that nothing dirty remains; on success `g_held = 0`

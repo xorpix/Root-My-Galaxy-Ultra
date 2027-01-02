@@ -2314,12 +2314,18 @@ static void run_plant(unsigned long long target, int kind, int tag,
     }
 
     usleep(1000);
-    /* Reaping a burst-hit zombie here would run posix_cpu_timers_exit on its
-     * rbtree whose k_itimer nodes were already freed/reallocated. Hold the
-     * zombie (worker stays alive as parent) until the post-bridge a17tclean
-     * module empties every dirty zombie tqhead root in kernel context. */
-    hold_zombie();
-    logf("[+] plant%d write landed; holding zombie for kernel rbtree cleanup\n", tag);
+    /* Burst-hit plant: waitpid reaping is part of the write primitive itself.
+     * Reaping runs posix_cpu_timers_exit -> timerqueue_del -> rb_erase on the
+     * forged rb_node payload A sprayed over V+0x78, which writes parent_color
+     * to target. Holding without reaping skips that write (test7 failure:
+     * burst hit=1 followed by selinux verify miss enforce=1). Reaped hit
+     * zombies are freed cleanly; only the held (g_held) misses/non-SIGKILL
+     * zombies need post-bridge a17tclean cleanup before reaping. */
+    {
+        int st = 0;
+        waitpid(T, &st, 0);
+        logf("[+] plant%d reaped status=%#x\n", tag, st);
+    }
     if (diag_wait_reap) {
         unsigned long long reap_ts = now_ns();
 

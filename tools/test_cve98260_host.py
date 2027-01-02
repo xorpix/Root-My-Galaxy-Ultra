@@ -192,10 +192,15 @@ class Cve98260HostTest(unittest.TestCase):
         self.assertIn('park_forever("failed-plant zombies held; full reboot required")', src,
                       "held zombies still park forever after chain OK")
 
-        # test7 reboot-panic fix: burst-hit zombies held (not reaped mid-plant), cleaned in kernel by
-        # a17tclean module loaded by bridge child, then reaped only when remaining_dirty == 0.
-        self.assertIn("holding zombie for kernel rbtree cleanup", src)
-        self.assertGreaterEqual(src.count("hold_zombie()"), 5, "burst-hit zombies must also be held")
+        # test8 reboot-panic fix: burst-hit plants MUST still waitpid-reap (reaping rb_erase is the
+        # write primitive itself, proven in test6), while held g_held zombies are cleaned in kernel
+        # by a17tclean at bridge stage and reaped only when remaining_dirty == 0.
+        self.assertNotIn("holding zombie for kernel rbtree cleanup", src, "burst-hit must not hold before write")
+        burst_idx = src.index("burst hit=%d")
+        reap_idx = src.index("waitpid(T, &st, 0)", burst_idx)
+        ok_idx = src.index("res->V = V", burst_idx)
+        self.assertLess(reap_idx, ok_idx, "burst-hit waitpid rb_erase write runs before res->ok")
+        self.assertGreaterEqual(src.count("hold_zombie()"), 4, "miss/non-SIGKILL zombies still held for bridge cleanup")
         self.assertIn("static int a17_reap_cleaned_zombies(void)", src)
         self.assertIn("read_tc_param_int(\"remaining_dirty\", &rd)", src)
         self.assertIn("WEXITED | WNOHANG | WNOWAIT", src, "zombie children check uses non-reaping WNOWAIT")

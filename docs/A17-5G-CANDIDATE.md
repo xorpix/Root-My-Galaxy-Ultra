@@ -122,8 +122,14 @@ A17 you must still fully reboot before another exploit attempt).
   `posix_cpu_timers_exit_group` (`0xffffffc0081bb8bc`) proves they are exact
   no-ops when each `tqhead` `rb_leftmost` pointer (`task+0x748/+0x760/+0x778`,
   `signal+0x128/+0x140/+0x158`) is NULL. `test7` therefore:
-  1. Holds burst-hit zombies too instead of `waitpid`-reaping them mid-plant after
-     page spray reclaim (avoiding the mid-plant `timerqueue_del` WARN path).
+  1. Keeps exact `test6` burst-hit reaping: reaping a burst-hit zombie via
+     `waitpid` is what triggers `posix_cpu_timers_exit` -> `timerqueue_del` ->
+     `rb_erase` on the forged sprayed `rb_node` and performs the kernel write
+     itself (`test7` briefly held burst-hit zombies before `waitpid`, which
+     skipped the `rb_erase` write and failed `selinux verify` with `enforce=1`;
+     restored to `test6` behavior in `test8`). Burst-hit zombies are cleanly
+     reaped and freed; only the held (`g_held`) misses and non-SIGKILL zombies
+     still carry dirty rbtrees and are handled by `a17tclean`.
   2. Embeds a small GPL kernel-only module `a17tclean.ko` (no kprobes, no
      `patch_text`/`stop_machine`, no writes to live tasks), loaded via `finit_module`
      by the escalated bridge child right after bridge load from its own pre-fork
