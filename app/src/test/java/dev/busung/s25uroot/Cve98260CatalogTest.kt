@@ -164,6 +164,17 @@ class Cve98260CatalogTest {
             assertEquals(sha256(bridge), mRec.getString("sha256"))
         }
 
+        val tclean = File("src/main/cpp/cve98260/bridge/a17tclean.ko").readBytes()
+        assertTrue("a17tclean.ko bytes must be embedded unchanged in exploit", exploit.containsSubarray(tclean))
+        assertTrue(String(tclean, Charsets.ISO_8859_1).contains("cleanup_module"))
+        assertTrue(String(tclean, Charsets.ISO_8859_1).contains("a17tclean"))
+        val tRec = bProv.getJSONObject("images").getJSONObject("a17tclean.ko")
+        assertEquals(tclean.size.toLong(), tRec.getLong("size"))
+        assertEquals(sha256(tclean), tRec.getString("sha256"))
+        val tMRec = bridgesJson.getJSONObject("a17tclean.ko")
+        assertEquals(tclean.size.toLong(), tMRec.getLong("size"))
+        assertEquals(sha256(tclean), tMRec.getString("sha256"))
+
         val provenance = JSONObject(File(folder, "provenance.json").readText())
         assertEquals(Cve98260Catalog.EXPLOIT_SHA256, provenance.getJSONObject("output").getString("sha256"))
     }

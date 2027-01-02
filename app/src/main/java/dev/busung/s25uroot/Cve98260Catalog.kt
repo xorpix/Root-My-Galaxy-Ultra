@@ -19,8 +19,8 @@ import java.security.MessageDigest
  */
 internal object Cve98260Catalog {
     const val EXPLOIT_ASSET = "asset://cve98260/exploit"
-    const val EXPLOIT_SIZE = 444536L
-    const val EXPLOIT_SHA256 = "01e3610d862a9663e93595d7fd258828eade518fa0ede17c00a0c59b4a2b981b"
+    const val EXPLOIT_SIZE = 459960L
+    const val EXPLOIT_SHA256 = "f6687488ab773b249e55793da57596b46dd6f283186e49f1e5fec2093fce1a64"
     const val PROFILE_ASSET = "cve98260/profiles/A176BXXS9DZL2.profile"
     const val PROFILE_SHA256 = "750e1bee90a8087beee3c3e95ed4decfc8c918220c32211f4f74379423e9f14d"
     const val PROFILE_FILE_NAME = "cve98260.profile"
@@ -96,7 +96,7 @@ internal object Cve98260Catalog {
             flavor = KernelSuFlavor.KernelSu,
             ksudAssetPath = "cve98260/ksud/kernelsu",
             ksudSize = 5566792L,
-            ksudSha256 = "f586eb1e9025d9a0773a997748059e6f0cba7ae0c2a24752262e09ae6f1f0cd9",
+            ksudSha256 = "5444f6760d6fda982bb0e338e4a007c5cae1719e50314c8402c36b52cb7822f6",
             driverVersion = 32778,
             uapi = 7,
             manager = ManagerPin(
@@ -114,7 +114,7 @@ internal object Cve98260Catalog {
             flavor = KernelSuFlavor.KernelSuNext,
             ksudAssetPath = "cve98260/ksud/kernelsu-next",
             ksudSize = 4399600L,
-            ksudSha256 = "0c9c13dee76183e3370b6bc944f5001303a9cbe908c9bea9aaefe66e21db96a5",
+            ksudSha256 = "3ad643c53c4387891db5bf39e11020218f28bd9e9c205e81e2dfd2fe3e9f06e9",
             driverVersion = 33769,
             uapi = 7,
             manager = ManagerPin(
@@ -132,7 +132,7 @@ internal object Cve98260Catalog {
             flavor = KernelSuFlavor.ReSukiSU,
             ksudAssetPath = "cve98260/ksud/resukisu",
             ksudSize = 4609104L,
-            ksudSha256 = "f3d89b582004ab04c3b6dbadbfc9d9f8b2578004e9370d64c88cf1b628057b65",
+            ksudSha256 = "fb571ad8ab45466696673b87986bf68429137e0d8ef3195928518bb8b231891d",
             driverVersion = 35353,
             uapi = 7,
             manager = ManagerPin(
@@ -149,8 +149,8 @@ internal object Cve98260Catalog {
         BackendSpec(
             flavor = KernelSuFlavor.KowSu,
             ksudAssetPath = "cve98260/ksud/kowsu",
-            ksudSize = 5584472L,
-            ksudSha256 = "2d7741a4d7905798ad704570354000395f5165f0eb76802351dd451bfa62a99f",
+            ksudSize = 5584368L,
+            ksudSha256 = "f491728b2b185a465f4938723f4fab2181352d23381931ed45755b0703edc5f0",
             driverVersion = 32805,
             uapi = 7,
             manager = ManagerPin(
@@ -168,7 +168,7 @@ internal object Cve98260Catalog {
             flavor = KernelSuFlavor.SukiSu,
             ksudAssetPath = "cve98260/ksud/sukisu",
             ksudSize = 6681920L,
-            ksudSha256 = "ad568d7e9e7a4750ecef9e5fdb02e82873d7e09dabefc4a326a75067d69158aa",
+            ksudSha256 = "4cbc1885d4717be1e40448e8bce3708d6f3b37ae2ce95078b1f674c64bb4b800",
             driverVersion = 35204,
             uapi = 7,
             manager = ManagerPin(

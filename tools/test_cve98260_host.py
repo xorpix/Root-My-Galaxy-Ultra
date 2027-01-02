@@ -23,6 +23,8 @@ CVE = ROOT / "app/src/main/cpp/cve98260"
 ASSETS = ROOT / "app/src/main/assets/cve98260"
 BRIDGE_DIR = CVE / "bridge"
 BRIDGE = BRIDGE_DIR / "dirtyfrag-android13-5.15-kernelsu.ko"
+TCLEAN = BRIDGE_DIR / "a17tclean.ko"
+TCLEAN_SRC = CVE / "tclean" / "a17tclean.c"
 
 EXPECTED_FLAVORS = {
     "kernelsu": (32778, "me.weishu.kernelsu", b"late-load --package-name me.weishu.kernelsu"),
@@ -98,6 +100,19 @@ class Cve98260HostTest(unittest.TestCase):
             self.assertEqual(len(bridge), rec["size"], "bridge provenance size")
             self.assertEqual(hashlib.sha256(bridge).hexdigest(), rec["sha256"], "bridge provenance sha256")
 
+        # A17-only kernel zombie CPU timerqueue cleanup module embedded unchanged.
+        tc = TCLEAN.read_bytes()
+        self.assertIn(tc, data, "exploit must embed unchanged a17tclean.ko")
+        self.assertIn(b"vermagic=5.15.202", tc)
+        self.assertIn(b"cleanup_module", tc, "a17tclean must have module_exit CFI entry")
+        self.assertIn(b"name=a17tclean", tc)
+        self.assertIn(b"remaining_dirty", tc)
+        self.assertIn(b"cleaned_bases", tc)
+        self.assertNotIn(b"allow_shell", tc)
+        trec = bprov["images"][TCLEAN.name]
+        self.assertEqual(len(tc), trec["size"])
+        self.assertEqual(hashlib.sha256(tc).hexdigest(), trec["sha256"])
+
     def test_five_android13_5_15_daemons_embed_matching_drivers(self):
         manifest = json.loads((ASSETS / "backends-manifest.json").read_text(encoding="utf-8"))
         self.assertEqual("android13-5.15", manifest["kmi"])
@@ -142,6 +157,12 @@ class Cve98260HostTest(unittest.TestCase):
             self.assertNotIn(driver, seen_drivers, f"{flavor} driver must be distinct")
             seen_drivers.add(driver)
 
+        # Manifest bridge records also cover the embedded cleanup module.
+        tdata = TCLEAN.read_bytes()
+        trec = manifest["bridges"]["a17tclean.ko"]
+        self.assertEqual(len(tdata), trec["size"])
+        self.assertEqual(hashlib.sha256(tdata).hexdigest(), trec["sha256"])
+
     def test_source_gates_and_no_onesu_endgame(self):
         src = (CVE / "cve98260.c").read_text(encoding="utf-8")
         prof = (CVE / "profile.c").read_text(encoding="utf-8")
@@ -170,6 +191,37 @@ class Cve98260HostTest(unittest.TestCase):
         self.assertIn('logf("KSU_CHAIN_OK\\n")', src, "native still reports KSU_CHAIN_OK")
         self.assertIn('park_forever("failed-plant zombies held; full reboot required")', src,
                       "held zombies still park forever after chain OK")
+
+        # test7 reboot-panic fix: burst-hit zombies held (not reaped mid-plant), cleaned in kernel by
+        # a17tclean module loaded by bridge child, then reaped only when remaining_dirty == 0.
+        self.assertIn("holding zombie for kernel rbtree cleanup", src)
+        self.assertGreaterEqual(src.count("hold_zombie()"), 5, "burst-hit zombies must also be held")
+        self.assertIn("static int a17_reap_cleaned_zombies(void)", src)
+        self.assertIn("read_tc_param_int(\"remaining_dirty\", &rd)", src)
+        self.assertIn("WEXITED | WNOHANG | WNOWAIT", src, "zombie children check uses non-reaping WNOWAIT")
+        self.assertIn('"/sys/module/a17tclean/parameters/%s"', src, "module clean status read from sysfs")
+        self.assertIn("if (g_held)\n            a17_reap_cleaned_zombies();", src,
+                      "post-bridge cleanup runs before cgroup_detach/park")
+        self.assertIn("CVE_TCLEAN_MEMFD", src)
+        self.assertIn('"CVE_TCLEAN_MEMFD"', src, "CVE_TCLEAN_MEMFD in child env list")
+        self.assertIn("static char *ep[16];", src, "child env pointer array enlarged for tclean env")
+        self.assertIn("static char buf[14][512];", src, "child env string array enlarged for tclean env")
+
+        child_src = child
+        self.assertIn("CVE_TCLEAN_MEMFD", child_src)
+        self.assertIn("a17tclean finit0 ok", child_src)
+        self.assertIn("a17tclean finit0 rc=%ld errno=%d finit3", child_src)
+
+        tc_src = TCLEAN_SRC.read_text(encoding="utf-8")
+        self.assertIn('MODULE_LICENSE("GPL")', tc_src)
+        self.assertIn("module_exit(a17tclean_exit);", tc_src)
+        self.assertIn("write_lock(&tasklist_lock)", tc_src)
+        self.assertIn("#define TASK_OFF_EXIT_STATE     0x56cUL", tc_src)
+        self.assertIn("#define TASK_OFF_PCT            0x738UL", tc_src)
+        self.assertIn("#define TASK_OFF_TASKS          0x4d0UL", tc_src)
+        self.assertIn("#define TASK_OFF_THREAD_GROUP   0x688UL", tc_src)
+        self.assertIn("remaining_dirty", tc_src)
+        self.assertIn("return -EIO;", tc_src, "module refuses load if any dirty zombie queue remains")
 
         self.assertIn("is not page-aligned", src, "slide page-alignment guard log")
         self.assertGreaterEqual(src.count("& 0xFFFULL) != 0"), 2, "slide guards in calibrate_base and run_plant")

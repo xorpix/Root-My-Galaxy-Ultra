@@ -12,7 +12,7 @@
       "ksudAsset": "cve98260/ksud/kernelsu",
       "ksud": {
         "size": 5566792,
-        "sha256": "f586eb1e9025d9a0773a997748059e6f0cba7ae0c2a24752262e09ae6f1f0cd9"
+        "sha256": "5444f6760d6fda982bb0e338e4a007c5cae1719e50314c8402c36b52cb7822f6"
       },
       "kernelsu.ko": {
         "size": 503232,
@@ -40,7 +40,7 @@
       "ksudAsset": "cve98260/ksud/kernelsu-next",
       "ksud": {
         "size": 4399600,
-        "sha256": "0c9c13dee76183e3370b6bc944f5001303a9cbe908c9bea9aaefe66e21db96a5"
+        "sha256": "3ad643c53c4387891db5bf39e11020218f28bd9e9c205e81e2dfd2fe3e9f06e9"
       },
       "kernelsu.ko": {
         "size": 605616,
@@ -68,7 +68,7 @@
       "ksudAsset": "cve98260/ksud/resukisu",
       "ksud": {
         "size": 4609104,
-        "sha256": "f3d89b582004ab04c3b6dbadbfc9d9f8b2578004e9370d64c88cf1b628057b65"
+        "sha256": "fb571ad8ab45466696673b87986bf68429137e0d8ef3195928518bb8b231891d"
       },
       "kernelsu.ko": {
         "size": 562752,
@@ -97,8 +97,8 @@
     "kowsu": {
       "ksudAsset": "cve98260/ksud/kowsu",
       "ksud": {
-        "size": 5584472,
-        "sha256": "2d7741a4d7905798ad704570354000395f5165f0eb76802351dd451bfa62a99f"
+        "size": 5584368,
+        "sha256": "f491728b2b185a465f4938723f4fab2181352d23381931ed45755b0703edc5f0"
       },
       "kernelsu.ko": {
         "size": 630248,
@@ -126,7 +126,7 @@
       "ksudAsset": "cve98260/ksud/sukisu",
       "ksud": {
         "size": 6681920,
-        "sha256": "ad568d7e9e7a4750ecef9e5fdb02e82873d7e09dabefc4a326a75067d69158aa"
+        "sha256": "4cbc1885d4717be1e40448e8bce3708d6f3b37ae2ce95078b1f674c64bb4b800"
       },
       "kernelsu.ko": {
         "size": 696272,
@@ -181,12 +181,22 @@
       "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e",
       "package": "(default com.sukisu.nova)",
       "command_sha256": "31e1bb7202475ab4ba5cf662c20ce3b8b6f5bbc8f7f39ca11c173eb5ee604ce2"
+    },
+    "a17tclean.ko": {
+      "size": 13240,
+      "sha256": "ec5439ab64caa2fcfe6beb8d64e7963a3528183596b1634b5798400dcd8d4e1d",
+      "package": "(kernel-only cleanup)"
     }
   },
   "bridge_source": {
     "path": "app/src/main/cpp/dirtyfrag/lkm/dfroot.c",
     "size": 8606,
     "sha256": "00b9686d65dce6d0b6ab2c303d5a19bd4c2b25cb26cd6f691c09c5ed344b30d2"
+  },
+  "tclean_source": {
+    "path": "app/src/main/cpp/cve98260/tclean/a17tclean.c",
+    "size": 7925,
+    "sha256": "155f0b51ae0f98bc012495545905b0cce043a66b91c0b65d94b9bf78270e5bf7"
   },
   "bridge_upstream": {
     "repo": "https://github.com/diabl0w/DFRoot",

@@ -49,6 +49,16 @@
       "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e",
       "package": "(default com.sukisu.nova)",
       "command_sha256": "31e1bb7202475ab4ba5cf662c20ce3b8b6f5bbc8f7f39ca11c173eb5ee604ce2"
+    },
+    "a17tclean.ko": {
+      "size": 13240,
+      "sha256": "ec5439ab64caa2fcfe6beb8d64e7963a3528183596b1634b5798400dcd8d4e1d",
+      "package": "(kernel-only cleanup)"
     }
+  },
+  "tclean_source": {
+    "path": "app/src/main/cpp/cve98260/tclean/a17tclean.c",
+    "size": 7925,
+    "sha256": "155f0b51ae0f98bc012495545905b0cce043a66b91c0b65d94b9bf78270e5bf7"
   }
 }

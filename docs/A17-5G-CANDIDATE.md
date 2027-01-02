@@ -101,15 +101,47 @@ A17 you must still fully reboot before another exploit attempt).
   touches `/dev/dfm0` once a backend module is live or `/dev/dfm1` on failure,
   and returns `-ENODEV` by design after starting its UMH command (normalized to
   `ksu_ret = 0` and exit `0` by `bridge_child.c` since `test5`).
-- **UI completion on parked holders (`test6`)**: when earlier failed plants
-  (or non-SIGKILL clean exec exits conservatively held by `si.si_code !=
-  CLD_KILLED`) left held zombies (`g_held > 0`), native still prints `ROOT DONE` /
-  `KSU_CHAIN_OK` and then `park_forever`s to keep zombies from being reaped by
-  init. `Cve98260Launch` now returns `0` immediately on `KSU_CHAIN_OK` without
-  killing or waiting on the holder, and `DfRunner` verifies via `/dev/dfm0` or
-  `NativeProbe.isKernelSuActive()`. Held zombies are never killed or reaped;
-  `park_forever` writes the `CVE_PARKED_FILE` boot marker so neither Java nor
-  native preflight allows another attempt in the same boot.
+- **UI completion on parked holders (`test6`)**: `Cve98260Launch` returns `0`
+  immediately on `KSU_CHAIN_OK` without killing or waiting on a parked holder,
+  and `DfRunner` verifies via `/dev/dfm0` or `NativeProbe.isKernelSuActive()`.
+- **Shutdown-time zombie panic root cause and `test7` kernel cleanup fix**:
+  `test6` on hardware proved the UAF chain, DEFEX/KDP plants, bridge load and our
+  UAPI 7 KernelSU driver `32778` all worked: the pulled `rmgnext-cve98260-worker.log`
+  shows `[rmgu] kernelsu backend is live`, `ROOT DONE`, `KSU_CHAIN_OK` and then
+  `failed-plant zombies held ... parking without reap`. SysDump (`*#9900#`)
+  `last_kmsg` showed the subsequent kernel panic did not happen while root was
+  running: the user initiated a normal power-menu reboot
+  (`sys.powerctl='reboot,userrequested'`), Android `init` entered shutdown,
+  sent SIGTERM to untracked process groups `mroot-keeper`/`magicroot` (ignored by
+  design), then sent **SIGKILL** after 3 s and reaped them and their reparented
+  dirty zombies (`do_wait` -> `release_task` -> `__exit_signal` ->
+  `posix_cpu_timers_exit` -> `timerqueue_del` -> `rb_erase`/`rb_next`) on freed,
+  reallocated `k_itimer` nodes, causing `Unable to handle kernel paging request`
+  and `Kernel panic` (`eRR.p` recorded `KP` on each such reboot). `DZL2`
+  disassembly of `posix_cpu_timers_exit` (`0xffffffc0081bb824`) and
+  `posix_cpu_timers_exit_group` (`0xffffffc0081bb8bc`) proves they are exact
+  no-ops when each `tqhead` `rb_leftmost` pointer (`task+0x748/+0x760/+0x778`,
+  `signal+0x128/+0x140/+0x158`) is NULL. `test7` therefore:
+  1. Holds burst-hit zombies too instead of `waitpid`-reaping them mid-plant after
+     page spray reclaim (avoiding the mid-plant `timerqueue_del` WARN path).
+  2. Embeds a small GPL kernel-only module `a17tclean.ko` (no kprobes, no
+     `patch_text`/`stop_machine`, no writes to live tasks), loaded via `finit_module`
+     by the escalated bridge child right after bridge load from its own pre-fork
+     memfd (`CVE_TCLEAN_MEMFD`).
+  3. Under `write_lock(&tasklist_lock)`, `a17tclean` resets only `exit_state != 0`
+     zombie `posix_cputimers` bases (and zombie-only group signal bases with no
+     live threads) to the exact `posix_cputimers_init()` empty state, and refuses
+     to load (`-EIO`) unless a second locked pass finds zero dirty queue bases
+     remaining (`remaining_dirty = 0`).
+  4. In the parent, only when `/sys/module/a17tclean/parameters/remaining_dirty`
+     reads `0` does `a17_reap_cleaned_zombies()` reap the now-clean child zombies
+     (`waitpid` loop with non-reaping `WNOWAIT` check of zero remaining zombie
+     children, plus a second `remaining_dirty == 0` check). On success `g_held` is
+     cleared so worker and keeper exit `0` normally (clean process tree; the root
+     module and `ksud` stay loaded independently, and normal reboot is clean with
+     no holder kill and no dirty-zombie reap). Any failure keeps the existing
+     fail-closed `park_forever` fallback unchanged (writes `CVE_PARKED_FILE` boot
+     marker, never auto-reaps unverified dirty zombies).
 - **Exact identity only**: bound to model `SM-A176B`, device `a17x`, incremental
   `A176BXXS9DZL2`, SDK 37, `arm64-v8a`, 4 KB pages, `uname.release` and exact
   `uname.version`. November `A176BXXS8DZK5` reports the same `uname -r` but has
@@ -148,10 +180,15 @@ Warmup gates on positive-byte reads before timers are created. See
 7. In a terminal with root grant approved in that manager (or `adb shell` after
    granting shell/RMGU su in the manager), verify:
    `su -c id` prints `uid=0` and SELinux context `u:r:ksu:s0` (or the backend's
-   root domain as reported; record the exact context printed).
-8. If it fails, times out, hangs, prints PARKED, or freezes: **do not retry in
-   the same boot**. Fully reboot (hold Power + Volume Down about 10 s if needed).
-   A failed UAF can leave a stale timer node that panics if reaped or killed.
+   root domain as reported; record the exact context printed). Root module and
+   `ksud` remain loaded for the boot without needing a parked exploit holder.
+8. On `test7`, once root is confirmed, also verify a **normal power-menu Restart**
+   reboots cleanly without a shutdown panic. Check the log for
+   `[a17clean] reaped ... clean zombies ... clean exit` (clean path) versus
+   `keeping holders parked` or `parking without reap` (fallback path; if fallback
+   path was taken, reboot only via full reboot and report which line appeared).
+9. If any run fails, times out, hangs, prints PARKED, or freezes: **do not retry
+   in the same boot**. Fully reboot.
 9. Report back the complete RMGU log, the selected backend and manager version,
    plus `/data/local/tmp/rmgnext-cve98260-worker.log` and `/data/local/tmp/.ll.log`
    (`adb shell cat ...`, or pull after reboot if root did not come up). If the

@@ -38,4 +38,11 @@ bridge_sukisu_start:
     .incbin "bridge/dirtyfrag-android13-5.15-sukisu.ko"
 bridge_sukisu_end:
 
+.balign 16
+.global tclean_start
+.global tclean_end
+tclean_start:
+    .incbin "bridge/a17tclean.ko"
+tclean_end:
+
 .section .note.GNU-stack,"",%progbits

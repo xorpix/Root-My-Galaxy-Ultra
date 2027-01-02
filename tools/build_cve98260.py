@@ -31,6 +31,8 @@ BRIDGE_NAMES = (
 )
 BRIDGES = tuple(BRIDGE_DIR / name for name in BRIDGE_NAMES)
 BRIDGE = BRIDGES[0]
+TCLEAN = BRIDGE_DIR / "a17tclean.ko"
+TCLEAN_SOURCE = CVE_DIR / "tclean" / "a17tclean.c"
 ASSET_DIR = ROOT / "app/src/main/assets/cve98260"
 OUTPUT = ASSET_DIR / "exploit"
 PROVENANCE = ASSET_DIR / "provenance.json"
@@ -105,6 +107,8 @@ def inputs() -> dict[str, object]:
         "sources": [source_record(CVE_DIR / name) for name in SOURCES],
         "bridge": binary_record(BRIDGE),
         "bridges": [binary_record(path) for path in BRIDGES],
+        "tclean": binary_record(TCLEAN),
+        "tclean_source": source_record(TCLEAN_SOURCE),
         "bridge_provenance": binary_record(BRIDGE_DIR / "provenance.json"),
         "profiles": [source_record(p) for p in profile_files()],
     }
@@ -123,10 +127,10 @@ def elf_checks(data: bytes) -> None:
         p_type = struct.unpack_from("<I", data, phoff + index * phentsize)[0]
         if p_type == 3:
             raise ValueError("Output has PT_INTERP and is not static")
-    for bridge_path in BRIDGES:
+    for bridge_path in list(BRIDGES) + [TCLEAN]:
         bridge = bridge_path.read_bytes()
         if bridge not in data:
-            raise ValueError(f"Output does not contain the unchanged bridge {bridge_path.name}")
+            raise ValueError(f"Output does not contain the unchanged module {bridge_path.name}")
     if b"ko_patch" in data or b"ko-syms" in data:
         raise ValueError("Output still references ko_patch or ko-syms")
     if b"allow_shell" in data or b"root_stage" in data:

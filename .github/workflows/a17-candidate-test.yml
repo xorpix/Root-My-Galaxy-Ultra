@@ -80,7 +80,7 @@ jobs:
         run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Build signed candidate APK
-        run: ./gradlew assembleRelease -PrmguVersionSuffix=a17-98260-test6 --no-daemon
+        run: ./gradlew assembleRelease -PrmguVersionSuffix=a17-98260-test7 --no-daemon
 
       - name: Verify release APK signature
         shell: bash

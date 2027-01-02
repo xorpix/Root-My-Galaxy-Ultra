@@ -177,6 +177,35 @@ capstone disassembly from that `boot.img` establish:
   `DfRunner` verifies through `/dev/dfm0` or `NativeProbe.isKernelSuActive()`.
   Native `park_forever` still writes `CVE_PARKED_FILE` with the current boot ID.
 
+- **Kernel cleanup module `a17tclean.ko` (`test7`)**: `test6` hardware logs
+  (pulled `rmgnext-cve98260-worker.log` plus SysDump `*#9900#` `last_kmsg`/
+  `dumpstate_lastkmsg` and `eRR.p`) established two facts:
+  1. The chain itself succeeded on A17: `ROOT DONE`, `KSU_CHAIN_OK`, UAPI 7
+     KernelSU driver `32778` live, worker parked holding zombies.
+  2. Kernel panics (`PC rb_erase`/`rb_next`, `LR timerqueue_del`, faulting on
+     reallocated `k_itimer` `rb_node` fields) happened **during user-requested
+     shutdown** (`sys.powerctl='reboot,userrequested'`) when Android `init`
+     killed untracked process groups `mroot-keeper` (`15111`) and `magicroot`
+     (`15114`) via SIGKILL after 3 s SIGTERM grace and reaped their dirty zombies
+     (`do_wait` -> `wait_task_zombie` -> `release_task` -> `__exit_signal` ->
+     `posix_cpu_timers_exit` -> `timerqueue_del` -> `rb_erase`).
+  To make normal reboots clean, `tclean/a17tclean.c` (compiled in CI with
+  `tools/build_a17_backends.py --bridges` and embedded via `bridge_images.S` as
+  `tclean_start`/`tclean_end`) is loaded by `bridge_child.c` after bridge load
+  from a second pre-fork memfd (`CVE_TCLEAN_MEMFD`). Using DZL2 BTF/disassembly
+  byte offsets it walks `tasks` and `thread_group` lists under
+  `write_lock(&tasklist_lock)` and resets `posix_cputimers` `bases[].tqhead`
+  (`rb_root`, `rb_leftmost`, `nextevt = U64_MAX`, `timers_active = 0`,
+  `expiry_active = 0`) **only** on `exit_state != 0` tasks (and on group signal
+  bases when the group has no live threads). It returns `-EIO` (refuses module
+  load) unless a second pass verifies zero remaining dirty bases. In `run_plant`,
+  burst-hit zombies are now held too instead of `waitpid`-reaped after reclaim.
+  Parent `a17_reap_cleaned_zombies()` reaps only when sysfs `remaining_dirty`
+  reads `0` and confirms via non-reaping `waitid(..., WNOWAIT)` and a final
+  `remaining_dirty` check that nothing dirty remains; on success `g_held = 0`
+  and worker/keeper exit normally. Any failure falls back to unchanged
+  `park_forever` (`CVE_PARKED_FILE` marker written, zombies never reaped).
+
 ## Scope limits (explicit)
 
 - Five RMGU backend flavors on this exact A17 build only; one flavor per boot

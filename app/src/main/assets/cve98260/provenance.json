@@ -10,13 +10,13 @@
     "sources": [
       {
         "path": "app/src/main/cpp/cve98260/cve98260.c",
-        "size": 136835,
-        "sha256": "84ad325ff426cbf47203c96029e6fa6d0865cbcf3457cb8445ce49060c20d2e1"
+        "size": 141404,
+        "sha256": "cd3b7738745de1506c6a987e8a531cfa370e2d719650013fa49ddfe5a9bfae33"
       },
       {
         "path": "app/src/main/cpp/cve98260/bridge_child.c",
-        "size": 7522,
-        "sha256": "8af33ef9cc40147efdbe9b4480127355eda689148c7dafe2d24c1d9925e90c99"
+        "size": 8948,
+        "sha256": "bb591f898938378ad0b1318a4df71fe76e571f001560360e97e979a3f95b4d1a"
       },
       {
         "path": "app/src/main/cpp/cve98260/main.c",
@@ -55,8 +55,8 @@
       },
       {
         "path": "app/src/main/cpp/cve98260/bridge_images.S",
-        "size": 1076,
-        "sha256": "027602e0496cadf047552c7eceeb0b0bef74a4a59318c3ee70ea25096db7a3be"
+        "size": 1188,
+        "sha256": "124ab8f0ac4a5e19a509d486ef55f265b49cb8096cfaf59da71e78f8f4d90405"
       }
     ],
     "bridge": {
@@ -91,10 +91,20 @@
         "sha256": "14da99f97c74fd45b8f70a9ebe5fc99c31cea48d10ab4c3e1b7966d702013c3e"
       }
     ],
+    "tclean": {
+      "path": "app/src/main/cpp/cve98260/bridge/a17tclean.ko",
+      "size": 13240,
+      "sha256": "ec5439ab64caa2fcfe6beb8d64e7963a3528183596b1634b5798400dcd8d4e1d"
+    },
+    "tclean_source": {
+      "path": "app/src/main/cpp/cve98260/tclean/a17tclean.c",
+      "size": 7925,
+      "sha256": "155f0b51ae0f98bc012495545905b0cce043a66b91c0b65d94b9bf78270e5bf7"
+    },
     "bridge_provenance": {
       "path": "app/src/main/cpp/cve98260/bridge/provenance.json",
-      "size": 2143,
-      "sha256": "66bac6c0a6253fcb666c8259d8f5af075244e7d532a370132f390edeeab4a2d7"
+      "size": 2503,
+      "sha256": "b4fecc4db95f5907bf7bda7bcba78a75183bd42f334488e9d9d278b2d47ccaa0"
     },
     "profiles": [
       {
@@ -105,7 +115,7 @@
     ]
   },
   "output": {
-    "size": 444536,
-    "sha256": "01e3610d862a9663e93595d7fd258828eade518fa0ede17c00a0c59b4a2b981b"
+    "size": 459960,
+    "sha256": "f6687488ab773b249e55793da57596b46dd6f283186e49f1e5fec2093fce1a64"
   }
 }

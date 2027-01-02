@@ -222,6 +222,41 @@ int rmgu_bridge_wait(void)
         }
     }
 
+    /* After the bridge spawned its late-load command, load the small kernel-only
+     * a17tclean module (returns 0 and stays loaded) to clear leftover zombie CPU
+     * timerqueue rbtree heads before the parent can reap any dirty zombie or reboot.
+     * Never alters bridge ksu_ret; the parent verifies /sys/module/a17tclean state. */
+    if (ok) {
+        const char *tc_env = getenv("CVE_TCLEAN_MEMFD");
+        int tfd = (tc_env && *tc_env) ? atoi(tc_env) : -1;
+        struct stat tst;
+
+        if (tfd >= 5 && fstat(tfd, &tst) == 0 && S_ISREG(tst.st_mode) &&
+            tst.st_size >= 4096 && tst.st_size < (4 << 20)) {
+            long trc;
+            int te;
+
+            errno = 0;
+            trc = syscall(SYS_finit_module, tfd, "", 0);
+            te = errno;
+            if (trc == 0) {
+                ctrace("a17tclean finit0 ok rc=%ld errno=%d", trc, te);
+            } else {
+                long trc3;
+                int te3;
+
+                errno = 0;
+                trc3 = syscall(SYS_finit_module, tfd, "",
+                               MODULE_INIT_IGNORE_MODVERSIONS | MODULE_INIT_IGNORE_VERMAGIC);
+                te3 = errno;
+                ctrace("a17tclean finit0 rc=%ld errno=%d finit3 rc=%ld errno=%d",
+                       trc, te, trc3, te3);
+            }
+        } else {
+            ctrace("a17tclean memfd invalid tfd=%d env=%s", tfd, tc_env ? tc_env : "(null)");
+        }
+    }
+
     rep.uid = (int)syscall(SYS_getuid);
     rep.euid = (int)syscall(SYS_geteuid);
     rep.cap_effective = status_hex("CapEff");
