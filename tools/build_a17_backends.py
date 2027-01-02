@@ -65,6 +65,13 @@ EXPECTED_KSUD_DEFAULT_PACKAGE = {
     "sukisu": "com.sukisu.nova",
 }
 A17_EXTRA_PATCH_DIR = ROOT / "tools/a17-compat"
+# Nova's Forgejo host serves full-history clones extremely slowly (a drip can hold one
+# TCP connection for 25+ minutes). The GitHub mirror carries the exact pinned commit
+# SHA; cloning it blobless and fetching only tag v3.0.1 from the official Forgejo host
+# transfers identical Git objects (verified by commit SHA and commit_count), takes ~12 s,
+# and still produces a non-shallow full-history checkout.
+SUKISU_GIT_MIRROR = "https://github.com/SukiSU-Ultra/SukiSU-Ultra.git"
+SUKISU_TAG_REFSPEC = "refs/tags/v3.0.1:refs/tags/v3.0.1"
 
 
 def sha256(data: bytes) -> str:
@@ -355,17 +362,28 @@ def build_flavor(work: Path, out: Path, flavor: str) -> None:
     logs.mkdir(parents=True, exist_ok=True)
     manifest = load_backend_manifest(flavor, target)
     repo = work / flavor
-    url = git_url(target)
+    official_url = git_url(target)
+    url = SUKISU_GIT_MIRROR if flavor == "sukisu" else official_url
+    source_transport = "official_forgejo" if flavor == "sukisu" else "official_origin"
+    if flavor == "sukisu":
+        source_transport = f"github_mirror_blobless({SUKISU_GIT_MIRROR})+official_tag({official_url})"
     attempts = 4
-    stall = git_stall_args(url)
+    stall = [] if flavor == "sukisu" else git_stall_args(url)
     for attempt in range(attempts):
         if repo.exists():
-            shutil.rmtree(repo)
+            shutil.rmtree(repo, ignore_errors=True)
         try:
-            run_logged(["git", *stall, "clone", url, repo], log_path=logs / f"{flavor}-clone.log")
+            clone_cmd = (["git", *stall, "clone", "--filter=blob:none", url, repo] if flavor == "sukisu"
+                         else ["git", *stall, "clone", url, repo])
+            run_logged(clone_cmd, log_path=logs / f"{flavor}-clone.log")
             if stall:
                 capture(["git", "config", "http.lowSpeedLimit", "1024"], repo)
                 capture(["git", "config", "http.lowSpeedTime", "60"], repo)
+            if flavor == "sukisu":
+                run_logged(
+                    ["git", "-c", "http.lowSpeedLimit=1024", "-c", "http.lowSpeedTime=45",
+                     "-C", repo, "fetch", "--no-tags", official_url, SUKISU_TAG_REFSPEC],
+                    log_path=logs / f"{flavor}-official-tag-fetch.log")
             # Explicitly fetch the pinned commit and verify its tree object is present.
             subprocess.run(["git", "-C", str(repo), "fetch", "--no-tags", "origin", target["commit"]],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -510,6 +528,8 @@ def build_flavor(work: Path, out: Path, flavor: str) -> None:
         "kernelsu.ko": record(module_bytes),
         "embedded_driver_verified": True,
         "expected_ksud_default_package": EXPECTED_KSUD_DEFAULT_PACKAGE[flavor],
+        "source_transport": source_transport,
+        "official_source_git": official_url,
     }
     write_json(dest_dir / "receipt.json", receipt)
     print(f"BUILT {flavor} {KMI}: driver {receipt['kernelsu.ko']} ksud {receipt['ksud']}", flush=True)
