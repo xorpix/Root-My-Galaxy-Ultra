@@ -79,11 +79,12 @@ def write_json(path: Path, value) -> None:
 def run_logged(cmd, cwd=None, env=None, log_path: Path | None = None) -> None:
     label = " ".join(str(x) for x in cmd[:4])
     print(f"RUN: {' '.join(str(x) for x in cmd)}", flush=True)
-    handle = log_path.open("w", encoding="utf-8", newline="\n") if log_path else None
-    if handle:
-        handle.parent.mkdir(parents=True, exist_ok=True)
-        handle.write(f"$ {' '.join(str(x) for x in cmd)}\n")
-        handle.flush()
+    fh = None
+    if log_path:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        fh = log_path.open("w", encoding="utf-8", newline="\n")
+        fh.write(f"$ {' '.join(str(x) for x in cmd)}\n")
+        fh.flush()
     try:
         proc = subprocess.Popen(
             [str(x) for x in cmd], cwd=str(cwd) if cwd else None, env=env,
@@ -92,14 +93,14 @@ def run_logged(cmd, cwd=None, env=None, log_path: Path | None = None) -> None:
         )
         assert proc.stdout is not None
         for line in proc.stdout:
-            if handle:
-                handle.write(line)
-                handle.flush()
+            if fh:
+                fh.write(line)
+                fh.flush()
             print(line, end="", flush=True)
         code = proc.wait()
     finally:
-        if handle:
-            handle.close()
+        if fh:
+            fh.close()
     if code != 0:
         raise RuntimeError(f"Command failed (exit {code}): {label}")
 
@@ -157,28 +158,34 @@ def provision_ddk(work: Path) -> None:
     manifest_sha = sha256(manifest_raw)
     if manifest_sha != DDK_MANIFEST_SHA256:
         raise ValueError(f"DDK manifest sha256 mismatch: {manifest_sha}")
-    layer_digests = {x["digest"] for x in manifest["layers"]}
+    layer_sizes = {x["digest"]: x["size"] for x in manifest["layers"]}
     for digest in DDK_LAYERS:
-        if "sha256:" + digest not in layer_digests:
+        if "sha256:" + digest not in layer_sizes:
             raise ValueError(f"Pinned DDK layer missing from manifest: {digest}")
 
     def download(digest: str) -> Path:
         dest = work / f"{digest}.tar.gz"
-        if not dest.exists():
-            temp = dest.with_suffix(".partial")
-            with urllib.request.urlopen(urllib.request.Request(
-                    f"{registry}/blobs/sha256:{digest}",
-                    headers={"Authorization": "Bearer " + token}), timeout=600) as src, temp.open("wb") as dst:
-                shutil.copyfileobj(src, dst, 1024 * 1024)
-            temp.rename(dest)
-        hasher = hashlib.sha256()
-        with dest.open("rb") as src:
-            for chunk in iter(lambda: src.read(1024 * 1024), b""):
-                hasher.update(chunk)
-        if hasher.hexdigest() != digest:
-            raise ValueError(f"DDK layer checksum mismatch: {digest}")
-        print(f"Verified DDK layer {digest} ({dest.stat().st_size} bytes)", flush=True)
-        return dest
+        expected_size = layer_sizes["sha256:" + digest]
+        for attempt in range(3):
+            if not dest.exists() or dest.stat().st_size != expected_size:
+                dest.unlink(missing_ok=True)
+                temp = dest.with_suffix(".partial")
+                temp.unlink(missing_ok=True)
+                with urllib.request.urlopen(urllib.request.Request(
+                        f"{registry}/blobs/sha256:{digest}",
+                        headers={"Authorization": "Bearer " + token}), timeout=600) as src, temp.open("wb") as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                temp.rename(dest)
+            hasher = hashlib.sha256()
+            with dest.open("rb") as src:
+                for chunk in iter(lambda: src.read(1024 * 1024), b""):
+                    hasher.update(chunk)
+            if hasher.hexdigest() == digest and dest.stat().st_size == expected_size:
+                print(f"Verified DDK layer {digest} ({dest.stat().st_size} bytes)", flush=True)
+                return dest
+            print(f"DDK layer {digest} verification failed on attempt {attempt + 1}; redownloading", flush=True)
+            dest.unlink(missing_ok=True)
+        raise ValueError(f"DDK layer checksum mismatch after 3 downloads: {digest}")
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         archives = list(pool.map(download, DDK_LAYERS))
