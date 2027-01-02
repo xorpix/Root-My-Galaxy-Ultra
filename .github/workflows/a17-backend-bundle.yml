@@ -1,9 +1,19 @@
 name: A17 5.15 Backend Bundle
 
-# Manual build of the five android13-5.15 driver/daemon pairs and A17 DFRoot bridges
-# for the Galaxy A17 5G CVE-2026-98260 candidate (issue #108). Never publishes a
-# release and never touches main/dev; outputs are workflow artifacts only.
+# Build of the five android13-5.15 driver/daemon pairs and A17 DFRoot bridges for
+# the Galaxy A17 5G CVE-2026-98260 candidate (issue #108). Runs on the feature branch
+# when bundle build inputs change (non-default branches cannot be dispatched by ID
+# before merge). Never publishes a release and never touches main/dev; outputs are
+# workflow artifacts only.
 on:
+  push:
+    branches: [feat/a17-5g-98260]
+    paths:
+      - '.github/workflows/a17-backend-bundle.yml'
+      - 'tools/build_a17_backends.py'
+      - 'tools/a17-compat/**'
+      - 'tools/backend-refresh/targets.json'
+      - 'tools/backend-refresh/*-compat.patch'
   workflow_dispatch:
 
 permissions:
