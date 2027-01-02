@@ -102,6 +102,13 @@ class Cve98260HostTest(unittest.TestCase):
 
         self.assertIn("MODULE_INIT_IGNORE_VERMAGIC", child, "bridge loader vermagic fallback")
         self.assertIn("e == ENODEV", child, "bridge ENODEV success contract")
+        # test5 fix: dfroot_init intentionally returns ENODEV after running UMH;
+        # bridge_child must report normalized ksu_ret = 0 on ok and exit 0 so the
+        # parent does not treat ENODEV (ksu_ret=-1, exit 0x200) as a loader failure.
+        self.assertIn("rep.ksu_ret = 0;", child, "bridge child normalizes ENODEV success to ksu_ret=0")
+        self.assertNotIn("rep.ksu_ret = (int)rc;", child, "bridge child no longer copies raw -1 ENODEV rc into ksu_ret")
+        self.assertIn("_exit(ok ? 0 : 2);", child, "bridge child exits 0 on ENODEV bridge success")
+        self.assertIn("rep.ksu_ret != 0", src, "parent still rejects non-zero ksu_ret reports")
 
         self.assertIn('"ksugrant"', main, "ksugrant refused in main")
         self.assertIn('"shell"', main, "shell refused in main")

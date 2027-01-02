@@ -179,8 +179,12 @@ int rmgu_bridge_wait(void)
         if (try_finit(mfd, 0, &rc, &e)) {
             ok = 1;
             rep.stage = CHILD_STAGE_FINIT;
-            rep.ksu_ret = (int)rc;
-            rep.ksu_errno = 0;
+            /* dfroot_init intentionally returns ENODEV after launching UMH
+             * so the bridge unloads immediately. rc == -1 and e == ENODEV
+             * is bridge success, not a loader failure: report ksu_ret = 0
+             * to the parent and keep raw errno in ksu_errno for logs. */
+            rep.ksu_ret = 0;
+            rep.ksu_errno = (rc == 0) ? 0 : e;
             ctrace("bridge finit_module(flags=0) rc=%ld errno=%d (ok)", rc, e);
         } else {
             ctrace("bridge finit_module(flags=0) rc=%ld errno=%d", rc, e);
@@ -189,8 +193,8 @@ int rmgu_bridge_wait(void)
             if (try_finit(mfd, MODULE_INIT_IGNORE_MODVERSIONS | MODULE_INIT_IGNORE_VERMAGIC, &rc, &e)) {
                 ok = 1;
                 rep.stage = CHILD_STAGE_FINIT;
-                rep.ksu_ret = (int)rc;
-                rep.ksu_errno = 0;
+                rep.ksu_ret = 0;
+                rep.ksu_errno = (rc == 0) ? 0 : e;
                 ctrace("bridge finit_module(flags=3) rc=%ld errno=%d (ok)", rc, e);
             } else {
                 ctrace("bridge finit_module(flags=3) rc=%ld errno=%d", rc, e);
@@ -208,8 +212,8 @@ int rmgu_bridge_wait(void)
             if (rc == 0 || e == ENODEV) {
                 ok = 1;
                 rep.stage = CHILD_STAGE_INIT;
-                rep.ksu_ret = (int)rc;
-                rep.ksu_errno = 0;
+                rep.ksu_ret = 0;
+                rep.ksu_errno = (rc == 0) ? 0 : e;
                 ctrace("bridge init_module rc=%ld errno=%d (ok)", rc, e);
             } else {
                 last_err = e;
@@ -234,5 +238,5 @@ int rmgu_bridge_wait(void)
     close(4);
     if (mbuf)
         munmap(mbuf, (size_t)msize);
-    _exit(rep.ksu_ret == 0 ? 0 : 2);
+    _exit(ok ? 0 : 2);
 }

@@ -122,6 +122,16 @@ capstone disassembly from that `boot.img` establish:
   (`CLD_KILLED`, status `0x9`) with the timer node still linked until reap.
   Non-SIGKILL zombie statuses still hold without reaping and burst misses still
   hold the zombie without reaping.
+- **Bridge `ENODEV` report normalization (`test5`)**: `test4` on hardware
+  verified `selinux permissive` (attempt 1), cap, uid/gid, euid and DEFEX plants
+  and reached the exec'd bridge child as `uid=0 euid=0`. `dfroot_init` ran and
+  returned its intentional `-ENODEV` (`errno=19`) after launching the `ksud`
+  UMH command, but `bridge_child.c` copied raw `rc` (`-1`) into `rep.ksu_ret`
+  and exited with status 2 (`0x200`), so `cve98260.c` failed with
+  `loader failed stage=3 ret=-1 errno=0` and parked before its `/dev/dfm0` and
+  `/sys/module/kernelsu` polling loop. `bridge_child.c` now sets `rep.ksu_ret = 0`
+  on bridge success (`rc == 0 || errno == ENODEV`), preserves raw errno in
+  `rep.ksu_errno` and exits `0` on `ok`, matching `try_finit`'s contract.
 - **Post-load contract**: after child module-load confirmation, parent polls
   `/dev/dfm0`, `/dev/dfm1` and live backend sysfs entries and hands final
   verification to `DfRunner`. OneSU `ksugrant`/`shell` modes are refused in
