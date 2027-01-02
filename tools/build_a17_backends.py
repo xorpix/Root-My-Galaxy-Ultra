@@ -587,7 +587,32 @@ def build_bridges(work: Path, out: Path) -> None:
         pkg = packages[name]
         entries[name] = {"size": len(data), "sha256": sha256(data), "package": pkg}
     # Record exact effective late-load command hash per flavor.
+    # Build the A17-only zombie CPU timerqueue cleanup module (pure pointer stores, no patch_text).
+    tclean_src_dir = ROOT / "app/src/main/cpp/cve98260/tclean"
+    tc_work = work / "a17tclean-build"
+    tc_work.mkdir(parents=True, exist_ok=True)
+    for fname in ("a17tclean.c", "Makefile"):
+        shutil.copy2(tclean_src_dir / fname, tc_work / fname)
+    tc_env = os.environ.copy()
+    tc_env["PATH"] = str(CLANG_BIN) + os.pathsep + tc_env["PATH"]
+    run_logged(["make", "KDIR=" + str(KDIR), "OBJCOPY=" + str(CLANG_BIN / "llvm-objcopy")],
+               cwd=tc_work, env=tc_env, log_path=bdir / "a17tclean-build.log")
+    tc_data = (tc_work / "a17tclean.ko").read_bytes()
+    check_ko(tc_data)
+    if not df.elf_has_exit(tc_data):
+        raise ValueError("a17tclean.ko has no .exit.text/cleanup_module CFI entry")
+    for marker in (b"name=a17tclean", b"remaining_dirty", b"cleaned_bases", b"init_task", b"tasklist_lock"):
+        if marker not in tc_data:
+            raise ValueError(f"a17tclean.ko missing expected marker {marker!r}")
+    if b"allow_shell" in tc_data:
+        raise ValueError("a17tclean.ko contains forbidden allow_shell string")
+    (bdir / "a17tclean.ko").write_bytes(tc_data)
+    entries["a17tclean.ko"] = {"size": len(tc_data), "sha256": sha256(tc_data), "package": "(kernel-only cleanup)"}
+    packages["a17tclean.ko"] = ""
+
     for name in entries:
+        if name == "a17tclean.ko":
+            continue
         flavor_id = name[len(f"dirtyfrag-{KMI}-"):-3]
         if flavor_id in ("kowsu", "sukisu"):
             raw_cmd = df.command_for(df.GENERIC_PACKAGE)
@@ -614,6 +639,10 @@ def build_bridges(work: Path, out: Path) -> None:
         "source": {"path": "app/src/main/cpp/dirtyfrag/lkm/dfroot.c", **record(source)},
         "staged": df.STAGED,
         "images": entries,
+        "tclean_source": {
+            "path": "app/src/main/cpp/cve98260/tclean/a17tclean.c",
+            **record((tclean_src_dir / "a17tclean.c").read_bytes().replace(b"\r\n", b"\n")),
+        },
     }
     write_json(bdir / "provenance.json", provenance)
     print(f"Wrote {len(images)} android13-5.15 bridges", flush=True)
@@ -677,7 +706,7 @@ def assemble(download_root: Path, out: Path) -> None:
         raise ValueError(f"Expected one bridge provenance.json, found {len(bridge_jsons)}")
     bridge_prov = json.loads(bridge_jsons[0].read_text())
     bridge_dir = bridge_jsons[0].parent
-    expected_bridge_names = [f"dirtyfrag-{KMI}-{f}.ko" for f in FLAVORS]
+    expected_bridge_names = [f"dirtyfrag-{KMI}-{f}.ko" for f in FLAVORS] + ["a17tclean.ko"]
     bridges_out = {}
     for name in expected_bridge_names:
         src = bridge_dir / name
@@ -722,6 +751,7 @@ def assemble(download_root: Path, out: Path) -> None:
         "flavors": flavors_manifest,
         "bridges": bridges_out,
         "bridge_source": bridge_prov["source"],
+        "tclean_source": bridge_prov.get("tclean_source"),
         "bridge_upstream": bridge_prov["upstream"],
     }
     write_json(out / "manifest.json", manifest)

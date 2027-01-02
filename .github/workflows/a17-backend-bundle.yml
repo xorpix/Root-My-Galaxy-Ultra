@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/a17-backend-bundle.yml'
       - 'tools/build_a17_backends.py'
+      - 'app/src/main/cpp/cve98260/tclean/**'
       - 'tools/a17-compat/**'
       - 'tools/backend-refresh/targets.json'
       - 'tools/backend-refresh/*-compat.patch'
