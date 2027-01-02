@@ -57,6 +57,7 @@ extern const unsigned char rmgu_ko_kernelsu_next_start[], rmgu_ko_kernelsu_next_
 extern const unsigned char rmgu_ko_resukisu_start[], rmgu_ko_resukisu_end[];
 extern const unsigned char rmgu_ko_kowsu_start[], rmgu_ko_kowsu_end[];
 extern const unsigned char rmgu_ko_sukisu_start[], rmgu_ko_sukisu_end[];
+extern const unsigned char rmgu_ko_kernelsu_66_start[], rmgu_ko_kernelsu_66_end[];
 
 static const struct rmgu_ko_image images[] = {
     { "kernelsu", rmgu_ko_kernelsu_start, rmgu_ko_kernelsu_end },
@@ -64,6 +65,13 @@ static const struct rmgu_ko_image images[] = {
     { "resukisu", rmgu_ko_resukisu_start, rmgu_ko_resukisu_end },
     { "kowsu", rmgu_ko_kowsu_start, rmgu_ko_kowsu_end },
     { "sukisu", rmgu_ko_sukisu_start, rmgu_ko_sukisu_end },
+};
+
+/* Linux 6.6 android15-8 candidate (S26 FE). Only the staged diabl0w daemon
+ * embeds an android15-6.6 KernelSU driver, so this series pairs only the
+ * kernelsu flavor with the 6.6 DFRoot bridge. */
+static const struct rmgu_ko_image bridge_66 = {
+    "kernelsu", rmgu_ko_kernelsu_66_start, rmgu_ko_kernelsu_66_end,
 };
 
 static const struct rmgu_ko_image *selected;
@@ -167,14 +175,25 @@ int ksu_materialize(void)
         puts("[-] RMGU_FLAVOR is required");
         return -1;
     }
-    for (i = 0; i < sizeof(images) / sizeof(images[0]); i++) {
-        if (strcmp(flavor, images[i].flavor) == 0) {
-            selected = &images[i];
-            break;
+    if (strncmp(name.release, "6.12.", 5) == 0) {
+        for (i = 0; i < sizeof(images) / sizeof(images[0]); i++) {
+            if (strcmp(flavor, images[i].flavor) == 0) {
+                selected = &images[i];
+                break;
+            }
         }
-    }
-    if (!selected) {
-        printf("[-] unknown RMGU backend: %s\n", flavor);
+        if (!selected) {
+            printf("[-] unknown RMGU backend: %s\n", flavor);
+            return -1;
+        }
+    } else if (strncmp(name.release, "6.6.", 4) == 0) {
+        if (strcmp(flavor, "kernelsu") != 0) {
+            printf("[-] Linux 6.6 bridge candidate supports KernelSU only, not %s\n", flavor);
+            return -1;
+        }
+        selected = &bridge_66;
+    } else {
+        printf("[-] no RMGU bridge series for kernel: %s\n", name.release);
         return -1;
     }
     if (selected->end <= selected->start) {

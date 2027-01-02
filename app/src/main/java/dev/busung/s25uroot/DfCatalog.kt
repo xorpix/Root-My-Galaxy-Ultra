@@ -108,9 +108,43 @@ internal object DfCatalog {
     fun isDfPayload(profile: TargetProfile): Boolean =
         isDirtyFragPayload(profile) || isCve99491Payload(profile)
 
+    /**
+     * Exact S26 FE build from issue #113. DirtyFrag is patched on its December patch
+     * level, and the other four daemons only embed Android 16 / 6.12 drivers. This
+     * identity gets only the KernelSU CVE-2026-99491 candidate using df/ksud's
+     * android15-6.6 driver and the 6.6 DFRoot bridge. Offsets are never shared with
+     * sibling S26 FE builds. RMGU device validation is still pending (tested=0).
+     */
+    val s26FeFirmware = FirmwareRequirement(
+        model = "SM-S741B",
+        device = "r14s",
+        incremental = "S741BXXS4AZL2",
+        kernelRelease = "6.6.127-android15-8-abogkiS741BXXS4AZL2-4k",
+        sdk = 37,
+        abi = "arm64-v8a",
+        pageSize = 4096L,
+    )
+
     /** Regional builds share verified payload bytes, while recording their own exact identity. */
     fun forDevice(bytes: ByteArray, snapshot: DeviceSnapshot): List<TargetProfile> {
         val bundled = parse(bytes)
+        if (s26FeFirmware.matches(snapshot)) {
+            val template = bundled.single {
+                it.firmware == DfPort.firmwares.getValue("bzig") && it.flavor == KernelSuFlavor.Default
+            }
+            return listOf(template.copy(
+                profileId = "cve-s26fe-s741bxxs4azl2-kernelsu",
+                displayName = "SM-S741B / S741BXXS4AZL2 / CVE-2026-99491 / KernelSU (experimental)",
+                models = setOf(s26FeFirmware.model),
+                kernelVersions = setOf(s26FeFirmware.kernelRelease),
+                routePolicy = Cve99491Catalog.route,
+                exploit = Cve99491Catalog.exploitArtifact,
+                kernelSu = RemoteArtifact(DF_KSUD_ASSET, DF_KSUD_SIZE, sha256 = DF_KSUD_SHA256),
+                kernelSuVersion = null,
+                firmware = s26FeFirmware,
+                sourceLabel = "S26 FE experimental CVE-2026-99491 (tested=0)",
+            ))
+        }
         val firmware = DfPort.firmwareFor(snapshot) ?: return bundled
         if (firmware == DfPort.fold7Firmware) {
             // Only the diabl0w daemon already has an Android 15 / 6.6 driver.

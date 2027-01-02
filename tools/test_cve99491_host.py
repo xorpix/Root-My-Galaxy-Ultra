@@ -29,6 +29,7 @@ EXPECTED_RELEASES = {
     "S948BXXU7ZZLC": "6.12.69-android16-6-p79489ee-abogkiS948BXXU7ZZLC-4k",
     "S948USQS7BZL5": "6.12.69-android16-6-p84ec37b-abogkiS948USQS7BZL5-4k",
     "S948USQU7ZZLC": "6.12.69-android16-6-p79489ee-abogkiS948USQU7ZZLC-4k",
+    "S741BXXS4AZL2": "6.6.127-android15-8-abogkiS741BXXS4AZL2-4k",
 }
 DEFAULT_LAYOUT = {
     "input_dev_req": 1592,
@@ -50,6 +51,15 @@ DEFAULT_LAYOUT = {
     "cred_cap_eff": 0x40,
     "cred_cap_bset": 0x48,
     "cred_cap_amb": 0x50,
+}
+S26FE_LAYOUT = {
+    **DEFAULT_LAYOUT,
+    "input_dev_req": 1632,
+    "signal_struct_size": 1136,
+    "dev_swstate": 0x1D0,
+    "dev_num": 0x608,
+    "dev_max": 0x60C,
+    "dev_vals": 0x610,
 }
 
 
@@ -110,6 +120,31 @@ class Cve99491HostTests(unittest.TestCase):
             self.assertIn(bridge, self.binary, flavor)
             self.assertIn(f'"{flavor}"', self.endgame)
 
+    def test_s26fe_bridge_and_profile_driven_sizes(self):
+        bridge_66 = (DF / "ko" / "dirtyfrag-android15-6.6-kernelsu.ko").read_bytes()
+        self.assertEqual(13072, len(bridge_66))
+        self.assertIn(bridge_66, self.binary, "6.6 kernelsu bridge must be embedded unchanged")
+        self.assertIn("rmgu_ko_kernelsu_66", (CVE / "ko_images.S").read_text())
+        self.assertIn("bridge_66", self.endgame)
+        self.assertIn('strncmp(name.release, "6.12.", 5)', self.endgame)
+        self.assertIn('strncmp(name.release, "6.6.", 4)', self.endgame)
+        self.assertIn('strcmp(flavor, "kernelsu") != 0', self.endgame)
+
+        # Every size used to recognize live records must come from the profile so
+        # 6.6 (input_dev 1632, signal_struct 1136) and 6.12 (1592, 1120) both work.
+        self.assertNotIn("u64(p, 24) == 1592", self.exp)
+        self.assertNotIn("u64(p, 24) != 0xb8ULL", self.exp)
+        self.assertNotIn("u64(p, 24) != 1120ULL", self.exp)
+        self.assertNotIn("u64(raw3, i3 + 16) == 1592ULL", self.exp)
+        self.assertIn("u64(p, 24) == INPUT_DEV_REQ && u64(p, 32) == INPUT_DEV_ALLOC", self.exp)
+        self.assertIn("u64(p, 24) != CRED_REQ || u64(p, 32) != CRED_ALLOC", self.exp)
+        self.assertIn("u64(p, 24) != SIGNAL_STRUCT_SIZE", self.exp)
+
+        fe = profile(ASSETS / "profiles/S741BXXS4AZL2.profile")
+        self.assertEqual(0xFFFFFFC080BC5724, fe["site_slide_input"])
+        self.assertEqual(0xFFFFFFC0800E51C8, fe["site_cred"])
+        self.assertEqual(0xFFFFFFC08233B3B4, fe["site_paranoid"])
+
     def test_exact_s948_profile_inventory_and_hashes(self):
         files = sorted((ASSETS / "profiles").glob("*.profile"))
         self.assertEqual(set(EXPECTED_RELEASES), {path.stem for path in files})
@@ -123,8 +158,11 @@ class Cve99491HostTests(unittest.TestCase):
                 "addr_kptr_restrict", "addr_kdp_enable", "addr_creds_hash",
             ):
                 self.assertGreater(parsed[key], 0, f"{path.name}:{key}")
-            for key, expected in DEFAULT_LAYOUT.items():
+            expected_layout = S26FE_LAYOUT if path.stem == "S741BXXS4AZL2" else DEFAULT_LAYOUT
+            for key, expected in expected_layout.items():
                 self.assertEqual(expected, parsed[key], f"{path.name}:{key}")
+        fe = profile(ASSETS / "profiles/S741BXXS4AZL2.profile")
+        self.assertEqual(0, fe["tested"], "S26 FE candidate must remain tested=0 until RMGU device validation")
 
     def test_s9480_bzl3_cred_site_is_the_allocator_return_instruction(self):
         # prepare_creds starts at 0xffffffc080144b98. Its allocator BL is at
